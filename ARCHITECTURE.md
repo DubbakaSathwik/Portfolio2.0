@@ -23,33 +23,32 @@ The frontend and the API are on the **same origin**, so CORS is closed to other 
 
 ## Directory structure
 ```
-/app                      Next.js App Router
-  (site)/page.tsx         single-page portfolio
-  (site)/[kind]/[slug]    detail pages (projects|events|creative|achievements|blog)
-  cms/                    Portfolio CMS (client app, noindex)
-  api/                    Route Handlers (public + admin)
-  sitemap.xml, robots.txt, llms.txt   route handlers
-  media/[...key]          Blob media proxy
-  not-found.tsx
-/src
-  components/site/*       ported website components (design CSS class names)
-  components/cms/*        ported CMS components
-  bot/                    Wilder engine (framework-free class) + React overlay
-  lib/                    shared: rich text, slug, content types (Zod), tokens
-  server/                 server-only (import "server-only")
-    db/                   Mongo client singleton
-    repositories/         ONLY code allowed to touch collections
-    services/             publish, mail, telegram, ai, turnstile, analytics, backup, blobs
-    auth/                 requireAdmin(): verify token, admin claim, revocation
-    http/                 error envelope, rate limit, body limit, zod parse
-    migrations/           0001_… numbered, idempotent; runner + CLI
-  styles/                 design CSS (site.css, main.css, cms.css, project.css, loader.css), tokens.css
-/scripts                  admin-bootstrap.ts, migrate.ts, import-legacy.ts
-/netlify/functions        weekly-backup (scheduled)
-/tests                    unit, integration (real MongoDB), e2e (Playwright)
+/src/app                  Next.js App Router
+  page.tsx, layout.tsx    single-page portfolio (Phase 2)
+  [kind]/[slug]           detail pages (Phase 2)
+  cms/                    Portfolio CMS (Phase 2, noindex)
+  api/v1/**               Route Handlers: public + admin/** (adminRoute) + internal/backup (CRON_SECRET)
+  media/[...key]          Netlify Blobs media proxy
+  sitemap.xml, robots.txt, llms.txt   generated from published content
+/src/lib                  shared, framework-free: content schema (Zod), rich text, slugs, legacy converter,
+                          seed builder, SEO generators, exports, record constants
+/src/content/seed.json    initial content (npm run seed:build); also the offline fallback
+/src/server               server-only ("server-only" marker)
+  env.ts, log.ts
+  db/mongo.ts             client singleton (only repositories + migrations may import it)
+  auth/admin.ts           requireAdmin(), AdminContext / SystemContext
+  http/                   error envelope + route(), adminRoute(), size-limited JSON reader, IP HMAC
+  repositories/           content, records (snapshots, messages, notes, media, analytics, activity, rate limits), health
+  services/               content (cache + publish), contact, notify (Resend/Telegram), guards (rate limit, Turnstile),
+                          ai (Gemini), storage (Blobs | fs), media, backup (export/import/weekly), links
+  migrations/             validators.ts + numbered migrations + runner
+/scripts                  migrate.ts, admin-bootstrap.ts, build-seed.ts
+/netlify/functions        weekly-backup.mts (scheduled; calls /api/v1/internal/backup)
+/tests                    unit/, integration/ (real MongoDB + Auth emulator), support/
 /design/handoff           design source of truth (read-only)
 /data/legacy              old backup (converter input)
 ```
+Note: Netlify scheduled functions are bundled outside Next.js, so they cannot import `server-only` modules. The scheduled function therefore only calls an internal route protected by `CRON_SECRET`, and the work runs inside the Next.js app.
 
 ## API (version prefix `/api/v1`)
 Error format: `{ "error": { "code": "VALIDATION_FAILED", "message": "…", "fields"?: {…} } }`, with a status of 400/401/403/404/409/413/429/500. Internal details are never returned.

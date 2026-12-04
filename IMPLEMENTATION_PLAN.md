@@ -8,18 +8,18 @@ The owner reviews a **phase handoff** (`docs/handoffs/PHASE-N.md`) after each ph
 | T-001 Inputs inventoried, handoff copied to `design/`, media migrated | all | none | already done | files present | ☑ |
 | T-002 Phase 0 documents | 209 | T-001 | this document set | review | ☑ |
 | **Phase 1: backend** | | | | | |
-| T-101 Scaffold Next.js 16 + TS strict + Tailwind 4 + ESLint/Prettier + Vitest; `public/` at the root | 208 | T-002 | `create-next-app`-equivalent by hand, pinned versions | `tsc`, lint, build | ☐ |
-| T-102 Zod content schema (`SiteContent`) from the handoff `SCHEMA`, `BOT0`, `SET0`, `SEO0` | 103 | T-101 | `src/lib/content/schema.ts` | unit: seed parses | ☐ |
-| T-103 Seed builder: handoff `site-content.json` + `detail-popups.json` + legacy images → `seed.json` | 004, 019 | T-102 | `scripts/build-seed.ts`; uses the legacy converter | unit: every item has a slug; image paths exist | ☐ |
-| T-104 Legacy backup converter (old CMS format → `SiteContent`) | 110 | T-102 | pure function | unit on the real backup | ☐ |
-| T-105 Mongo client, error envelope, Zod parse, body limit, rate limit, logging | 203–204 | T-101 | `src/server/http/*` | unit + integration | ☐ |
-| T-106 Migrations runner + 0001 validators/indexes + 0002 seed content | 206 | T-102, T-105 | `$jsonSchema` derived per collection | integration: run twice | ☐ |
-| T-107 Auth: `requireAdmin`, bootstrap script | 101, 201 | T-105 | `firebase-admin`; a token-verifier interface (real one in prod, emulator or a fake *in tests only*) | integration: 401/403/200 | ☐ |
-| T-108 Repositories: content, snapshots, messages, notes, media, analytics, activity, rateLimit | 202 | T-106 | admin fns require `AdminContext` | integration + architecture test | ☐ |
-| T-109 Services: publish (+revalidate), mail (Resend), Telegram, Turnstile, Gemini, Blobs, backup, link check | 014, 104–112, 207 | T-108 | `fetch` with timeouts; storage adapter (Blobs in prod, filesystem in dev/test) | integration with HTTP mocked at the boundary | ☐ |
-| T-110 Route handlers (public + admin) | all API | T-107–T-109 | thin handlers: parse → auth → service → envelope | integration per route | ☐ |
-| T-111 SEO route handlers: sitemap, robots, llms; JSON-LD builders | 016 | T-108 | from published content | integration | ☐ |
-| T-112 Scheduled weekly backup function | 207 | T-109 | Netlify scheduled function | integration | ☐ |
+| T-101 Scaffold Next.js 16 + TS strict + Tailwind 4 + ESLint/Prettier + Vitest; `public/` at the root | 208 | T-002 | `create-next-app`-equivalent by hand, pinned versions | `tsc`, lint, build | ☑ |
+| T-102 Zod content schema (`SiteContent`) from the handoff `SCHEMA`, `BOT0`, `SET0`, `SEO0` | 103 | T-101 | `src/lib/content/schema.ts` | unit: seed parses | ☑ |
+| T-103 Seed builder: handoff `site-content.json` + `detail-popups.json` + legacy images → `seed.json` | 004, 019 | T-102 | `scripts/build-seed.ts`; uses the legacy converter | unit: every item has a slug; image paths exist | ☑ |
+| T-104 Legacy backup converter (old CMS format → `SiteContent`) | 110 | T-102 | pure function | unit on the real backup | ☑ |
+| T-105 Mongo client, error envelope, Zod parse, body limit, rate limit, logging | 203–204 | T-101 | `src/server/http/*` | unit + integration | ☑ |
+| T-106 Migrations runner + 0001 validators/indexes + 0002 seed content | 206 | T-102, T-105 | `$jsonSchema` derived per collection | integration: run twice | ☑ |
+| T-107 Auth: `requireAdmin`, bootstrap script | 101, 201 | T-105 | `firebase-admin`; a token-verifier interface (real one in prod, emulator or a fake *in tests only*) | integration: 401/403/200 | ☑ |
+| T-108 Repositories: content, snapshots, messages, notes, media, analytics, activity, rateLimit | 202 | T-106 | admin fns require `AdminContext` | integration + architecture test | ☑ |
+| T-109 Services: publish (+revalidate), mail (Resend), Telegram, Turnstile, Gemini, Blobs, backup, link check | 014, 104–112, 207 | T-108 | `fetch` with timeouts; storage adapter (Blobs in prod, filesystem in dev/test) | integration with HTTP mocked at the boundary | ⚠ ☑ code + tests; real providers unverified (no keys) |
+| T-110 Route handlers (public + admin) | all API | T-107–T-109 | thin handlers: parse → auth → service → envelope | integration per route | ☑ |
+| T-111 SEO route handlers: sitemap, robots, llms; JSON-LD builders | 016 | T-108 | from published content | integration | ☑ |
+| T-112 Scheduled weekly backup function | 207 | T-109 | Netlify scheduled function | integration | ⚠ ☑ job + endpoint; Netlify schedule unverified |
 | **Phase 2: frontend** | | | | | |
 | T-201 Design CSS + tokens + fonts imported; layout, theme no-flash | 009 | T-101 | copy CSS verbatim | visual | ☐ |
 | T-202 Loader | 001 | T-201 | port `Loader.dc.html` | e2e + visual | ☐ |

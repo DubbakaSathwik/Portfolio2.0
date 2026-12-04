@@ -12,6 +12,8 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/lib/**', 'src/server/**'],
       reporter: ['text-summary', 'json-summary'],
+      // Recorded in TEST_REPORT.md; CI fails below these.
+      thresholds: { lines: 85, statements: 82, functions: 85, branches: 68 },
     },
     projects: [
       { resolve: { alias }, test: { name: 'unit', include: ['tests/unit/**/*.test.ts'], environment: 'node' } },

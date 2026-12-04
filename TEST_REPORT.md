@@ -1,0 +1,78 @@
+# Test report
+
+## Environment (2026-12-05)
+- Node 22.23.5, npm 10.9; Linux container.
+- **MongoDB 7** in Docker (`mongo:7`); test database `portfolio2_test`, dropped and re-migrated per test file.
+- **Firebase Auth emulator** (`firebase-tools@15.38.1`, project `demo-portfolio`). Tokens are real emulator-signed ID tokens.
+- Third-party HTTP (Resend, Telegram, Turnstile, Gemini) is stubbed at the `fetch` boundary. This proves our request and response handling, **not** connectivity to those services.
+
+## Commands and results (Phase 1)
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ 0 errors (strict, `noUncheckedIndexedAccess`) |
+| `npx eslint .` | ✅ 0 errors, 0 warnings |
+| `npx vitest run --coverage` | ✅ **84 / 84 passed**: unit 27, integration 57 |
+| Coverage (src/lib + src/server) | Lines 90.1 % · Statements 86.9 % · Functions 90 % · Branches 71.9 %. CI thresholds: 85 / 82 / 85 / 68 |
+| `npm run build` | ✅ Next.js 16.5 production build; all 30 route files (37 handlers) and pages compiled |
+| `npm run migrate` (dev database) | ✅ 2 migrations applied; re-run applies 0 |
+| `npm audit` | ✅ 0 vulnerabilities |
+| Smoke test of `next start` over HTTP | ✅ health up · home renders published content · robots.txt · sitemap with 35 URLs · admin without token 401 · cross-site contact 403 · resume redirect 302 → PDF 200 · image 200 · media path traversal 404 |
+
+## What the tests cover
+- **Unit (27):**
+  - rich-text parser, including legacy typos and HTML staying text;
+  - slugs (collisions, custom slugs, prototype-key safety);
+  - link rules;
+  - the legacy converter on the **real** 2026-11-09 backup (counts, images, resume mapping, no `data:` URLs);
+  - seed validity and unique ids;
+  - sitemap, robots and llms output;
+  - JSON-LD script breakout;
+  - CSV formula neutralising;
+  - SSRF private-address detection;
+  - AI prompt rules.
+- **Migrations (6):** every migration recorded once · idempotent, also when re-executed directly · strict validators on every collection · unique and TTL indexes · valid seed · validators reject malformed documents.
+- **Authorization (7):** all 27 admin handlers (21 route files, discovered automatically) against: no token, malformed or forged token, non-admin, claim-escalation attempts, admin, and a revoked token on publish.
+- **Content (19):**
+  - draft read and save;
+  - 409 on a stale version;
+  - field-level validation errors;
+  - operator injection rejected;
+  - 415 / 413 bodies;
+  - publish → public content changes, a restore point is taken, the change list is cleared;
+  - publish of a stale draft → 409, with no stray snapshot;
+  - SEO files reflect the publish;
+  - restore into the draft only;
+  - malformed snapshot ids → 404;
+  - legacy import preview, merge and replace;
+  - JSON export → import round trip;
+  - every export format;
+  - activity log entries.
+- **Public (11):**
+  - contact: stored, email and Telegram attempted, and the **actual** delivery result recorded (Telegram down → `failed`); nothing configured → saved with `delivered:false`;
+  - Turnstile failure → 403 with nothing stored;
+  - validation messages, honeypot, cross-site 403;
+  - rate limit 5 then 429 with Retry-After, per visitor, with no raw IP stored;
+  - inbox pagination, status and delete;
+  - analytics accepts only known paths and stores no personal data;
+  - resume download count and redirect;
+  - health.
+- **Admin features (14):**
+  - uploads: server-generated keys; nosniff and sandbox headers; SVG, HTML, mismatched magic bytes, empty and over-4 MB files rejected; delete removes the object and its metadata;
+  - notes CRUD and validation;
+  - Gemini: not-configured 503, success (key sent only in a header), quota and unreadable-answer 502s;
+  - backups: run, list, download, traversal → 404; scheduled endpoint secret check;
+  - health exposes no secrets;
+  - link checker refuses private hosts;
+  - architecture: no route, service or page imports the database; every admin route uses `adminRoute()`.
+
+## Defects found by tests and fixed
+| Defect | Fix |
+|---|---|
+| `robots.txt` de-duplicated `Disallow: /` lines, so only the first blocked AI crawler was actually blocked | Each blocked crawler now gets its own group |
+| `### heading` followed by text on the next line swallowed that text into the heading (blog articles) | Line-based heading parser |
+| A publish rejected with 409 still created a "Before publish" restore point | Version checked before the snapshot |
+| The link checker accepted `javascript:` URLs (Zod 4 `z.url()` allows any scheme) | Restricted to `http(s)` |
+
+## Not yet run / limitations
+- **Real external services** (Atlas cluster, the Firebase project, Resend, Telegram, Gemini, Turnstile, Netlify Blobs) have not been tested; no credentials have been supplied yet.
+- **Not in this phase:** browser end-to-end tests and visual comparison (Phases 2–4), and CI on GitHub (Phase 4; not yet run).
