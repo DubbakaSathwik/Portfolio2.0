@@ -5,7 +5,7 @@
  * - the old site's backup (data/legacy/…), the source for IMAGES, the profile photo and resume files.
  * Items are matched by normalised title. Pure function; scripts/build-seed.ts does the I/O.
  */
-import { DEFAULT_BOT, DEFAULT_SEO, DEFAULT_SETTINGS } from './defaults';
+import { DEFAULT_BOT, DEFAULT_SEO, DEFAULT_SETTINGS, withDesignFields } from './defaults';
 import { fromLegacyBackup, makeIdFactory, normalizeLink } from './legacy';
 import { PAGE_SECTIONS, siteContentSchema, type SiteContent } from './schema';
 
@@ -50,6 +50,7 @@ export function fromHandoff(h: Handoff): SiteContent {
     });
     sections[key] = { on: true, fields, items };
   }
+  withDesignFields(sections as Record<string, { fields: Record<string, unknown> }>);
   return {
     sections: sections as SiteContent['sections'],
     order: [...PAGE_SECTIONS],

@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import { plainText } from '@/lib/content/rich';
 import { fromLegacyBackup, isLegacyBackup } from '@/lib/content/legacy';
+import { upgradeContent } from '@/lib/content/upgrade';
 import { PAGE_SECTIONS, siteContentSchema, type SiteContent } from '@/lib/content/schema';
 import { actorName, type Actor, type AdminContext } from '../auth/admin';
 import { ApiError } from '../http/errors';
@@ -65,7 +66,8 @@ export type ImportPreview = {
 
 function parseImport(raw: unknown, base: SiteContent): { kind: ImportKind; content: SiteContent; notes: NoteInput[]; exportedAt: string | null } {
   if (raw && typeof raw === 'object' && (raw as { app?: unknown }).app === BACKUP_APP) {
-    const b = backupSchema.parse(raw);
+    const r = raw as { content?: unknown };
+    const b = backupSchema.parse({ ...r, content: upgradeContent(r.content) });
     return { kind: 'cms', content: b.content, notes: (b.notes ?? []) as NoteInput[], exportedAt: b.exportedAt };
   }
   if (isLegacyBackup(raw)) {

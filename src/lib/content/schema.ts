@@ -156,7 +156,9 @@ const resumeSchema = z
   .object({ ...itemBase, title: text(LIMITS.short), file: z.union([assetSchema, z.literal('')]), summary: text(LIMITS.rich) })
   .strict();
 
-const heading = { title: text(LIMITS.short), lead: text(LIMITS.line) };
+const heading = { kicker: text(120), title: text(LIMITS.short), lead: text(LIMITS.line) };
+/** Small editable tables inside a section's fields (CMS field type "rows"). */
+const rows = <F extends z.ZodRawShape>(shape: F, max = 12) => z.array(z.object(shape).strict()).max(max);
 
 const section = <F extends z.ZodRawShape, I extends z.ZodType>(fields: F, item: I) =>
   z
@@ -191,6 +193,11 @@ export const sectionsSchema = z
       kicker: text(LIMITS.short),
       title: text(LIMITS.short),
       lead: text(LIMITS.line),
+      status: text(120),
+      role: text(LIMITS.short),
+      sub: text(LIMITS.line),
+      facts: rows({ label: text(60), value: text(LIMITS.line) }, 8),
+      tags,
       quote: text(LIMITS.rich),
       journey: text(LIMITS.long),
       philosophy: text(LIMITS.long),
@@ -200,23 +207,27 @@ export const sectionsSchema = z
       stack: tags,
       photo: z.union([assetSchema, z.literal('')]),
     }),
-    skills: section(heading, skillGroup),
-    projects: section(heading, projectSchema),
+    skills: section({ ...heading, nextTitle: text(80), next: text(LIMITS.line) }, skillGroup),
+    projects: section({ ...heading, ghKicker: text(80), ghTitle: text(LIMITS.short), ghLead: text(LIMITS.line) }, projectSchema),
     creative: section(heading, creativeSchema),
     journey: section(heading, journeySchema),
-    events: section(heading, eventSchema),
+    events: section(
+      { ...heading, leadTitle: text(80), leadership: rows({ title: text(LIMITS.short), org: text(LIMITS.short), desc: text(LIMITS.rich) }, 12) },
+      eventSchema,
+    ),
     certificates: section(heading, certificateSchema),
     press: section(heading, pressSchema),
     blog: section(heading, blogSchema),
     resume: section(heading, resumeSchema),
     contact: shell({
+      kicker: text(120),
       title: text(LIMITS.short),
       lead: text(LIMITS.line),
       email: z.union([z.email().max(200), z.literal('')]),
       phone: text(40),
       location: text(LIMITS.short),
       avail: text(LIMITS.short),
-      socials: tags,
+      links: rows({ label: text(40), url: linkSchema }, 12),
     }),
     footer: shell({ tagline: text(LIMITS.short), copy: text(LIMITS.short), credit: text(LIMITS.short) }),
   })

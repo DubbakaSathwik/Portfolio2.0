@@ -42,6 +42,7 @@ export const VALIDATORS: Record<string, object> = {
     name: str(120),
     email: str(254),
     reason: str(60),
+    phone: str(40),
     body: str(5000),
     source: { enum: ['form', 'bot'] },
     status: { enum: ['New', 'Read', 'Replied', 'Archived'] },

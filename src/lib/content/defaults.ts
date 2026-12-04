@@ -77,3 +77,80 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   aiTone: 'Professional',
   alerts: { master: true, contact: true, publish: true, resumeDownloads: false, backups: true, failures: true },
 };
+
+/**
+ * Values for section fields that the design shows but the original CMS schema did not include
+ * (section kickers, About facts, Learning next, GitHub showcase, leadership, social links).
+ * Taken verbatim from the final design (Main.dc.html). Used by the seed and by migration 0003,
+ * which only fills keys that are missing, so it never overwrites the owner's edits.
+ */
+export const DESIGN_FIELDS = {
+  skills: {
+    kicker: 'Technical stack',
+    nextTitle: 'Learning next',
+    next: 'FastAPI backends and running open-source models locally.',
+  },
+  projects: {
+    kicker: 'Engineering showcase',
+    ghKicker: 'Building in public',
+    ghTitle: 'Every project lives on GitHub',
+    ghLead: 'Readable READMEs, real commit history and live demos wherever they can run for free.',
+  },
+  creative: { kicker: 'Design · Posters · Videos · NSS' },
+  journey: { kicker: 'Milestones & growth' },
+  events: {
+    kicker: 'On the ground',
+    leadTitle: 'Leadership',
+    leadership: [
+      {
+        title: 'NSS Digital Co-Lead',
+        org: 'National Service Scheme',
+        desc: 'Appointed as {bold & highlight}Digital Co-Lead{bold & highlight} for the NSS unit, leading digital media, creative content, and promotional activities.',
+      },
+      {
+        title: 'IEEE Student Member',
+        org: 'Institute of Electrical and Electronics Engineers',
+        desc: 'Became an {bold & highlight}IEEE Student Member{bold & highlight}, joining a global community of engineers, innovators, and technology enthusiasts.',
+      },
+      { title: 'Student tribe member', org: '', desc: '' },
+    ],
+  },
+  certificates: { kicker: 'Certifications & honours showcase' },
+  press: { kicker: 'In the news' },
+  blog: { kicker: 'Journal' },
+  resume: { kicker: 'Resume documents' },
+  about: {
+    status: 'Open for internships & freelance',
+    role: 'Full Stack Developer & Creative Designer',
+    sub: 'B.E. Computer Science & Information Technology · MVSR Engineering College · Hyderabad, Telangana, India',
+    facts: [
+      { label: 'Education', value: 'Third Year · B.E. CSIT' },
+      { label: 'Role', value: 'Full Stack Developer & Creative Designer' },
+      { label: 'Location', value: 'Hyderabad, Telangana, India' },
+      { label: 'Leadership & community', value: 'NSS Digital Co-Lead · IEEE Student Member · Student tribe member' },
+      { label: 'Current focus', value: 'Full-Stack Development · Artificial Intelligence · Creative Design · AI-powered Applications' },
+    ],
+    tags: ['Full-Stack Development', 'Artificial Intelligence', 'Creative Design', 'Open Source Learner', 'Problem Solver', 'Continuous Learner'],
+  },
+  contact: {
+    kicker: 'Connect & collaborate',
+    links: [
+      { label: 'GitHub', url: 'https://github.com/dubbakasathwik' },
+      { label: 'LinkedIn', url: 'https://linkedin.com/in/dubbakasathwik' },
+      { label: 'Instagram', url: 'https://instagram.com/wilder_sathwik' },
+      { label: 'X (Twitter)', url: 'https://twitter.com/dubbakasathwik' },
+      { label: 'YouTube', url: 'https://youtube.com/@dubbakasathwik' },
+      { label: 'WhatsApp', url: 'https://wa.me/918527564839' },
+    ],
+  },
+} as const;
+
+/** Adds any DESIGN_FIELDS key a section is missing; drops the retired `contact.socials`. */
+export function withDesignFields(sections: Record<string, { fields: Record<string, unknown> }>): void {
+  for (const [key, extra] of Object.entries(DESIGN_FIELDS)) {
+    const sec = sections[key];
+    if (!sec) continue;
+    for (const [f, v] of Object.entries(extra)) if (!(f in sec.fields)) sec.fields[f] = structuredClone(v);
+  }
+  if (sections.contact) delete sections.contact.fields.socials;
+}

@@ -33,6 +33,7 @@ export type MessageDoc = {
   name: string;
   email: string;
   reason: string;
+  phone?: string;
   body: string;
   source: 'form' | 'bot';
   status: (typeof MESSAGE_STATUS)[number];

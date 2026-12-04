@@ -11,6 +11,12 @@ export const contactSchema = z
     name: z.string().trim().min(2, 'Please enter your name.').max(120),
     email: z.email('Please enter a valid email address.').max(254),
     reason: z.enum(CONTACT_REASONS),
+    phone: z
+      .string()
+      .trim()
+      .max(40)
+      .regex(/^[+\d\s()-]*$/, 'Use digits, spaces, + ( ) or - only.')
+      .default(''),
     message: z.string().trim().min(10, 'Please write at least a sentence.').max(5_000),
     source: z.enum(['form', 'bot']).default('form'),
     turnstileToken: z.string().max(4_096).optional(),
@@ -19,7 +25,7 @@ export const contactSchema = z
   })
   .strict();
 
-type Input = Pick<z.infer<typeof contactSchema>, 'name' | 'email' | 'reason' | 'message' | 'source'>;
+type Input = Pick<z.infer<typeof contactSchema>, 'name' | 'email' | 'reason' | 'phone' | 'message' | 'source'>;
 
 /**
  * Stores the message FIRST (so it is never lost), then attempts email and Telegram delivery and
@@ -27,10 +33,10 @@ type Input = Pick<z.infer<typeof contactSchema>, 'name' | 'email' | 'reason' | '
  * accepted it; the visitor sees success either way because the message is saved in the inbox.
  */
 export async function submitContact(m: Input) {
-  const id = await messages.create({ name: m.name, email: m.email, reason: m.reason, body: m.message, source: m.source });
+  const id = await messages.create({ name: m.name, email: m.email, reason: m.reason, phone: m.phone, body: m.message, source: m.source });
   const settings = (await contentRepo.getPublished().catch(() => null))?.data.settings ?? DEFAULT_SETTINGS;
   const alertsOn = settings.alerts.master && settings.alerts.contact;
-  const text = `New message from ${m.name} <${m.email}>\nReason: ${m.reason}\n\n${m.message}`;
+  const text = `New message from ${m.name} <${m.email}>${m.phone ? `\nPhone: ${m.phone}` : ''}\nReason: ${m.reason}\n\n${m.message}`;
   const [email, telegram] = await Promise.all([
     sendEmail({ subject: `Portfolio: ${m.reason} from ${m.name}`, text, replyTo: m.email }),
     alertsOn ? sendTelegram(`📩 ${text.slice(0, 3500)}`) : Promise.resolve('skipped' as const),

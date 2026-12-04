@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Db } from 'mongodb';
 import { siteContentSchema } from '@/lib/content/schema';
+import { upgradeContent } from '@/lib/content/upgrade';
 import { INDEXES, VALIDATORS } from './validators';
 
 export type Migration = { id: string; description: string; up: (db: Db) => Promise<string> };
@@ -59,6 +60,25 @@ export const MIGRATIONS: Migration[] = [
         res.push(`${id}:${r.upsertedCount ? 'inserted' : 'kept'}`);
       }
       return res.join(', ');
+    },
+  },
+  {
+    id: '0003_design_fields_and_message_phone',
+    description: 'Backfill new design fields in content and restore points; allow an optional phone on messages',
+    async up(db) {
+      await ensureCollection(db, 'messages', VALIDATORS.messages!);
+      let changed = 0;
+      for (const name of ['content', 'snapshots'] as const) {
+        const c = db.collection<{ _id: unknown; data: unknown }>(name);
+        for await (const doc of c.find({}, { projection: { data: 1 } })) {
+          const next = siteContentSchema.parse(upgradeContent(doc.data));
+          if (JSON.stringify(next) !== JSON.stringify(doc.data)) {
+            await c.updateOne({ _id: doc._id }, { $set: { data: next } });
+            changed++;
+          }
+        }
+      }
+      return `messages:validator, ${changed} documents upgraded`;
     },
   },
 ];

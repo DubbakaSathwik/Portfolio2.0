@@ -77,3 +77,29 @@ describe('migrations', () => {
     ).rejects.toThrow(/validation/i);
   });
 });
+
+describe('0003 design fields', () => {
+  it('upgrades an old-shape restore point and restores still validate', async () => {
+    const { MIGRATIONS: M } = await import('@/server/migrations');
+    const d = await testDb();
+    const cur = (await d.collection<{ _id: string; data: Record<string, unknown> }>('content').findOne({ _id: 'draft' }))!.data;
+    // Simulate a restore point written before 0003: no kickers, contact.socials instead of links.
+    const old = structuredClone(cur) as { sections: Record<string, { fields: Record<string, unknown> }> };
+    delete old.sections.projects!.fields.kicker;
+    delete old.sections.contact!.fields.links;
+    old.sections.contact!.fields.socials = ['GitHub'];
+    const ins = await d.collection('snapshots').insertOne({ reason: 'old', data: old, createdAt: new Date(), createdBy: 'test' });
+    await M.find((m) => m.id.startsWith('0003'))!.up(d);
+    const up = (await d.collection<{ data: { sections: Record<string, { fields: Record<string, unknown> }> } }>('snapshots').findOne({ _id: ins.insertedId }))!.data;
+    expect(up.sections.projects!.fields.kicker).toBe('Engineering showcase');
+    expect(up.sections.contact!.fields.socials).toBeUndefined();
+    expect((up.sections.contact!.fields.links as unknown[]).length).toBe(6);
+    expect(siteContentSchema.safeParse(up).success).toBe(true);
+  });
+  it('accepts an optional phone on messages', async () => {
+    const d = await testDb();
+    const base = { name: 'A', email: 'a@b.c', reason: 'AI tool', body: 'x', source: 'form', status: 'New', delivery: { email: 'skipped', telegram: 'skipped' }, createdAt: new Date(), updatedAt: new Date() };
+    await expect(d.collection('messages').insertOne({ ...base, phone: '+91 98765' })).resolves.toBeTruthy();
+    await expect(d.collection('messages').insertOne({ ...base, phone: 42 })).rejects.toThrow(/validation/i);
+  });
+});

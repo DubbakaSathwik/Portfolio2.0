@@ -69,6 +69,39 @@
     "kicker": "Student · Developer · Creative",
     "title": "About me",
     "lead": "3rd Year CSIT Student at MVSR Engineering College · Full Stack Developer & Creative Designer",
+    "status": "Open for internships & freelance",
+    "role": "Full Stack Developer & Creative Designer",
+    "sub": "B.E. Computer Science & Information Technology · MVSR Engineering College · Hyderabad, Telangana, India",
+    "facts": [
+     {
+      "label": "Education",
+      "value": "Third Year · B.E. CSIT"
+     },
+     {
+      "label": "Role",
+      "value": "Full Stack Developer & Creative Designer"
+     },
+     {
+      "label": "Location",
+      "value": "Hyderabad, Telangana, India"
+     },
+     {
+      "label": "Leadership & community",
+      "value": "NSS Digital Co-Lead · IEEE Student Member · Student tribe member"
+     },
+     {
+      "label": "Current focus",
+      "value": "Full-Stack Development · Artificial Intelligence · Creative Design · AI-powered Applications"
+     }
+    ],
+    "tags": [
+     "Full-Stack Development",
+     "Artificial Intelligence",
+     "Creative Design",
+     "Open Source Learner",
+     "Problem Solver",
+     "Continuous Learner"
+    ],
     "quote": "I don't believe great developers are defined by the number of technologies they know—they're defined by their curiosity to keep learning.",
     "journey": "My journey into technology started much earlier than I ever imagined. Back in school, I wasn't just interested in playing Minecraft—I wanted to understand how it worked. I began experimenting with {bold & highlight}Minecraft Mods{bold & highlight}, texture packs, and small game modifications. Without realizing it, those small experiments became my first introduction to programming and problem-solving.\n\nAs my curiosity grew, I started learning programming languages like C, Java, Python, and JavaScript. What began as simple experiments slowly transformed into a passion for building real applications. Discovering web development introduced me to React, Node.js, Express, MongoDB, and MySQL, allowing me to create complete full-stack applications that people could actually use. For me, development isn't just about writing code—it's about solving problems and turning ideas into reality through technology.\n\nOne of the projects I'm most proud of is my {bold & highlight}GFG Hackathon Project{bold & highlight}, where my team built an AI-powered SQL Query Generator capable of converting natural language prompts into SQL queries. That experience showed me how artificial intelligence can simplify complex tasks and inspired me to explore AI-powered development tools even further.\n\nAlongside development, creativity became another important part of my journey. I enjoy designing {bold & highlight}posters{bold & highlight}, editing photos, producing videos, creating{bold & highlight} social media content{bold & highlight}, and experimenting with AI-assisted creative workflows. What started as a hobby gradually became another way for me to communicate ideas visually. Whether I'm designing an event poster or editing a promotional reel, I approach every creative project with the same attention to detail that I bring to software development.\n\nOutside academics, I actively participate in {bold & highlight}NSS (National Service Scheme){bold & highlight} activities at my college. Joining NSS wasn't only about volunteering—it was also an opportunity to improve my digital skills, contribute to college events, build meaningful connections, and work toward becoming part of the college's creative and digital media team. It has helped me grow not only technically but also as a collaborator and communicator.\n\nAlongside my personal learning journey, I actively seek opportunities to grow beyond the classroom. As an {bold & highlight}IEEE Student Member{bold & highlight}, I've been involved in activities that strengthen both my technical knowledge and professional network. I also contributed to organizing {bold & highlight}Vision Genix{bold & highlight}, a college-level AI Video Generation Competition, where I helped bring together creativity and emerging AI technologies. In addition, participating in hackathons has given me valuable experience in teamwork, problem-solving, and building practical solutions under time constraints. These experiences have taught me that learning isn't limited to courses—it's also about collaborating with people, taking initiative, and creating opportunities for yourself and others.\n\nBeyond coding and design, gaming has always been one of my favorite hobbies. Having my own setup gives me a space to relax, explore new ideas, and stay inspired by the technology behind modern games. Many of those experiences continue to influence the way I think about software, user experience, and interactive design.",
     "philosophy": "For me, learning never has a finish line. Every framework, every bug, every failed attempt, and every successful project adds another layer to my understanding. I believe the best way to master any skill is by building real projects, experimenting with new ideas, and never being afraid to start something challenging.\n\nI'm especially fascinated by the future of {bold & highlight}Artificial Intelligence{bold & highlight} and developer tools. One of my long-term goals is to build my own {bold & highlight}Local AI Coding Agent{bold & highlight}—a free, privacy-focused assistant that runs locally and helps developers write code using open-source AI models. I want to create tools that make technology more accessible without requiring expensive subscriptions or cloud-based services.\n\nMy philosophy is simple: stay curious, keep building, and never stop improving. I don't aim to know everything—I aim to become a little better with every project I complete. Every website, every design, every line of code, and every challenge is another opportunity to learn, create, and move one step closer to becoming the developer and creator I aspire to be.\n\nCuriosity has always been my biggest motivation, and I believe it always will be.",
@@ -93,8 +126,11 @@
   "skills": {
    "on": true,
    "fields": {
+    "kicker": "Technical stack",
     "title": "Skills & technologies",
-    "lead": "Core frameworks, languages, databases and creative tools powering my work."
+    "lead": "Core frameworks, languages, databases and creative tools powering my work.",
+    "nextTitle": "Learning next",
+    "next": "FastAPI backends and running open-source models locally."
    },
    "items": [
     {
@@ -174,8 +210,12 @@
   "projects": {
    "on": true,
    "fields": {
+    "kicker": "Engineering showcase",
     "title": "Technical projects",
-    "lead": "Production-ready web apps and full-stack software built by Dubbaka Sathwik."
+    "lead": "Production-ready web apps and full-stack software built by Dubbaka Sathwik.",
+    "ghKicker": "Building in public",
+    "ghTitle": "Every project lives on GitHub",
+    "ghLead": "Readable READMEs, real commit history and live demos wherever they can run for free."
    },
    "items": [
     {
@@ -367,6 +407,7 @@
   "creative": {
    "on": true,
    "fields": {
+    "kicker": "Design · Posters · Videos · NSS",
     "title": "Creative portfolio",
     "lead": "Posters, video edits, social media creatives, NSS awareness banners and photo designs."
    },
@@ -479,6 +520,7 @@
   "journey": {
    "on": true,
    "fields": {
+    "kicker": "Milestones & growth",
     "title": "Journey & roadmap",
     "lead": "From 8th-class Minecraft curiosity to 3rd-year CSIT at MVSR and NSS Digital Co-Lead."
    },
@@ -678,8 +720,27 @@
   "events": {
    "on": true,
    "fields": {
+    "kicker": "On the ground",
     "title": "Events & leadership",
-    "lead": "Events I've organised, competed in and attended, and the roles I hold on campus."
+    "lead": "Events I've organised, competed in and attended, and the roles I hold on campus.",
+    "leadTitle": "Leadership",
+    "leadership": [
+     {
+      "title": "NSS Digital Co-Lead",
+      "org": "National Service Scheme",
+      "desc": "Appointed as {bold & highlight}Digital Co-Lead{bold & highlight} for the NSS unit, leading digital media, creative content, and promotional activities."
+     },
+     {
+      "title": "IEEE Student Member",
+      "org": "Institute of Electrical and Electronics Engineers",
+      "desc": "Became an {bold & highlight}IEEE Student Member{bold & highlight}, joining a global community of engineers, innovators, and technology enthusiasts."
+     },
+     {
+      "title": "Student tribe member",
+      "org": "",
+      "desc": ""
+     }
+    ]
    },
    "items": [
     {
@@ -759,6 +820,7 @@
   "certificates": {
    "on": true,
    "fields": {
+    "kicker": "Certifications & honours showcase",
     "title": "Certificates & awards",
     "lead": "Official certifications, hackathon achievements and NSS and IEEE recognitions."
    },
@@ -932,6 +994,7 @@
   "press": {
    "on": true,
    "fields": {
+    "kicker": "In the news",
     "title": "Features & press",
     "lead": "Articles, interviews and mentions of my work and teams."
    },
@@ -940,6 +1003,7 @@
   "blog": {
    "on": true,
    "fields": {
+    "kicker": "Journal",
     "title": "Blog",
     "lead": "Notes on what I build, how I design and what I'm learning."
    },
@@ -995,6 +1059,7 @@
   "resume": {
    "on": true,
    "fields": {
+    "kicker": "Resume documents",
     "title": "Resume center",
     "lead": "Choose the document you need."
    },
@@ -1016,19 +1081,38 @@
   "contact": {
    "on": true,
    "fields": {
+    "kicker": "Connect & collaborate",
     "title": "Let's work together",
     "lead": "Have a project, web development requirement, video editing request or college event inquiry? Drop me a message.",
     "email": "dubbakasathwik@gmail.com",
     "phone": "+91 8527564839",
     "location": "Hyderabad, Telangana, India",
     "avail": "Open for Internship Opportunities & Freelance Projects",
-    "socials": [
-     "GitHub",
-     "LinkedIn",
-     "Instagram",
-     "X (Twitter)",
-     "YouTube",
-     "WhatsApp"
+    "links": [
+     {
+      "label": "GitHub",
+      "url": "https://github.com/dubbakasathwik"
+     },
+     {
+      "label": "LinkedIn",
+      "url": "https://linkedin.com/in/dubbakasathwik"
+     },
+     {
+      "label": "Instagram",
+      "url": "https://instagram.com/wilder_sathwik"
+     },
+     {
+      "label": "X (Twitter)",
+      "url": "https://twitter.com/dubbakasathwik"
+     },
+     {
+      "label": "YouTube",
+      "url": "https://youtube.com/@dubbakasathwik"
+     },
+     {
+      "label": "WhatsApp",
+      "url": "https://wa.me/918527564839"
+     }
     ]
    },
    "items": []

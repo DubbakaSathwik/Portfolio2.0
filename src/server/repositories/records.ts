@@ -1,6 +1,7 @@
 import 'server-only';
 import { ObjectId, type Filter } from 'mongodb';
-import type { SiteContent } from '@/lib/content/schema';
+import { siteContentSchema, type SiteContent } from '@/lib/content/schema';
+import { upgradeContent } from '@/lib/content/upgrade';
 import { actorName, type Actor, type AdminContext } from '../auth/admin';
 import { ApiError } from '../http/errors';
 import {
@@ -46,17 +47,18 @@ export const snapshots = {
     const c = await col<SnapshotDoc>(C.snapshots);
     const doc = await c.findOne({ _id: oid(id) });
     if (!doc) throw new ApiError('NOT_FOUND', 'That restore point no longer exists.');
-    return doc.data;
+    return siteContentSchema.parse(upgradeContent(doc.data));
   },
 };
 
 /* ---------------- messages (contact inbox) ---------------- */
-export type MessageView = Omit<MessageDoc, '_id' | 'createdAt' | 'updatedAt'> & { id: string; createdAt: string | null; updatedAt: string | null };
+export type MessageView = Omit<MessageDoc, '_id' | 'createdAt' | 'updatedAt' | 'phone'> & { phone: string; id: string; createdAt: string | null; updatedAt: string | null };
 const messageView = (m: MessageDoc): MessageView => ({
   id: m._id!.toHexString(),
   name: m.name,
   email: m.email,
   reason: m.reason,
+  phone: m.phone ?? '',
   body: m.body,
   source: m.source,
   status: m.status,
@@ -66,11 +68,16 @@ const messageView = (m: MessageDoc): MessageView => ({
 });
 export const messages = {
   /** PUBLIC (contact form). The caller has validated, rate-limited and Turnstile-checked the input. */
-  async create(m: Pick<MessageDoc, 'name' | 'email' | 'reason' | 'body' | 'source'>): Promise<string> {
+  async create(m: Pick<MessageDoc, 'name' | 'email' | 'reason' | 'phone' | 'body' | 'source'>): Promise<string> {
     const c = await col<MessageDoc>(C.messages);
     const now = new Date();
     const r = await c.insertOne({
-      ...m,
+      name: m.name,
+      email: m.email,
+      reason: m.reason,
+      ...(m.phone ? { phone: m.phone } : {}),
+      body: m.body,
+      source: m.source,
       status: 'New',
       delivery: { email: 'skipped', telegram: 'skipped' },
       createdAt: now,
