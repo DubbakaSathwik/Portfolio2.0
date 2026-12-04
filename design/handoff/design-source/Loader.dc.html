@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loading screen — Dubbaka Sathwik</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/1774416b1871a1b8eb5b033855fbc342">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+/* after the curtain lifts, the invisible loader layer must not block the buttons */
+.L.lifted .front{visibility:hidden;pointer-events:none}
+.L.lifted .cur{pointer-events:none}
+.L.lifted .stage2{z-index:7}
+/* ===== mobile loader ===== */
+@media (max-width:760px){
+  .L{height:100vh;height:100svh;min-height:600px}
+  .L .grid{background-size:32px 32px,32px 32px}
+  .L .glow{width:380px;height:380px;top:40%}
+  .L .corner{top:calc(22px + env(safe-area-inset-top));left:22px;gap:10px;font-size:13px}
+  .L .corner .brand-mark{width:34px;height:34px;font-size:13px}
+  .L .mid{top:40%;gap:18px;width:100%}
+  .L .pencil{font-size:11px}
+  .L .name{font-size:clamp(30px,9.4vw,40px)}
+  .L .sub{font-size:10px;letter-spacing:.3em;text-align:center}
+  .L .cnt{left:22px;bottom:calc(84px + env(safe-area-inset-bottom));font-size:76px}
+  .L .cnt em{font-size:30px}
+  .L .steps{right:22px;bottom:calc(86px + env(safe-area-inset-bottom));font-size:12.5px;gap:6px}
+  .L .bar{left:22px;right:22px;bottom:calc(52px + env(safe-area-inset-bottom))}
+  .L .stage2{padding:0 24px}
+  .L .stage2 h1{font-size:38px!important}
+  .L .stage2 .lead{font-size:15.5px}
+  .L .stage2 .fancy,.L .stage2 .btn{width:100%;justify-content:center}
+  .L .stage2 div[style*="flex-wrap"]{flex-direction:column;width:100%;max-width:320px}
+}
+</style>
+</helmet>
+<div class="pg">
+<sc-if value="{{show}}" hint-placeholder-val="{{true}}">
+<div class="{{rootClass}}" role="status" aria-label="Loading portfolio, {{pct}} percent">
+<div class="stage2">
+<div style="display: grid; gap: 18px; justify-items: center">
+<span class="brand-mark" style="width: 56px; height: 56px; font-size: 20px">DS</span>
+<h1 style="font-size: 56px">Welcome in.</h1>
+<p class="lead" style="max-width: 46ch">On the live site the curtain lifts straight onto the hero. Here you can step into the page or watch the loader again.</p>
+<div style="display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; justify-content: center">
+<a class="fancy accent" href="Main.dc.html"><span class="top-key"></span><span class="text">Enter the portfolio</span><span class="bottom-key-1"></span><span class="bottom-key-2"></span></a>
+<button class="btn" type="button" onClick="{{replay}}">Replay loader</button>
+</div>
+</div>
+</div>
+<div class="cur t"></div>
+<div class="cur b"></div>
+<div class="front" style="position: absolute; inset: 0; z-index: 6">
+<div class="grid"></div>
+<div class="glow"></div>
+<div class="corner"><span class="brand-mark" style="background: #EAEFEF; color: #1B2731">DS</span>dubbakasathwik.in</div>
+<div class="mid">
+<svg class="pencil" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true">
+<defs><clipPath id="pencil-eraser"><rect rx="5" ry="5" width="30" height="30"></rect></clipPath></defs>
+<circle class="pencil__stroke" r="70" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="439.82 439.82" stroke-dashoffset="439.82" stroke-linecap="round" transform="rotate(-113,100,100)"></circle>
+<g class="pencil__rotate" transform="translate(100,100)">
+<g fill="none">
+<circle class="pencil__body1" r="64" stroke="#4C6070" stroke-width="30" stroke-dasharray="402.12 402.12" stroke-dashoffset="402" transform="rotate(-90)"></circle>
+<circle class="pencil__body2" r="74" stroke="#5E7586" stroke-width="10" stroke-dasharray="464.96 464.96" stroke-dashoffset="465" transform="rotate(-90)"></circle>
+<circle class="pencil__body3" r="54" stroke="#3A4C5A" stroke-width="10" stroke-dasharray="339.29 339.29" stroke-dashoffset="339" transform="rotate(-90)"></circle>
+</g>
+<g class="pencil__eraser" transform="rotate(-90) translate(49,0)">
+<g class="pencil__eraser-skew">
+<rect fill="#EAEFEF" rx="5" ry="5" width="30" height="30"></rect>
+<rect fill="#D4DCE1" width="5" height="30" clip-path="url(#pencil-eraser)"></rect>
+<rect fill="#BFC9D1" width="30" height="20"></rect>
+<rect fill="#A9B6C0" width="15" height="20"></rect>
+<rect fill="#D4DCE1" width="5" height="20"></rect>
+</g>
+</g>
+<g class="pencil__point" transform="rotate(-90) translate(49,-30)">
+<polygon fill="#FFB57E" points="15 0,30 30,0 30"></polygon>
+<polygon fill="#FF9B51" points="15 0,6 30,0 30"></polygon>
+<polygon fill="#EAEFEF" points="15 0,20 10,10 10"></polygon>
+</g>
+</g>
+</svg>
+<p class="name" aria-label="Dubbaka Sathwik"><sc-for list="{{letters}}" as="l" hint-placeholder-count="15"><span style="animation-delay: {{l.delay}}s">{{l.ch}}</span></sc-for></p>
+<p class="sub">STUDENT · DEVELOPER · CREATIVE</p>
+</div>
+<p class="cnt">{{pct}}<em>%</em></p>
+<div class="steps"><sc-for list="{{steps}}" as="s" hint-placeholder-count="4"><span class="{{s.cls}}">{{s.label}}</span></sc-for></div>
+<div class="bar"><i style="animation-duration: {{secs}}s"></i></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"seconds":{"editor":"range","min":3,"max":8,"step":0.5,"default":5,"unit":"s"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pct: 0, lifted: false, show: true }; }
+  componentDidMount() { this.start(); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.to); }
+  start() {
+    clearInterval(this.iv); clearTimeout(this.to);
+    const total = (this.props.seconds || 5) * 1000;
+    const t0 = Date.now();
+    this.iv = setInterval(() => {
+      const t = Math.min(1, (Date.now() - t0) / total);
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      this.setState({ pct: Math.round(e * 100) });
+      if (t >= 1) { clearInterval(this.iv); this.to = setTimeout(() => this.setState({ lifted: true }), 300); }
+    }, 40);
+  }
+  renderVals() {
+    const name = 'Dubbaka Sathwik';
+    const letters = name.split('').map((ch, i) => ({ ch: ch === ' ' ? ' ' : ch, delay: (0.5 + i * 0.16).toFixed(2) }));
+    const labels = ['Sketching layout', 'Loading projects', 'Mixing colours', 'Waking the doodles'];
+    const idx = Math.min(3, Math.floor(this.state.pct / 25));
+    const steps = labels.map((label, i) => ({ label: i === idx && this.state.pct < 100 ? label + '…' : label, cls: i < idx || this.state.pct >= 100 ? 'done' : (i === idx ? 'now' : '') }));
+    return {
+      secs: this.props.seconds || 5, show: this.state.show, pct: this.state.pct, letters, steps,
+      rootClass: this.state.lifted ? 'L lifted' : 'L',
+      replay: () => {
+        this.setState({ show: false, pct: 0, lifted: false });
+        setTimeout(() => { this.setState({ show: true }); this.start(); }, 30);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

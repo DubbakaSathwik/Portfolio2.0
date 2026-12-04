@@ -1,0 +1,172 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Avatar.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Wilder's world — living avatar",
+      "w": 1440,
+      "x": 3040,
+      "y": 300
+    },
+    "Loader.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Loading screen (5 s)",
+      "w": 1440,
+      "x": 0,
+      "y": 300
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 8000,
+      "is_interactive": true,
+      "title": "Website — single page",
+      "w": 1440,
+      "x": 1520,
+      "y": 300
+    },
+    "PO.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Personal PO — dashboard (/po)",
+      "w": 1440,
+      "x": 4560,
+      "y": 300
+    },
+    "Cms.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Portfolio CMS — laptop",
+      "w": 1440,
+      "x": 6080,
+      "y": 300
+    },
+    "CmsMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Portfolio CMS — phone",
+      "w": 390,
+      "x": 7600,
+      "y": 300
+    },
+    "ProjectPage.dc.html": {
+      "expand": "fill",
+      "h": 2400,
+      "is_interactive": true,
+      "title": "Project page — /projects/<name>",
+      "w": 1440,
+      "x": 1520,
+      "y": 8420
+    },
+    "ProjectPageMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Project page — phone",
+      "w": 390,
+      "x": 3040,
+      "y": 8420
+    },
+    "NotFound.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "404 — page not found",
+      "w": 1440,
+      "x": 3510,
+      "y": 8420
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-21T08:10:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "rowSite",
+    "flow",
+    "nav",
+    "doodles",
+    "avatar",
+    "po",
+    "cms",
+    "pages"
+  ],
+  "notes": {
+    "avatar": {
+      "fill": "orange",
+      "text": "Living avatar: eyes follow the cursor, poke him for reactions (5 quick pokes = dizzy), scroll the mini-site and he surfs. Free time: drags in his desk and codes, plays a mobile game, coffee, peeks from below, strolls. Idle 1 min: plays with background doodles (faded). Idle 2 min: flips dark mode + VR party lights. Idle 4 min: sleeps. Any activity wakes him. Side panel shows timers + buttons to trigger each. Tour + Ask Wilder chat still there. Section travel: scroll one section and he arrives by elevator, rope swing, fireman pole, bike, parachute, balloons (going up) or skateboard; skip 2+ sections and he lands in a plane with a 'Skipped N sections!' banner. Each section has its own base line (orange spot on the left) that he stands on and scrolls with; all arrivals land on the left of that base. The plane flies in faded, turns solid on landing, he hops out, and it fades away again.",
+      "w": 520,
+      "x": 3040,
+      "y": 1260
+    },
+    "doodles": {
+      "fill": "blue",
+      "text": "Tech doodles float behind the whole page and scatter when you click anywhere. Generic tech shapes, not official logos. Toggle them with the Doodles tweak (later: a switch in the PO portal → Website → Appearance).",
+      "w": 440,
+      "x": 0,
+      "y": 2100
+    },
+    "flow": {
+      "fill": "orange",
+      "text": "Flow: loader runs 5 s (pencil draws, name fills in letter by letter, counter 0→100 with steps), then the curtain splits open onto the hero. Press Play on the loader, then ‘Enter the portfolio’.",
+      "w": 440,
+      "x": 0,
+      "y": 1300
+    },
+    "nav": {
+      "fill": "teal",
+      "text": "Navigation: line 1 = name · availability · light/dark · Hire me. Line 2 = section links; it folds away once you scroll and the right-side wheel takes over. Hover the wheel: it opens into a reverse C with the current section dark at the centre.",
+      "w": 440,
+      "x": 0,
+      "y": 1700
+    },
+    "rowSite": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Portfolio 2.0 — loader + single-page website",
+      "w": 240,
+      "x": 0,
+      "y": 0
+    },
+    "po": {
+      "fill": "teal",
+      "text": "Personal PO (dubbakasathwik.in/po): a separate app from the portfolio. Sign in (simulated), then 21 pages in five nav groups. Top bar: global search, + New quick actions, Backend / Automation / AI status, failed runs, approvals, notifications, Ask AI (keeps page context). The bar above the app switches Desktop / Tablet / Mobile and simulates the laptop going offline: actions that need it pause, AI requests queue, health shows Offline/Unknown, never fake 'online'. All data is sample data behind one service layer (POService) ready to swap for the real API; every external action goes through Approvals.",
+      "w": 560,
+      "x": 4560,
+      "y": 1260
+    },
+    "cms": {
+      "fill": "orange",
+      "w": 560,
+      "x": 6080,
+      "y": 1520,
+      "text": "Portfolio CMS (separate from the PO). One app for laptop and phone: the phone artboard mounts the same file. Dashboard, Content (every section: text, items, order, show/hide), Bot studio (where Wilder appears, arrival vehicle, allowed activities per section, guided tour stops, lines, chat answers), Media (screenshots for the popup slideshow, preview only), AI assistant, Settings, Publish. Every field with Ask AI gets three suggestions; AI runs in demo mode on the device until a model is connected. Edits stay drafts until Publish (simulated, nothing is sent)."
+    },
+    "pages": {
+      "fill": "teal",
+      "w": 520,
+      "x": 0,
+      "y": 8420,
+      "text": "Standalone pages. Every project gets its own link (dubbakasathwik.in/projects/<name>) so Google and AI tools can read it: breadcrumb, title, live demo / GitHub / copy link, a screenshot slideshow (autoplays, arrows, dots, thumbnails), full overview, an at-a-glance card, tech stack, a contact card, previous/next and more projects. Pick which project it shows with the Project tweak. Events, creative pieces, certificates and articles use the same page layout. The 404 page catches old or broken links."
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Loader.dc.html",
+    "Avatar.dc.html",
+    "PO.dc.html",
+    "Cms.dc.html",
+    "CmsMobile.dc.html",
+    "ProjectPage.dc.html",
+    "ProjectPageMobile.dc.html",
+    "NotFound.dc.html"
+  ],
+  "pages": [],
+  "title": "Portfolio 2.0 — Single-page website"
+}

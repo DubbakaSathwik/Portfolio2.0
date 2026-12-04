@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="400" height="300" fill="{{c.bg}}"></rect><circle cx="330" cy="40" r="140" fill="{{c.fg}}" opacity=".13"></circle>
+<text x="28" y="190" fill="{{c.fg}}" font-family="Space Grotesk, Inter, sans-serif" font-size="{{c.size}}" font-weight="700">{{c.word}}</text>
+<rect x="28" y="208" width="90" height="4" fill="{{c.fg}}"></rect>
+<text x="28" y="240" fill="{{c.fg}}" font-family="Inter, sans-serif" font-size="13" letter-spacing="2">{{c.sub}}</text>
+<g opacity="{{c.play}}"><circle cx="350" cy="250" r="26" fill="none" stroke="{{c.fg}}" stroke-width="3"></circle><path d="M343 237l18 13-18 13z" fill="{{c.fg}}"></path></g>
+</svg>

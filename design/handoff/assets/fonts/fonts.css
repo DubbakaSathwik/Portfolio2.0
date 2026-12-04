@@ -1,0 +1,9 @@
+/* Local copies of the site fonts (Latin subset, WOFF).
+   Space Grotesk 500/600/700 could not be bundled offline: load it from Google Fonts
+   (see CLAUDE_CODE_HANDOFF.md) or install @fontsource/space-grotesk in the real build. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('Inter-400.woff') format('woff')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('Inter-500.woff') format('woff')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('Inter-600.woff') format('woff')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('Inter-700.woff') format('woff')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url('JetBrainsMono-400.woff') format('woff')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:swap;src:url('JetBrainsMono-700.woff') format('woff')}
