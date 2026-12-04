@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { adminRoute } from '@/server/http/admin-route';
 import { json } from '@/server/http/errors';
-import { MESSAGE_STATUS } from '@/server/repositories/collections';
+import { MESSAGE_STATUS } from '@/lib/records';
 import { messages } from '@/server/repositories/records';
 
 export const dynamic = 'force-dynamic';

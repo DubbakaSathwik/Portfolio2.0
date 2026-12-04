@@ -70,10 +70,10 @@ export function buildRobots(c: SiteContent): string {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => /^(Allow|Disallow|Crawl-delay):\s*\S*$/i.test(l));
-  const lines = ['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /cms', ...extra];
-  for (const b of blocked) lines.push('', `User-agent: ${b}`, 'Disallow: /');
-  lines.push('', `Sitemap: ${origin}/sitemap.xml`);
-  return [...new Set(lines.filter((l, i, a) => l !== '' || a[i - 1] !== ''))].join('\n').replace(/\n{3,}/g, '\n\n') + '\n';
+  // De-duplicate only within the main block; each blocked crawler gets its own group.
+  const main = [...new Set(['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /cms', ...extra])];
+  const groups = [main.join('\n'), ...blocked.map((b) => `User-agent: ${b}\nDisallow: /`), `Sitemap: ${origin}/sitemap.xml`];
+  return groups.join('\n\n') + '\n';
 }
 
 export function buildLlms(c: SiteContent): string {

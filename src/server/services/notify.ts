@@ -1,7 +1,7 @@
 import 'server-only';
 import { env } from '../env';
 import { log } from '../log';
-import type { DeliveryState } from '../repositories/collections';
+import type { DeliveryState } from '@/lib/records';
 
 /**
  * Outbound notifications. Each function reports what actually happened:

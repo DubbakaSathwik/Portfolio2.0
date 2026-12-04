@@ -57,14 +57,25 @@ export function clip(input: string, max: number): string {
 /** Paragraph blocks for long text. `### heading` lines become headings (blog articles). */
 export type Block = { kind: 'h' | 'p'; parts: RichPart[]; text: string };
 export function toBlocks(input: string | null | undefined): Block[] {
-  return String(input ?? '')
-    .split(/\n{2,}|\r\n\r\n/)
-    .flatMap((para) => para.split(/\n(?=###\s)/))
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((p) => {
-      const h = p.match(/^#{2,4}\s+(.*)$/s);
-      if (h) return { kind: 'h' as const, parts: [], text: plainText(h[1]).trim() };
-      return { kind: 'p' as const, parts: parseRich(p.replace(/\n/g, ' ')), text: '' };
-    });
+  const out: Block[] = [];
+  const paras = String(input ?? '')
+    .replace(/\r\n/g, '\n')
+    .split(/\n{2,}/);
+  for (const para of paras) {
+    let buf: string[] = [];
+    const flush = () => {
+      const t = buf.join(' ').trim();
+      if (t) out.push({ kind: 'p', parts: parseRich(t), text: '' });
+      buf = [];
+    };
+    for (const line of para.split('\n')) {
+      const h = line.match(/^\s*#{2,4}\s+(.+)$/);
+      if (h) {
+        flush();
+        out.push({ kind: 'h', parts: [], text: plainText(h[1]).trim() });
+      } else buf.push(line.trim());
+    }
+    flush();
+  }
+  return out;
 }

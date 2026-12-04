@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { DEFAULT_SETTINGS } from '@/lib/content/defaults';
+import { CONTACT_REASONS } from '@/lib/records';
 import { messages } from '../repositories/records';
 import * as contentRepo from '../repositories/content';
 import { sendEmail, sendTelegram } from './notify';
@@ -9,7 +10,7 @@ export const contactSchema = z
   .object({
     name: z.string().trim().min(2, 'Please enter your name.').max(120),
     email: z.email('Please enter a valid email address.').max(254),
-    reason: z.enum(['Internship', 'Freelance project', 'Collaboration', 'Event', 'Just saying hi', 'Other']),
+    reason: z.enum(CONTACT_REASONS),
     message: z.string().trim().min(10, 'Please write at least a sentence.').max(5_000),
     source: z.enum(['form', 'bot']).default('form'),
     turnstileToken: z.string().max(4_096).optional(),

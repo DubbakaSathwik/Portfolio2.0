@@ -8,7 +8,7 @@ import { ApiError } from '../http/errors';
 import { log } from '../log';
 import * as contentRepo from '../repositories/content';
 import { activity, notes, snapshots, type NoteInput } from '../repositories/records';
-import { NOTE_TYPES } from '../repositories/collections';
+import { NOTE_TYPES } from '@/lib/records';
 import { sendTelegram } from './notify';
 import { objectStore } from './storage';
 

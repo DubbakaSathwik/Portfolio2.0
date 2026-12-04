@@ -8,7 +8,7 @@ import { checkLinks } from '@/server/services/links';
 
 export const dynamic = 'force-dynamic';
 
-const schema = z.object({ urls: z.array(z.url().max(2_000)).max(60).optional() }).strict();
+const schema = z.object({ urls: z.array(z.url({ protocol: /^https?$/ }).max(2_000)).max(60).optional() }).strict();
 const LINK_KEYS = ['demo', 'github', 'link', 'credential'];
 
 /** REQ-117: checks the given URLs, or every external link in the draft. */

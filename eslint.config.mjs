@@ -11,6 +11,8 @@ const config = [
     rules: {
       'no-console': ['error', { allow: ['warn', 'error', 'info'] }],
       eqeqeq: ['error', 'smart'],
+      // `_admin` / `_a` parameters are capability tokens: required so only authorized callers can call the function.
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
 ];

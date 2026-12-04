@@ -2,6 +2,9 @@ import 'server-only';
 import type { Collection, Document } from 'mongodb';
 import { db } from '../db/mongo';
 import type { SiteContent } from '@/lib/content/schema';
+import { MESSAGE_STATUS, NOTE_TYPES, type DeliveryState } from '@/lib/records';
+
+export { MESSAGE_STATUS, NOTE_TYPES, type DeliveryState };
 
 /** Collection names and stored document shapes. See DATABASE.md. */
 export const C = {
@@ -25,8 +28,6 @@ export type ContentDoc = {
   publishedAt?: Date;
 };
 export type SnapshotDoc = { _id?: import('mongodb').ObjectId; reason: string; data: SiteContent; createdAt: Date; createdBy: string };
-export const MESSAGE_STATUS = ['New', 'Read', 'Replied', 'Archived'] as const;
-export type DeliveryState = 'sent' | 'failed' | 'skipped';
 export type MessageDoc = {
   _id?: import('mongodb').ObjectId;
   name: string;
@@ -39,7 +40,6 @@ export type MessageDoc = {
   createdAt: Date;
   updatedAt: Date;
 };
-export const NOTE_TYPES = ['Note', 'Prompt', 'Snippet', 'Reminder'] as const;
 export type NoteDoc = {
   _id?: import('mongodb').ObjectId;
   type: (typeof NOTE_TYPES)[number];

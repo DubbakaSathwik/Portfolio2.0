@@ -7,7 +7,7 @@
  */
 import type { Config } from '@netlify/functions';
 
-export default async () => {
+const weeklyBackup = async () => {
   const base = process.env.URL; // set by Netlify to the site's primary URL
   const secret = process.env.CRON_SECRET;
   if (!base || !secret) {
@@ -22,5 +22,7 @@ export default async () => {
   if (!r.ok) console.error(`weekly-backup: backup endpoint answered ${r.status}`);
   return new Response(r.ok ? 'ok' : 'failed', { status: r.ok ? 200 : 502 });
 };
+
+export default weeklyBackup;
 
 export const config: Config = { schedule: '30 3 * * 1' };

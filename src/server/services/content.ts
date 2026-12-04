@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 import seed from '@/content/seed.json';
 import { siteContentSchema, type SiteContent } from '@/lib/content/schema';
 import type { AdminContext } from '../auth/admin';
+import { ApiError } from '../http/errors';
 import { log } from '../log';
 import * as contentRepo from '../repositories/content';
 import { activity, snapshots } from '../repositories/records';
@@ -47,6 +48,11 @@ export function refreshPublicPages(): void {
 
 /** Snapshot → publish → refresh pages → record → Telegram (REQ-105). */
 export async function publish(admin: AdminContext, draftVersion: number, alerts: boolean) {
+  // Check the version first so a rejected publish leaves no stray restore point.
+  const draft = await contentRepo.getDraft(admin);
+  if (!draft) throw new ApiError('NOT_FOUND', 'There is no draft to publish.');
+  if (draft.version !== draftVersion)
+    throw new ApiError('CONFLICT', 'The draft changed after you opened Publish. Review it and try again.');
   const before = await contentRepo.getPublished();
   if (before) await snapshots.create(admin, `Before publish v${draftVersion}`, before.data);
   const r = await contentRepo.publishDraft(admin, draftVersion);
