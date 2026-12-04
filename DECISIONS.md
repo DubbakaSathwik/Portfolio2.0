@@ -56,3 +56,10 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 ## Process decisions
 
 - **2026-12-05: the owner asked to stop after every phase** and get a phase handoff, overriding the master prompt's "continue without stopping". Each phase ends with `docs/handoffs/PHASE-N.md` and a summary.
+
+## 2026-12-05: second master prompt (Supabase/R2 variant)
+- The owner sent a second master prompt that specifies Supabase + Cloudflare R2. **The owner chose to keep MongoDB Atlas + Firebase Auth + Netlify Blobs.** The second prompt applies only for its process rules and the **§71 phase-handoff format (A–N)**.
+  - In each handoff, section J ("Backend summary") describes MongoDB/Firebase.
+  - Section K ("R2 summary") describes Netlify Blobs: stores, key structure, access model, upload and download path, validation, metadata, lifecycle.
+- **Pacing:** stop after each phase with a §71 handoff in `docs/handoffs/PHASE-N.md`.
+- **Deployment is not performed by the agent.** The CI deploy job only runs when the owner merges to `main` after adding the Netlify secrets, and it fails clearly if they are missing. The agent never deploys, publishes or touches production resources.

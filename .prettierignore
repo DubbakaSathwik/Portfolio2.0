@@ -1,0 +1,8 @@
+design/
+public/
+data/legacy/
+.next/
+coverage/
+package-lock.json
+src/content/seed.json
+*.md
