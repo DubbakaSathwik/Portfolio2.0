@@ -1,0 +1,1322 @@
+{
+  "metadata": {
+    "author": "Dubbaka Sathwik",
+    "title": "Dubbaka Sathwik - Portfolio CMS Data Snapshot",
+    "timestamp": "2026-11-09T19:11:25.588Z",
+    "version": "3.0.0",
+    "generator": "Portfolio Custom CMS Backup Engine"
+  },
+  "hero": {
+    "heading": "Dubbaka Sathwik",
+    "subtitle": "Student • Full-Stack Developer • Creative Designer",
+    "tagline": "Developer by Curiosity. Creator by Passion.",
+    "description": "I'm a Computer Science and Information Technology student at MVSR Engineering College, Hyderabad, passionate about building modern web applications and creating engaging digital visuals. My work combines software development with creative design, including web applications, graphic design, poster creation, social media creatives, photo editing, AI-assisted workflows, and video production. I enjoy transforming ideas into digital experiences that are both functional and visually appealing while continuously learning new technologies and creative tools.",
+    "primaryBtnText": "View My Work",
+    "secondaryBtnText": "Download Resume",
+    "tertiaryBtnText": "Contact Me"
+  },
+  "about": {
+    "heading": "Developer by Curiosity. Creator by Passion.",
+    "subheading": "3rd Year CSIT Student at MVSR Engineering College\nFull Stack Developer & Creative Designer",
+    "degree": "B.E. Computer Science & Information Technology",
+    "college": "MVSR Engineering College",
+    "department": "Computer Science and Information Technology",
+    "location": "MVSR Engineering College • Hyderabad, Telangana, India",
+    "yearOfStudy": "Third Year",
+    "avatarUrl": "/uploads/assets/static_asset_about_avatarUrl_s74ow4t7.jpg",
+    "bioParagraph1": "My journey into technology started much earlier than I ever imagined. Back in school, I wasn't just interested in playing Minecraft—I wanted to understand how it worked. I began experimenting with {bold & highlight}Minecraft Mods{bold & highlight}, texture packs, and small game modifications. Without realizing it, those small experiments became my first introduction to programming and problem-solving.\n\nAs my curiosity grew, I started learning programming languages like C, Java, Python, and JavaScript. What began as simple experiments slowly transformed into a passion for building real applications. Discovering web development introduced me to React, Node.js, Express, MongoDB, and MySQL, allowing me to create complete full-stack applications that people could actually use. For me, development isn't just about writing code—it's about solving problems and turning ideas into reality through technology.\n\nOne of the projects I'm most proud of is my {bold & highlight}GFG Hackathon Project{bold & highlight}, where my team built an AI-powered SQL Query Generator capable of converting natural language prompts into SQL queries. That experience showed me how artificial intelligence can simplify complex tasks and inspired me to explore AI-powered development tools even further.\n\nAlongside development, creativity became another important part of my journey. I enjoy designing {bold & highlight}posters{bold & highlight}, editing photos, producing videos, creating{bold & highlight} social media content{bold & highlight}, and experimenting with AI-assisted creative workflows. What started as a hobby gradually became another way for me to communicate ideas visually. Whether I'm designing an event poster or editing a promotional reel, I approach every creative project with the same attention to detail that I bring to software development.\n\nOutside academics, I actively participate in {bold & highlight}NSS (National Service Scheme){bold & highlight} activities at my college. Joining NSS wasn't only about volunteering—it was also an opportunity to improve my digital skills, contribute to college events, build meaningful connections, and work toward becoming part of the college's creative and digital media team. It has helped me grow not only technically but also as a collaborator and communicator.\n\nAlongside my personal learning journey, I actively seek opportunities to grow beyond the classroom. As an {bold & highlight}IEEE Student Member{bold & highlight}, I've been involved in activities that strengthen both my technical knowledge and professional network. I also contributed to organizing {bold & highlight}Vision Genix{bold & highlight}, a college-level AI Video Generation Competition, where I helped bring together creativity and emerging AI technologies. In addition, participating in hackathons has given me valuable experience in teamwork, problem-solving, and building practical solutions under time constraints. These experiences have taught me that learning isn't limited to courses—it's also about collaborating with people, taking initiative, and creating opportunities for yourself and others.\n\nBeyond coding and design, gaming has always been one of my favorite hobbies. Having my own setup gives me a space to relax, explore new ideas, and stay inspired by the technology behind modern games. Many of those experiences continue to influence the way I think about software, user experience, and interactive design.\n\n",
+    "bioParagraph2": "",
+    "bioParagraph3": "",
+    "bioParagraph4": "",
+    "bioParagraph5": "",
+    "leadership": [
+      "NSS Digital Co-Lead",
+      "IEEE Student Member",
+      "Student tribe member"
+    ],
+    "currentFocus": [
+      "Full-Stack Development",
+      "Artificial Intelligence",
+      "Creative Design",
+      "AI-powered Applications"
+    ],
+    "availability": [
+      "Open for Internships",
+      "Freelance Projects"
+    ],
+    "tags": [
+      "Full-Stack Development",
+      "Artificial Intelligence",
+      "Creative Design",
+      "Open Source Learner",
+      "Problem Solver",
+      "Continuous Learner"
+    ],
+    "quote": "I don't believe great developers are defined by the number of technologies they know—they're defined by their curiosity to keep learning. My journey began with modifying Minecraft, evolved into building full-stack web applications, and expanded into creative design through posters, photo editing, and video production.",
+    "quoteHighlight": "Curiosity has always been my biggest motivation, and I believe it always will be.",
+    "journeyTitle": "My Journey",
+    "philosophyTitle": "My Philosophy",
+    "philosophyParagraph1": "For me, learning never has a finish line. Every framework, every bug, every failed attempt, and every successful project adds another layer to my understanding. I believe the best way to master any skill is by building real projects, experimenting with new ideas, and never being afraid to start something challenging.\n\nI'm especially fascinated by the future of {bold & highlight}Artificial Intelligence{bold & highlight} and developer tools. One of my long-term goals is to build my own {bold & highlight}Local AI Coding Agent{bold & highlight}—a free, privacy-focused assistant that runs locally and helps developers write code using open-source AI models. I want to create tools that make technology more accessible without requiring expensive subscriptions or cloud-based services.\n\nMy philosophy is simple: stay curious, keep building, and never stop improving. I don't aim to know everything—I aim to become a little better with every project I complete. Every website, every design, every line of code, and every challenge is another opportunity to learn, create, and move one step closer to becoming the developer and creator I aspire to be.",
+    "philosophyParagraph2": "",
+    "philosophyParagraph3": "",
+    "stats": [
+      {
+        "label": "MVSR Engineering College",
+        "value": "3rd Year CSIT"
+      },
+      {
+        "label": "Core Projects",
+        "value": "8+"
+      },
+      {
+        "label": "Active Member",
+        "value": "NSS Digital Co-lead & IEEE Student Member"
+      },
+      {
+        "label": "Creative Designs",
+        "value": "30+"
+      }
+    ],
+    "showProfileCard": true,
+    "showQuote": true,
+    "showJourney": true,
+    "showPhilosophy": true,
+    "showSkills": true
+  },
+  "skills": [
+    {
+      "id": "skill-1",
+      "category": "Programming Languages",
+      "skills": [
+        "C",
+        "Java",
+        "Python",
+        "JavaScript"
+      ]
+    },
+    {
+      "id": "skill-2",
+      "category": "Frontend Development",
+      "skills": [
+        "HTML",
+        "CSS",
+        "React",
+        "Tailwind CSS"
+      ]
+    },
+    {
+      "id": "skill-3",
+      "category": "Backend Development",
+      "skills": [
+        "Node.js",
+        "Express.js"
+      ]
+    },
+    {
+      "id": "skill-4",
+      "category": "Databases & Servers",
+      "skills": [
+        "MySQL",
+        "MongoDB",
+        "Apache",
+        "XAMPP"
+      ]
+    },
+    {
+      "id": "skill-5",
+      "category": "AI Tools",
+      "skills": [
+        "ChatGPT",
+        "Gemini",
+        "Claude",
+        "Codex",
+        "DeepSeek",
+        "Hugging Face",
+        "Antigravity"
+      ]
+    },
+    {
+      "id": "skill-6",
+      "category": "Creative Skills",
+      "skills": [
+        "Poster Design",
+        "Graphic Design",
+        "Photo Editing",
+        "Video Editing",
+        "Social Media Creatives",
+        "AI-assisted Design Workflow"
+      ]
+    },
+    {
+      "id": "skill-7",
+      "category": "Tools & Utilities",
+      "skills": [
+        "Git",
+        "Canva",
+        "CapCut"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-1785569765444",
+      "title": "INTELLI-Query",
+      "summary": "A conversational BI web application that lets users upload CSV files, ask questions in plain English, and receive instant {bold & highlight}AI-generated SQL queries{bold & highlight}, interactive charts, and data insights.",
+      "description": "A conversational BI web application that lets users upload CSV files, ask questions in plain English, and receive instant {bold & highlight}AI-generated SQL queries{bold & highlight}, interactive charts, and data insights.",
+      "longDescription": "{bold}INTELLI Query{bold} is a zero-dependency, self-contained BI dashboard built with vanilla JavaScript and Node.js. It leverages {bold}Google Gemini{bold} to{bold & highlight} translate natural language questions into SQL{bold & highlight}, executing queries locally using an in-process WebAssembly database (sql.js). Users can preview schemas, run queries, and visualize results instantly using dynamic Chart.js dashboards, making data analysis intuitive and secure.",
+      "category": "Tools",
+      "tags": [
+        "Tools",
+        "HTML/CSS/JS",
+        "Node JS",
+        "Google Gemini API",
+        "SQL.js",
+        "Chart JS"
+      ],
+      "technologies": [
+        "Tools",
+        "HTML/CSS/JS",
+        "Node JS",
+        "Google Gemini API",
+        "SQL.js",
+        "Chart JS"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_projects_0_thumbnail_hc35tyd7.png",
+      "image": "/uploads/assets/static_asset_projects_0_image_x3ffr96r.png",
+      "images": [
+        "/uploads/assets/static_asset_projects_0_images_0_uvpwovtd.png",
+        "/uploads/assets/static_asset_projects_0_images_1_zbqfaemv.png",
+        "/uploads/assets/static_asset_projects_0_images_2_59s50hub.png",
+        "/uploads/assets/static_asset_projects_0_images_3_gf45dsms.png"
+      ],
+      "demoUrl": "https://intelli-query.onrender.com",
+      "githubUrl": "https://github.com/DubbakaSathwik/INTELLI-Query.git",
+      "featured": true,
+      "status": "Completed",
+      "year": "2026",
+      "cardIdNo": "{intelli-query-001}",
+      "sequenceNumber": 1
+    },
+    {
+      "id": "proj-1785576197261",
+      "title": "Nexora-AI",
+      "summary": "{bold}Nexora AI{bold} is a modern multi-model dashboard that lets users simultaneously{bold & highlight} broadcast prompts to multiple AI models{bold & highlight}, compare responses side-by-side, analyze consensus, and view visual performance insights.",
+      "description": "{bold}Nexora AI{bold} is a modern multi-model dashboard that lets users simultaneously{bold & highlight} broadcast prompts to multiple AI models{bold & highlight}, compare responses side-by-side, analyze consensus, and view visual performance insights.",
+      "longDescription": "{bold}Nexora AI{bold} is a premium pair-programming and text playground featuring{bold} side-by-side response{bold} streams from leading language models. Users can customize prompts with expert personas, compare responses with diff highlights, and build automated consensus. Supported by detailed performance charts and a responsive, multi-themed layout, it includes local model fallbacks to guarantee highly resilient, high-speed output.",
+      "category": "College Projects",
+      "tags": [
+        "College Projects",
+        "React",
+        "Node.js",
+        "MongoDB",
+        "API",
+        "Express"
+      ],
+      "technologies": [
+        "College Projects",
+        "React",
+        "Node.js",
+        "MongoDB",
+        "API",
+        "Express"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_projects_1_thumbnail_09io6cpq.jpg",
+      "image": "/uploads/assets/static_asset_projects_1_image_crpqeyow.jpg",
+      "images": [
+        "/uploads/assets/static_asset_projects_1_images_0_4u83kbdi.jpg",
+        "/uploads/assets/static_asset_projects_1_images_1_mytt646z.jpg",
+        "/uploads/assets/static_asset_projects_1_images_2_halfgmkv.jpg",
+        "/uploads/assets/static_asset_projects_1_images_3_5g236kyo.jpg"
+      ],
+      "githubUrl": "https://github.com/DubbakaSathwik/Multi-AI.git",
+      "demoUrl": "https://multiai-6kx9.onrender.com",
+      "featured": true,
+      "status": "Completed",
+      "year": "2026",
+      "cardIdNo": "{nexora-002}",
+      "sequenceNumber": 2
+    },
+    {
+      "id": "proj-1788716566911",
+      "title": "MedLens ",
+      "summary": "{bold & highlight}MedLens{bold & highlight} transforms unstructured medical reports into grounded, validated patient records with source traceability and safety.",
+      "description": "{bold & highlight}MedLens{bold & highlight} transforms unstructured medical reports into grounded, validated patient records with source traceability and safety.",
+      "longDescription": "{bold & highlight}MedLens{bold & highlight} is an{bold & highlight} AI clinical intelligence platform{bold & highlight} that transforms fragmented medical documents into structured, FHIR-compliant records. It prevents hallucinations through strict laboratory reference-range grounding, bidirectional document provenance, OCR ambiguity resolution, and deterministic non-diagnostic medical safety guardrails.",
+      "category": "Tools",
+      "tags": [
+        "Tools",
+        "React",
+        "Node.js",
+        "Tailwind CSS",
+        "Next.js"
+      ],
+      "technologies": [
+        "Tools",
+        "React",
+        "Node.js",
+        "Tailwind CSS",
+        "Next.js"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_projects_7_thumbnail_sxtsijmg.jpg",
+      "image": "/uploads/assets/static_asset_projects_7_image_lwztz5bf.jpg",
+      "images": [
+        "/uploads/assets/static_asset_projects_7_images_0_d3cle6pr.jpg",
+        "/uploads/assets/static_asset_projects_7_images_1_nd6knmgc.jpg",
+        "/uploads/assets/static_asset_projects_7_images_2_mtc5n4a9.jpg",
+        "/uploads/assets/static_asset_projects_7_images_3_eqqg2ozy.jpg"
+      ],
+      "demoUrl": "https://medlens-8gan.onrender.com",
+      "githubUrl": "https://github.com/DubbakaSathwik/medlens-prompt_wars.git",
+      "featured": true,
+      "status": "Completed",
+      "year": "2026",
+      "cardIdNo": "{medlens-008}",
+      "sequenceNumber": 3
+    },
+    {
+      "id": "proj-1785860179523",
+      "title": "Cobra Core & Tech",
+      "summary": "{bold}Cobra Core & Tech{bold} is a modern,{bold & highlight} AI-powered EdTech ecosystem{bold & highlight} that enables student learning, assignment evaluation, and internship tracking, managed seamlessly through a multi-level, role-based admin dashboard portal.",
+      "description": "{bold}Cobra Core & Tech{bold} is a modern,{bold & highlight} AI-powered EdTech ecosystem{bold & highlight} that enables student learning, assignment evaluation, and internship tracking, managed seamlessly through a multi-level, role-based admin dashboard portal.",
+      "longDescription": "{bold}Cobra Core & Tech{bold} is a premium {bold & highlight}SaaS-grade EdTech and career development platform{bold & highlight} that bridges classroom learning with real-world professional opportunities. The ecosystem comprises a responsive public showcase website, an interactive student learning workspace, and a comprehensive administration dashboard. Built securely with vanilla HTML, CSS, and JavaScript, it communicates with a Node.js/Express API and a MongoDB database. It facilitates structured course curriculums, internship matches, assignment tracking with feedback, and manual certification, serving as a unified system for ed-tech startups.",
+      "category": "Full-Stack",
+      "tags": [
+        "Full-Stack",
+        "HTML5",
+        "Vanilla CSS3",
+        "Vanilla JavaScript (ES6+)",
+        "Node.js & Express.js",
+        "MongoDB & Mongoose"
+      ],
+      "technologies": [
+        "Full-Stack",
+        "HTML5",
+        "Vanilla CSS3",
+        "Vanilla JavaScript (ES6+)",
+        "Node.js & Express.js",
+        "MongoDB & Mongoose"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_projects_6_thumbnail_0nylpp5l.jpg",
+      "image": "/uploads/assets/static_asset_projects_6_image_4tzktsod.jpg",
+      "images": [
+        "/uploads/assets/static_asset_projects_6_images_0_rkthlxlf.jpg",
+        "/uploads/assets/static_asset_projects_6_images_1_gbe0in61.jpg",
+        "/uploads/assets/static_asset_projects_6_images_2_llbenpk1.jpg",
+        "/uploads/assets/static_asset_projects_6_images_3_gkw5m4ud.jpg"
+      ],
+      "demoUrl": "cobracore.netlify.app",
+      "githubUrl": "https://github.com/DubbakaSathwik/COBRA-CORE-TECH-Website.git",
+      "featured": false,
+      "status": "Completed",
+      "year": "2026",
+      "cardIdNo": "{cobra-007}",
+      "sequenceNumber": 4
+    },
+    {
+      "id": "proj-1785858907457",
+      "title": "FoodFlow Connect",
+      "summary": "{bold}FoodFlow Connect{bold} is a role-based{bold & highlight} food rescue web application{bold & highlight} connecting surplus food providers, NGOs, and consumers to streamline food redistribution, minimize community waste, and track donation impact.",
+      "description": "{bold}FoodFlow Connect{bold} is a role-based{bold & highlight} food rescue web application{bold & highlight} connecting surplus food providers, NGOs, and consumers to streamline food redistribution, minimize community waste, and track donation impact.",
+      "longDescription": "{bold}FoodFlow Connect{bold} is a role-based{bold & highlight} food rescue and redistribution MVP{bold & highlight} designed to{bold} reduce waste and support local communities{bold}. The application features specialized, interactive dashboards for providers to manage inventory, NGOs to discover and claim surplus listings, and consumers to browse and reserve items. The project supports two execution paths: a standard Node.js server backed by SQLite for robust deployments, and a browser-only static version using localStorage for lightweight staging on platforms like GitHub Pages.",
+      "category": "Web Apps",
+      "tags": [
+        "Web Apps",
+        "React",
+        "Node.js",
+        "HTML/CSS",
+        "JavaScript"
+      ],
+      "technologies": [
+        "Web Apps",
+        "React",
+        "Node.js",
+        "HTML/CSS",
+        "JavaScript"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_projects_2_thumbnail_8xggcz5i.jpg",
+      "image": "/uploads/assets/static_asset_projects_2_image_2pkb7xvo.jpg",
+      "images": [
+        "/uploads/assets/static_asset_projects_2_images_0_dmhg7ra9.jpg",
+        "/uploads/assets/static_asset_projects_2_images_1_gupjnc12.jpg",
+        "/uploads/assets/static_asset_projects_2_images_2_o039m3vg.jpg",
+        "/uploads/assets/static_asset_projects_2_images_3_ye8klmaf.jpg"
+      ],
+      "githubUrl": "https://github.com/DubbakaSathwik/FoodFlow-Connect.git",
+      "demoUrl": "https://udayprakashchamakuri-beep.github.io/foodflow/",
+      "featured": false,
+      "status": "Completed",
+      "year": "2026",
+      "cardIdNo": "{foodflow-003}",
+      "sequenceNumber": 5
+    },
+    {
+      "id": "proj-1785859536070",
+      "title": "News Without the Noise",
+      "summary": "{bold}News Without the Noise{bold} is an{bold & highlight} AI-powered personalized news ecosystem{bold & highlight} that dynamically filters misinformation, rage-bait, and sensationalism to deliver clean, trustworthy, and adaptive news tailored to user interests.",
+      "description": "{bold}News Without the Noise{bold} is an{bold & highlight} AI-powered personalized news ecosystem{bold & highlight} that dynamically filters misinformation, rage-bait, and sensationalism to deliver clean, trustworthy, and adaptive news tailored to user interests.",
+      "longDescription": "{bold}News Without the Noise{bold} is an intelligent,{bold & highlight} AI-driven news dashboard{bold & highlight} that combats digital noise, clickbait, and misinformation. Featuring a{bold & highlight} personalized recommendation engine{bold & highlight}, it dynamically learns user preferences from actions like reading behavior. The platform integrates{bold & highlight} Google Gemini and OpenA{bold & highlight}I to analyze articles for bias, sensationalism, and source trust, while providing customized summaries. Built with Node.js, Express, MongoDB, and standard HTML/CSS/JS, it also features location-based weather, local headlines, and a deepfake media scanner, ensuring a clean, reliable, and secure information experience.",
+      "category": "Web Apps",
+      "tags": [
+        "Web Apps",
+        "Node.js & Express.js",
+        "MongoDB & Mongoose",
+        "HTML5 / Vanilla CSS3 / Modern JavaScript (ES6+)",
+        "Google Gemini & OpenAI APIs"
+      ],
+      "technologies": [
+        "Web Apps",
+        "Node.js & Express.js",
+        "MongoDB & Mongoose",
+        "HTML5 / Vanilla CSS3 / Modern JavaScript (ES6+)",
+        "Google Gemini & OpenAI APIs"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_projects_4_thumbnail_i61ejz0u.jpg",
+      "image": "/uploads/assets/static_asset_projects_4_image_3xh19pwx.jpg",
+      "images": [
+        "/uploads/assets/static_asset_projects_4_images_0_2lm4jnl6.jpg",
+        "/uploads/assets/static_asset_projects_4_images_1_vgeo1f1y.jpg",
+        "/uploads/assets/static_asset_projects_4_images_2_bv46g46k.jpg",
+        "/uploads/assets/static_asset_projects_4_images_3_gp1rd92r.jpg"
+      ],
+      "demoUrl": "https://news-without-the-noise.onrender.com",
+      "githubUrl": "https://github.com/DubbakaSathwik/AA-Hackthon-online-.git",
+      "featured": false,
+      "status": "Completed",
+      "year": "2026",
+      "cardIdNo": "{news-005}",
+      "sequenceNumber": 6
+    },
+    {
+      "id": "proj-1785859211876",
+      "title": "AI Hiring Assistant",
+      "summary": "{bold}AI Hiring Assistant{bold} is a full-stack web application that uses OCR to extract text from candidate certificates and leverages LLaMA 3.1 to{bold & highlight} perform fraud analysis and ranking{bold & highlight}.",
+      "description": "{bold}AI Hiring Assistant{bold} is a full-stack web application that uses OCR to extract text from candidate certificates and leverages LLaMA 3.1 to{bold & highlight} perform fraud analysis and ranking{bold & highlight}.",
+      "longDescription": "{bold}AI Hiring Assistant{bold} is a modular full-stack application designed to streamline recruiting. The backend is built with Node.js and Express, while the frontend is constructed using clean, responsive HTML, CSS, and Vanilla JavaScript. The system utilizes Tesseract.js to extract text from candidate certificates, executes simulated academic institution validation, and leverages LLaMA 3.1 via the Featherless API to analyze fraud risk. Finally, a{bold & highlight} ranking service computes score metrics to provide automated, reliable recommendations for hiring teams.{bold & highlight}",
+      "category": "Full-Stack",
+      "tags": [
+        "Full-Stack",
+        "Node.js & Express.js",
+        "Tesseract.js",
+        "LLaMA 3.1",
+        "Multer"
+      ],
+      "technologies": [
+        "Full-Stack",
+        "Node.js & Express.js",
+        "Tesseract.js",
+        "LLaMA 3.1",
+        "Multer"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_projects_3_thumbnail_69eo69to.jpg",
+      "image": "/uploads/assets/static_asset_projects_3_image_mmot5cu5.jpg",
+      "images": [
+        "/uploads/assets/static_asset_projects_3_images_0_3bgvcovp.jpg"
+      ],
+      "demoUrl": "https://ai-hiring-assistant-85kv.onrender.com",
+      "githubUrl": "https://github.com/DubbakaSathwik/AI-Hiring-Assistant.git",
+      "featured": false,
+      "status": "Completed",
+      "year": "2026",
+      "cardIdNo": "{ai-hiring-004}",
+      "sequenceNumber": 7
+    },
+    {
+      "id": "proj-1785859703526",
+      "title": "VaultFlow",
+      "summary": "{bold}VaultFlow{bold} is a local Android{bold & highlight} personal finance application{bold & highlight} built using Jetpack Compose. The app features secure offline database storage, receipt scanning, and smart budgeting insights powered by the Gemini API.",
+      "description": "{bold}VaultFlow{bold} is a local Android{bold & highlight} personal finance application{bold & highlight} built using Jetpack Compose. The app features secure offline database storage, receipt scanning, and smart budgeting insights powered by the Gemini API.",
+      "longDescription": "{bold}VaultFlow{bold} is a comprehensive {bold & highlight}personal finance manager{bold & highlight} designed for Android with privacy and offline capabilities at its core. {highlight}Developed in Kotlin using Jetpack Compose{highlight}, the application allows users to manage multiple bank accounts, track recurring transactions, monitor savings goals, and track debts. The app integrates Google ML Kit for scanning receipts via OCR and leverages the Gemini API to deliver personalized financial insights directly on the device. All data is stored locally in a Room database, ensuring complete user privacy.",
+      "category": "Personal",
+      "tags": [
+        "Personal",
+        "React",
+        "Node.js",
+        "MongoDB"
+      ],
+      "technologies": [
+        "Personal",
+        "React",
+        "Node.js",
+        "MongoDB"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_projects_5_thumbnail_l4052g2u.jpg",
+      "image": "/uploads/assets/static_asset_projects_5_image_y5yf5spm.jpg",
+      "images": [
+        "/uploads/assets/static_asset_projects_5_images_0_rr1lnou4.jpg",
+        "/uploads/assets/static_asset_projects_5_images_1_79r87wyi.jpg"
+      ],
+      "demoUrl": "",
+      "githubUrl": "https://github.com/DubbakaSathwik/vaultFlow-by-Wilder.git",
+      "featured": false,
+      "status": "Completed",
+      "year": "2026",
+      "cardIdNo": "{vaultflow-006}",
+      "sequenceNumber": 8
+    }
+  ],
+  "projectsSequence": {
+    "version": "1.0.0",
+    "lastUpdated": "2026-09-22T04:41:03.401Z",
+    "totalProjects": 8,
+    "sequence": [
+      {
+        "position": 1,
+        "cardIdNo": "{intelli-query-001}",
+        "id": "proj-1785569765444",
+        "title": "INTELLI-Query",
+        "category": "Tools",
+        "featured": true,
+        "status": "Completed"
+      },
+      {
+        "position": 2,
+        "cardIdNo": "{nexora-002}",
+        "id": "proj-1785576197261",
+        "title": "Nexora-AI",
+        "category": "College Projects",
+        "featured": true,
+        "status": "Completed"
+      },
+      {
+        "position": 3,
+        "cardIdNo": "{medlens-008}",
+        "id": "proj-1788716566911",
+        "title": "MedLens ",
+        "category": "Tools",
+        "featured": true,
+        "status": "Completed"
+      },
+      {
+        "position": 4,
+        "cardIdNo": "{cobra-007}",
+        "id": "proj-1785860179523",
+        "title": "Cobra Core & Tech",
+        "category": "Full-Stack",
+        "featured": false,
+        "status": "Completed"
+      },
+      {
+        "position": 5,
+        "cardIdNo": "{foodflow-003}",
+        "id": "proj-1785858907457",
+        "title": "FoodFlow Connect",
+        "category": "Web Apps",
+        "featured": false,
+        "status": "Completed"
+      },
+      {
+        "position": 6,
+        "cardIdNo": "{news-005}",
+        "id": "proj-1785859536070",
+        "title": "News Without the Noise",
+        "category": "Web Apps",
+        "featured": false,
+        "status": "Completed"
+      },
+      {
+        "position": 7,
+        "cardIdNo": "{ai-hiring-004}",
+        "id": "proj-1785859211876",
+        "title": "AI Hiring Assistant",
+        "category": "Full-Stack",
+        "featured": false,
+        "status": "Completed"
+      },
+      {
+        "position": 8,
+        "cardIdNo": "{vaultflow-006}",
+        "id": "proj-1785859703526",
+        "title": "VaultFlow",
+        "category": "Personal",
+        "featured": false,
+        "status": "Completed"
+      }
+    ],
+    "backupRules": {
+      "preserveSequenceOnBackup": true,
+      "autoAssignCardId": true,
+      "snapshotSequenceFile": true,
+      "dualStorageParity": true
+    },
+    "pushRules": {
+      "gitPushSequenceSection": true,
+      "gitCommitSequenceMessage": true,
+      "safeTreePush": true
+    }
+  },
+  "creativePortfolio": [
+    {
+      "id": "cr-1785861522307",
+      "title": "Vision Genix Event Promotion Reel",
+      "category": "Video Editing",
+      "shortDescription": "Produced a {bold & highlight}Vision Genix Event Promotion Reel{bold & highlight} showcasing the {bold & highlight}AI Video Generation Competition{bold & highlight} through cinematic campus visuals, engaging transitions, and dynamic storytelling to encourage student participation.",
+      "detailedDescription": "Created this {bold & highlight}Vision Genix Event Promotion Reel{bold & highlight} to promote the {bold & highlight}AI Video Generation Competition{bold & highlight} organized at MVSR Engineering College. Featuring cinematic campus shots, natural visuals, smooth transitions, and engaging editing, the reel highlights the excitement and creativity of the event while attracting participants. As the {bold & highlight}Student Coordinator{bold & highlight}, I planned and produced this promotional content to maximize event outreach, increase student engagement, and effectively communicate the competition's innovative theme through compelling visual storytelling.",
+      "softwareUsed": [
+        "Canva",
+        "CapCut"
+      ],
+      "tags": [
+        "Video Editing"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_creativePortfolio_0_thumbnail_b46jwmec.jpg",
+      "images": [
+        "/uploads/assets/static_asset_creativePortfolio_0_images_0_qykkkope.jpg"
+      ],
+      "videoUrl": "",
+      "platformUrl": "https://www.instagram.com/reel/DXGpBjBEhGS/?igsh=Y3h2eXhsZncyMHUw",
+      "completionDate": "April 17th 2026",
+      "featured": true,
+      "status": "Published",
+      "cardIdNo": "{vision-001}",
+      "sequenceNumber": 1
+    },
+    {
+      "id": "cr-1785861219308",
+      "title": "Menstrual Hygiene Day Awareness Carousel",
+      "category": "Instagram Creatives",
+      "shortDescription": "Designed a {bold & highlight}Menstrual Hygiene Day Awareness Carousel{bold & highlight} promoting {bold & highlight}menstrual health awareness{bold & highlight} through educational illustrations, informative content, and supportive messaging that encourages {bold & highlight}healthy hygiene practices{bold &highlight}.",
+      "detailedDescription": "Created this {bold & highlight}Menstrual Hygiene Day Awareness Carousel{bold & highlight} to educate and spread awareness about {bold & highlight}menstrual health and hygiene{bold & highlight}. The multi-slide design combines engaging illustrations, practical hygiene tips, and encouraging messages to break social stigma while promoting health, dignity, and confidence. Developed for {bold & highlight}MVSR Engineering College NSS{bold & highlight}, the campaign encourages open conversations, supports menstrual education, and empowers individuals to adopt {bold & highlight}safe and healthy menstrual practices{bold & highlight} while fostering an informed and inclusive community.",
+      "softwareUsed": [
+        "Canva"
+      ],
+      "tags": [
+        "Instagram Creatives",
+        "Design"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_creativePortfolio_1_thumbnail_ld5cd7ey.jpg",
+      "images": [
+        "/uploads/assets/static_asset_creativePortfolio_1_images_0_xi9knon3.jpg",
+        "/uploads/assets/static_asset_creativePortfolio_1_images_1_3txurgas.jpg",
+        "/uploads/assets/static_asset_creativePortfolio_1_images_2_0o2e613l.jpg",
+        "/uploads/assets/static_asset_creativePortfolio_1_images_3_1htioq70.jpg"
+      ],
+      "videoUrl": "",
+      "platformUrl": "https://www.instagram.com/p/DY3xbbzEWZI/?img_index=3&igsh=YmJzMms1bWR5cGEy",
+      "completionDate": "28 May 2026",
+      "featured": true,
+      "status": "Published",
+      "cardIdNo": "{menstrual-002}",
+      "sequenceNumber": 2
+    },
+    {
+      "id": "cr-1785861036353",
+      "title": "World Environment Day Awareness Reel",
+      "category": "NSS Works",
+      "shortDescription": "Produced a {bold & highlight}World Environment Day Awareness Reel{bold & highlight} encouraging everyone to {bold & highlight}plant more trees{bold & highlight} through engaging visuals, meaningful storytelling, and impactful messages that promote {bold & highlight}environmental responsibility{bold & highlight}.",
+      "detailedDescription": "Created this {bold & highlight}World Environment Day Awareness Reel{bold & highlight} to inspire students and the community to embrace {bold & highlight}tree plantation and environmental conservation{bold & highlight}. The reel combines cinematic visuals, smooth transitions, and motivational messaging to emphasize the importance of protecting nature for future generations. Developed as a {bold & highlight}social awareness campaign{bold & highlight}, it encourages individuals to take small yet meaningful actions toward building a cleaner, greener, and more sustainable planet while spreading awareness through engaging digital content.",
+      "softwareUsed": [
+        "CapCut",
+        "Canva"
+      ],
+      "tags": [
+        "NSS Works"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_creativePortfolio_2_thumbnail_n1jlwkjv.jpg",
+      "images": [
+        "/uploads/assets/static_asset_creativePortfolio_2_images_0_lymyjeyl.jpg"
+      ],
+      "videoUrl": "",
+      "platformUrl": "https://www.instagram.com/reel/DZMojG3R6rl/?igsh=ZnppMHh6ZGt2MGt2",
+      "completionDate": "5 June 2026",
+      "featured": true,
+      "status": "Published",
+      "cardIdNo": "{environment-003}",
+      "sequenceNumber": 3
+    },
+    {
+      "id": "cr-1785860691131",
+      "title": "Kargil Vijay Diwas Tribute Poster 2026",
+      "category": "Poster Design",
+      "shortDescription": "Designed a {bold & highlight}Kargil Vijay Diwas Tribute Poster{bold & highlight} honoring the courage and sacrifice of {bold & highlight}Indian soldiers{bold & highlight} through powerful visuals, patriotic typography, and symbolic elements that inspire {bold & highlight}national pride{bold & highlight}.",
+      "detailedDescription": "Created this {bold & highlight}Kargil Vijay Diwas Tribute Poster{bold & highlight} to commemorate the bravery and selfless sacrifice of {bold & highlight}India's Armed Forces{bold & highlight} during the Kargil War. Featuring the {bold & highlight}Indian National Flag{bold & highlight}, fighter aircraft, majestic mountain landscapes, and bold typography, the design conveys a powerful patriotic message. Developed for {bold & highlight}MVSR Engineering College NSS{bold & highlight}, it aims to honor national heroes, evoke gratitude, and strengthen the spirit of {bold & highlight}patriotism and remembrance{bold & highlight} among viewers.",
+      "softwareUsed": [
+        "Canva"
+      ],
+      "tags": [
+        "Poster Design"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_creativePortfolio_3_thumbnail_s6wv4c1b.jpg",
+      "images": [
+        "/uploads/assets/static_asset_creativePortfolio_3_images_0_hchhv5xf.jpg"
+      ],
+      "videoUrl": "",
+      "platformUrl": "",
+      "completionDate": "26 July 2026",
+      "featured": true,
+      "status": "Published",
+      "cardIdNo": "{kargil-004}",
+      "sequenceNumber": 4
+    },
+    {
+      "id": "cr-1785860827796",
+      "title": "Vision Genix – AI Video Generation Competition Poster",
+      "category": "Poster Design",
+      "shortDescription": "Designed a {bold & highlight}Vision Genix Event Poster{bold & highlight} promoting an {bold & highlight}AI Video Generation Competition{bold & highlight} with engaging visuals, clear event information, and modern graphics that attract student participation and innovation.",
+      "detailedDescription": "Created this {bold & highlight}Vision Genix Event Poster{bold & highlight} to promote an exciting {bold & highlight}AI Video Generation using Prompt Engineering Competition{bold & highlight}. The design combines vibrant 3D illustrations, modern typography, and a structured layout to present essential event details, registration information, venue, and prizes effectively. Developed for {bold & highlight}MVSR Engineering College IEEE Computer Society{bold & highlight}, the poster encourages creativity, collaboration, and innovation while inspiring students to explore the possibilities of {bold & highlight}Artificial Intelligence{bold & highlight} in digital content creation.",
+      "softwareUsed": [
+        "Canva",
+        "Photoshop"
+      ],
+      "tags": [
+        "Poster Design"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_creativePortfolio_4_thumbnail_3k8vsmfy.jpg",
+      "images": [
+        "/uploads/assets/static_asset_creativePortfolio_4_images_0_x93uyg64.jpg"
+      ],
+      "videoUrl": "",
+      "platformUrl": "",
+      "completionDate": "April 17th 2026",
+      "featured": true,
+      "status": "Published",
+      "cardIdNo": "{vision-005}",
+      "sequenceNumber": 5
+    },
+    {
+      "id": "cr-1785861404956",
+      "title": "NSS Seniors Signature Tribute Reel",
+      "category": "Video Editing",
+      "shortDescription": "Produced a {bold & highlight}NSS Seniors Signature Tribute Reel{bold & highlight} capturing heartfelt memories through a {bold & highlight}creative signature-on-camera effect{bold & highlight}, celebrating the contributions of senior volunteers with an emotional and memorable farewell.",
+      "detailedDescription": "Created this {bold & highlight}NSS Seniors Signature Tribute Reel{bold & highlight} as a heartfelt farewell dedicated to the {bold & highlight}Batch of 2026 NSS volunteers{bold & highlight}. The reel features a unique {bold & highlight}signature-on-transparent-sheet visual effect{bold & highlight}, making each senior appear to sign directly on the camera, symbolizing their lasting legacy. Shared on the {bold & highlight}MVSR Engineering College NSS Instagram page{bold & highlight}, the video preserves cherished memories, expresses gratitude for their contributions, and celebrates the bond between seniors and juniors through creative storytelling.",
+      "softwareUsed": [
+        "Canva",
+        "CapCut"
+      ],
+      "tags": [
+        "Video Editing"
+      ],
+      "thumbnail": "/uploads/assets/static_asset_creativePortfolio_5_thumbnail_svhbvt45.jpg",
+      "images": [
+        "/uploads/assets/static_asset_creativePortfolio_5_images_0_mang7hol.jpg"
+      ],
+      "videoUrl": "",
+      "platformUrl": "https://www.instagram.com/reel/DXrN50nkTU9/?igsh=bWdwN21sb2EzNHdm",
+      "completionDate": "April 28th 2026",
+      "featured": true,
+      "status": "Published",
+      "cardIdNo": "{nss-006}",
+      "sequenceNumber": 6
+    }
+  ],
+  "gallery": [
+    {
+      "id": "g-1785862244982",
+      "title": "Hackfest – Winning Team Captain & Round 2 Qualifier",
+      "category": "Certificates",
+      "image": "/uploads/assets/static_asset_gallery_0_image_yrodqodp.jpg",
+      "images": [
+        "/uploads/assets/static_asset_gallery_0_images_0_t6ss42q6.jpg",
+        "/uploads/assets/static_asset_gallery_0_images_1_q5ihc5w0.jpg"
+      ],
+      "description": "Won the {bold & highlight}Hackfest Hackathon{bold & highlight} as the {bold & highlight}Team Captain{bold & highlight}, secured a {bold & highlight}₹2,000 cash prize{bold & highlight}, and qualified for Round 2 through exceptional teamwork, innovation, and problem-solving.",
+      "detailedDescription": "Led my team as the {bold & highlight}Captain{bold & highlight} in the {bold & highlight}Hackfest Hackathon{bold & highlight} organized by the GeeksforGeeks Classroom Program. Through effective collaboration, strategic problem-solving, and technical execution, our team emerged as the {bold & highlight}winning team{bold & highlight}, earning a {bold & highlight}₹2,000 cash prize{bold & highlight} and securing qualification for {bold & highlight}Round 2{bold &highlight}. This achievement strengthened my leadership, decision-making, and competitive programming abilities while demonstrating my capability to perform effectively under pressure in a fast-paced hackathon environment.",
+      "date": "17th April 2026",
+      "location": "GeeksforGeeks Classroom Program",
+      "credentialUrl": "",
+      "tags": [
+        "Certificates",
+        "GeeksforGeeks",
+        "Hackathon Winner"
+      ],
+      "technologies": [
+        "Competitive Programming",
+        "Team Leadership",
+        "Logical Thinking"
+      ],
+      "featured": true,
+      "cardIdNo": "{hackfest-001}",
+      "sequenceNumber": 1
+    },
+    {
+      "id": "g-1785861787830",
+      "title": "Cyber Ekathon 2025 – Hackathon Participant & Top 4 Finalist",
+      "category": "Hackathons",
+      "featured": true,
+      "date": "5–6 December 2025",
+      "location": "MVSR Engineering College, Hyderabad, Telangana, India",
+      "credentialUrl": "",
+      "image": "/uploads/assets/static_asset_gallery_1_image_of9pfavl.jpg",
+      "images": [
+        "/uploads/assets/static_asset_gallery_1_images_0_2wa21178.jpg",
+        "/uploads/assets/static_asset_gallery_1_images_1_3x2qcb3m.jpg"
+      ],
+      "technologies": [
+        "Cybersecurity Fundamentals",
+        "Ethical Hacking Basics",
+        "Network Security Concepts"
+      ],
+      "tags": [
+        "Hackathons",
+        "IEEE Computer Society",
+        "Cyber Ekta"
+      ],
+      "description": "Achieved a {bold & highlight}Top 4 position in Cyber Ekathon 2025{bold & highlight} and earned a {bold & highlight}cybersecurity internship opportunity{bold & highlight} by demonstrating strong technical, analytical, and collaborative skills during the IEEE-organized hackathon.",
+      "detailedDescription": "Participated in {bold & highlight}Cyber Ekathon 2025{bold & highlight}, a cybersecurity hackathon organized by the {bold & highlight}IEEE MVSR Computer Society Student Branch{bold & highlight} in collaboration with Cyber Ekta and IEEE Young Professionals, Hyderabad Section. Through effective teamwork, cybersecurity knowledge, and problem-solving abilities, my team secured a {bold & highlight}Top 4 position{bold & highlight} among the participants. This achievement also led to a {bold & highlight}cybersecurity internship opportunity{bold & highlight}, recognizing our technical potential and practical approach to solving real-world security challenges while strengthening my experience in competitive technical events.",
+      "cardIdNo": "{cyber-002}",
+      "sequenceNumber": 2
+    },
+    {
+      "id": "g-1785862478538",
+      "title": "1st Place – Pixel Craft Logo Design Competition",
+      "category": "Certificates",
+      "featured": true,
+      "date": "22 March 2025",
+      "location": "CSI Student Body",
+      "credentialUrl": "",
+      "image": "/uploads/assets/static_asset_gallery_2_image_m7744h7r.jpg",
+      "images": [
+        "/uploads/assets/static_asset_gallery_2_images_0_xto4lg26.jpg",
+        "/uploads/assets/static_asset_gallery_2_images_1_pa9m4xpz.jpg"
+      ],
+      "technologies": [
+        "Logo Design",
+        "Graphic Design",
+        "Canva"
+      ],
+      "tags": [
+        "Certificates"
+      ],
+      "description": "Won {bold & highlight}1st Place in the Pixel Craft Logo Design Competition{bold & highlight} by designing a {bold & highlight}custom logo from individual design elements{bold & highlight}, demonstrating creativity, branding expertise, and {bold & highlight}visual identity design skills{bold & highlight}.",
+      "detailedDescription": "Secured {bold & highlight}1st Place in the Pixel Craft Logo Design Competition{bold & highlight} organized by the {bold & highlight}CSI Student Body, MVSR Engineering College{bold & highlight}. I designed the winning logo by carefully creating and arranging {bold & highlight}each design element manually{bold & highlight}, focusing on originality, branding, typography, color harmony, and visual balance rather than relying on AI-generated artwork. My creative approach and attention to detail impressed the judging panel, earning me the first prize along with a {bold & highlight}one-year Canva Pro subscription{bold & highlight}, recognizing my skills in professional logo and brand identity design.",
+      "cardIdNo": "{1st-003}",
+      "sequenceNumber": 3
+    },
+    {
+      "id": "g-1785862372270",
+      "title": "IEEE Computer Society Student Membership 2026",
+      "category": "NSS and IEEE",
+      "image": "/uploads/assets/static_asset_gallery_3_image_8xurrf9g.jpg",
+      "images": [
+        "/uploads/assets/static_asset_gallery_3_images_0_n3qymeko.jpg"
+      ],
+      "description": "Received the {bold & highlight}IEEE Computer Society Student Membership{bold & highlight}, demonstrating a commitment to {bold & highlight}professional growth and technological advancement{bold & highlight} while becoming part of a global community of {bold & highlight}technology professionals{bold &highlight}.",
+      "detailedDescription": "Earned the {bold & highlight}IEEE Computer Society Student Membership 2026{bold & highlight}, recognizing my commitment to continuous learning and professional development in the field of {bold & highlight}Computer Science and Engineering{bold & highlight}. As a member of the world's leading technical community, I gained access to industry resources, research publications, networking opportunities, and professional development programs. This membership reflects my dedication to {bold & highlight}innovation, emerging technologies, and lifelong learning{bold & highlight}, while strengthening my technical knowledge and expanding my global professional network.",
+      "date": "2026",
+      "location": "IEEE Computer Society",
+      "credentialUrl": "",
+      "tags": [
+        "NSS and IEEE"
+      ],
+      "technologies": [
+        "Professional Networking",
+        "Computer Science",
+        "IEEE Computer Society"
+      ],
+      "featured": true,
+      "cardIdNo": "{ieee-004}",
+      "sequenceNumber": 4
+    },
+    {
+      "id": "g-1785863014437",
+      "title": "FORGE INSPIRA 2026 – Hackathon Certificate of Participation",
+      "category": "Certificates",
+      "image": "/uploads/assets/static_asset_gallery_4_image_y9b9g718.jpg",
+      "images": [
+        "/uploads/assets/static_asset_gallery_4_images_0_rhkoel1x.jpg"
+      ],
+      "description": "Participated in the {bold & highlight}FORGE INSPIRA 2026 Hackathon{bold & highlight}, applying {bold & highlight}innovation, teamwork, and problem-solving skills{bold & highlight} to develop creative solutions while collaborating in a {bold & highlight}competitive technology environment{bold & highlight}.",
+      "detailedDescription": "Successfully participated in the {bold & highlight}FORGE INSPIRA 2026 Hackathon{bold & highlight} held at {bold & highlight}IIIT Hyderabad{bold & highlight}. The event provided an opportunity to collaborate with talented innovators, develop technology-driven solutions, and solve real-world challenges within a fast-paced hackathon environment. Through this experience, I strengthened my {bold & highlight}software development, analytical thinking, and teamwork skills{bold & highlight} while gaining valuable exposure to innovation, project development, technical collaboration, and industry-oriented problem-solving alongside participants from diverse engineering backgrounds.",
+      "date": "27–29 March 2026",
+      "location": "FORGE INSPIRA (Forge Alumnus Services Pvt. Ltd.) in collaboration with IIIT Hyderabad",
+      "credentialUrl": "",
+      "tags": [
+        "Certificates"
+      ],
+      "technologies": [
+        "FORGE INSPIRA",
+        "IIIT Hyderabad",
+        "Hackathon"
+      ],
+      "featured": false,
+      "cardIdNo": "{forge-005}",
+      "sequenceNumber": 5
+    },
+    {
+      "id": "g-1785862900680",
+      "title": "UNNATI Hackathon 2026 – Certificate of Participation",
+      "category": "Certificates",
+      "featured": false,
+      "date": "12–13 March 2026",
+      "location": "Gokaraju Rangaraju Institute of Engineering and Technology (GRIET)",
+      "credentialUrl": "",
+      "image": "/uploads/assets/static_asset_gallery_5_image_gjis582p.jpg",
+      "images": [
+        "/uploads/assets/static_asset_gallery_5_images_0_jvvenocw.jpg"
+      ],
+      "technologies": [
+        "Hackathon Participation",
+        "Software Development"
+      ],
+      "tags": [
+        "Certificates"
+      ],
+      "description": "Participated in the {bold & highlight}UNNATI Hackathon 2026{bold & highlight}, showcasing {bold & highlight}innovation, teamwork, and problem-solving skills{bold & highlight} while collaborating to develop impactful solutions in a competitive {bold & highlight}technical hackathon{bold & highlight}.",
+      "detailedDescription": "Successfully participated in the {bold & highlight}UNNATI Hackathon 2026{bold & highlight}, conducted by the {bold & highlight}CSI Student Branch, GRIET{bold & highlight} as part of Resonance'26. The hackathon provided an excellent platform to collaborate with talented peers, tackle real-world challenges, and develop innovative technical solutions under time constraints. Through this experience, I strengthened my {bold & highlight}software development, analytical thinking, and teamwork skills{bold & highlight}, while gaining valuable exposure to competitive hackathons, project development, and collaborative problem-solving in a national-level technical environment.",
+      "cardIdNo": "{unnati-006}",
+      "sequenceNumber": 6
+    },
+    {
+      "id": "g-1785862597646",
+      "title": "Hack Conquest 2.0 – National Level Hackathon Participation",
+      "category": "Certificates",
+      "image": "/uploads/assets/static_asset_gallery_6_image_qxesvdxb.jpg",
+      "images": [
+        "/uploads/assets/static_asset_gallery_6_images_0_bwxdnl92.jpg"
+      ],
+      "description": "Participated in the {bold & highlight}Hack Conquest 2.0 National Level Hackathon{bold & highlight}, collaborating on {bold & highlight}innovative software solutions{bold & highlight} while strengthening technical expertise, teamwork, and {bold & highlight}problem-solving skills{bold & highlight} in a competitive environment.",
+      "detailedDescription": "Successfully participated in the {bold & highlight}Hack Conquest 2.0 National Level Hackathon{bold & highlight} organized by the {bold & highlight}IEEE Student Branch, TKR College of Engineering and Technology{bold & highlight}. The event provided an opportunity to collaborate with talented participants, develop innovative solutions, and tackle real-world challenges within a competitive hackathon setting. Through this experience, I enhanced my {bold & highlight}software development, teamwork, and analytical thinking{bold & highlight} while gaining valuable exposure to project development, technical collaboration, and the fast-paced environment of national-level innovation competitions.",
+      "date": "27–28 February 2026",
+      "location": "TKR College of Engineering and Technology (TKRCET)",
+      "credentialUrl": "",
+      "tags": [
+        "Certificates"
+      ],
+      "technologies": [
+        "Hackathon Participation",
+        "Problem Solving"
+      ],
+      "featured": false,
+      "cardIdNo": "{hack-007}",
+      "sequenceNumber": 7
+    },
+    {
+      "id": "g-1785862089695",
+      "title": "Aethronix 2026 Hackathon – Certificate of Participation",
+      "category": "Hackathons",
+      "image": "/uploads/assets/static_asset_gallery_7_image_5ccoxf3z.jpg",
+      "images": [
+        "/uploads/assets/static_asset_gallery_7_images_0_p5inrvzu.jpg"
+      ],
+      "description": "Successfully participated in the {bold & highlight}Aethronix 2026 Hackathon{bold & highlight}, demonstrating {bold & highlight}innovation, teamwork, and problem-solving{bold & highlight} while collaborating on technology-driven solutions in a competitive {bold & highlight}hackathon environment{bold & highlight}.",
+      "detailedDescription": "Successfully participated in the {bold & highlight}Aethronix 2026 Hackathon{bold & highlight} organized by {bold & highlight}Algorithm Aliens Private Limited{bold & highlight}. The event provided an opportunity to collaborate with teammates, solve real-world challenges, and enhance technical and analytical thinking through hands-on problem-solving. Participating in this {bold & highlight}technology-focused hackathon{bold & highlight} strengthened my ability to work in a collaborative environment, apply innovative ideas, and improve project development and presentation skills while gaining valuable experience in competitive technology events.",
+      "date": "16–17 May 2026",
+      "location": "Algorithm Aliens Private Limited",
+      "credentialUrl": "",
+      "tags": [
+        "Hackathons",
+        "Hackathon",
+        "Aethronix 2026"
+      ],
+      "technologies": [
+        "Hackathon Participation",
+        "Problem Solving",
+        "Software Development"
+      ],
+      "featured": false,
+      "cardIdNo": "{aethronix-008}",
+      "sequenceNumber": 8
+    },
+    {
+      "id": "g-1785861967591",
+      "title": "HTML & CSS Bootcamp Certificate",
+      "category": "Certificates",
+      "image": "/uploads/assets/static_asset_gallery_8_image_0iqzitqn.jpg",
+      "images": [
+        "/uploads/assets/static_asset_gallery_8_images_0_obd0kasm.jpg"
+      ],
+      "description": "Successfully completed the {bold & highlight}HTML & CSS Bootcamp{bold & highlight}, gaining practical knowledge of {bold & highlight}frontend web development{bold & highlight} while building a strong foundation in responsive website design using {bold & highlight}HTML5 and CSS3{bold & highlight}.",
+      "detailedDescription": "Successfully completed the {bold & highlight}HTML & CSS Bootcamp{bold & highlight} conducted by {bold & highlight}LetsUpgrade EdTech Pvt. Ltd.{bold & highlight} in collaboration with NSDC, ITM Edutech Training Pvt. Ltd., and GDG MAD. The intensive three-day program strengthened my understanding of {bold & highlight}HTML5, CSS3, and responsive web development{bold &highlight}, enabling me to build structured, visually appealing, and user-friendly web pages. This certification enhanced my frontend development skills and provided a solid foundation for creating modern websites and progressing toward full-stack web development.",
+      "date": "5–7 February 2026",
+      "location": "LetsUpgrade EdTech Pvt. Ltd.",
+      "credentialUrl": "",
+      "tags": [
+        "Certificates",
+        "BootCamp",
+        "Training"
+      ],
+      "technologies": [
+        "HTML5",
+        "CSS3",
+        "Responsive Web Design",
+        "Web Development Fundamentals"
+      ],
+      "featured": false,
+      "cardIdNo": "{html-009}",
+      "sequenceNumber": 9
+    }
+  ],
+  "journey": [
+    {
+      "id": "j-1785500570630",
+      "year": "2019",
+      "title": "Warangal Open Art Competition",
+      "organization": " Cultivating Art",
+      "role": "Participant",
+      "description": "Secured {bold & highlight}1st Place{bold & highlight} in the Warangal Open Art Competition during my school years. This early achievement strengthened my interest in creativity and visual expression, which continues to influence my design work today.",
+      "detailedDescription": "Long Description: During my school years (5th–6th standard), I participated in the Warangal Open Art Competition and was awarded {bold & highlight}First Prize{bold & highlight}. This recognition became one of my earliest achievements and helped build my confidence in creative thinking. The experience played an important role in shaping my passion for design, which later expanded into poster creation, photo editing, and digital content creation.",
+      "category": "Achievement",
+      "tags": [
+        "Achievement",
+        "Art",
+        "Creativity",
+        "Design"
+      ],
+      "images": [
+        "/uploads/assets/static_asset_journey_0_images_0_egxrfdoh.jpg",
+        "/uploads/assets/static_asset_journey_0_images_1_hplqqwus.jpg"
+      ],
+      "image": "/uploads/assets/static_asset_journey_0_image_9wtxgoqh.jpg"
+    },
+    {
+      "id": "j-1785525170186",
+      "year": "2025",
+      "title": "CSI Logo Design Competition Winner",
+      "organization": "Computer Science of India",
+      "role": "Winner",
+      "category": "Achievement",
+      "description": "Won {bold & highlight}1st Prize{bold & highlight} in a logo design competition by creating the official logo for the Computer Society of India (CSI) in collaboration with MVSR Engineering College.",
+      "detailedDescription": "I participated individually in a logo design competition organized for the Computer Society of India (CSI) in collaboration with MVSR Engineering College. My design was selected as the winning entry, earning {bold & highlight}First Prize{bold & highlight}. This achievement strengthened my confidence in branding, visual communication, and creative design.",
+      "tags": [
+        "Achievement",
+        "Canva",
+        "Graphic Design",
+        "Branding",
+        "Creativity"
+      ],
+      "images": [],
+      "image": ""
+    },
+    {
+      "id": "j-1785525355455",
+      "year": "2025",
+      "title": "Joined NSS MVSREC Digital Team",
+      "organization": "Sational Service Scheme",
+      "role": "Volunteer",
+      "description": "Joined the {bold & highlight}NSS Digital Team{bold & highlight} to contribute to event promotions, creative media, and digital initiatives while expanding my leadership and collaboration skills.",
+      "detailedDescription": "I joined the NSS unit MVSREC as a Digital Team Member to contribute to posters, promotional materials, photography, and event coverage. Beyond volunteering, this role gave me opportunities to improve my creative workflow, collaborate with fellow students, and participate in organizing college activities.",
+      "category": "NSS",
+      "tags": [
+        "NSS",
+        "Teamwork",
+        "Canva",
+        "Design",
+        "Media"
+      ],
+      "images": [],
+      "image": ""
+    },
+    {
+      "id": "j-1785525617252",
+      "year": "2026 ",
+      "title": "Cyber Ekathon CTF",
+      "organization": " Institute of Electrical and Electronics Engineers",
+      "role": "Winner",
+      "category": "IEEE",
+      "description": "Secured {bold & highlight}4th Place{bold & highlight} in the Cyber Ekathon Capture The Flag competition and earned an {bold & highlight}Internship Opportunity{bold & highlight} through the event.",
+      "detailedDescription": "Participated in the Cyber Ekathon{highlight} Capture The Flag (CTF){highlight} competition as part of a team. We secured Fourth Place, solving cybersecurity challenges under time constraints. Our performance also led to an {bold & highlight}internship opportunity{bold & highlight} from the organizing company, making it one of my most valuable competitive experiences.",
+      "tags": [
+        "IEEE",
+        "Cyber Security",
+        "CTF",
+        "Linux",
+        "Networking",
+        "Teamwork"
+      ],
+      "images": [],
+      "image": ""
+    },
+    {
+      "id": "j-1785525823250",
+      "year": "2026",
+      "title": "First 24-Hour Hackathon",
+      "organization": "Teegala Krishna Reddy Engineering College",
+      "role": "Team Lead",
+      "category": "Hackathon",
+      "description": " Participated in my {bold & highlight}first 24-hour Hackathon{bold & highlight} at TKR College, finishing among the Top 20 Teams out of over 50 participating teams.",
+      "detailedDescription": "This was my first overnight hackathon experience. Working continuously with my teammates, we designed, developed, and presented a complete solution within 24 hours. Finishing among the Top 20 teams gave me practical experience in rapid development, teamwork, and project presentation.",
+      "tags": [
+        "Hackathon",
+        "React",
+        "Node.js",
+        "Teamwork",
+        "Problem Solving"
+      ],
+      "images": [],
+      "image": ""
+    },
+    {
+      "id": "j-1785525982867",
+      "year": "2026",
+      "title": "Joined IEEE",
+      "organization": " Institute of Electrical and Electronics Engineers",
+      "role": "Member",
+      "category": "IEEE",
+      "description": "Became an {bold & highlight}IEEE Student Member{bold & highlight}, joining a global community of engineers, innovators, and technology enthusiasts.",
+      "detailedDescription": "I joined IEEE to expand my technical knowledge, connect with professionals and students, and actively participate in technical workshops, competitions, and community-driven events. It has opened new opportunities for learning beyond the classroom.",
+      "tags": [
+        "IEEE",
+        "Learning",
+        "Technology",
+        "Networking"
+      ],
+      "images": [],
+      "image": ""
+    },
+    {
+      "id": "j-1785526156341",
+      "year": "2026",
+      "title": "GFG Hackathon Winner",
+      "organization": "Geek sfor Geeks",
+      "role": "Winner",
+      "category": "Hackathon",
+      "description": "Won {bold & highlight}1st Prize{bold & highlight} by building an AI-powered SQL Query Generator that converts natural language prompts into SQL queries.",
+      "detailedDescription": "Along with my team, I developed an AI-powered SQL Query Generator capable of translating human language prompts into executable SQL queries. The project focused on making database querying easier for beginners and non-technical users. Our solution secured First Prize in the GFG Hackathon.",
+      "tags": [
+        "Hackathon",
+        "Prompt Engineering",
+        "Database",
+        "Node js",
+        "MongoDB",
+        "LLM",
+        "AI",
+        "SQL"
+      ],
+      "images": [],
+      "image": ""
+    },
+    {
+      "id": "j-1785526320585",
+      "year": "2026",
+      "title": "College Event Organizer",
+      "organization": "MVSR Engineering College",
+      "role": "Student Coordinator",
+      "category": "Event",
+      "description": "Successfully {bold & highlight}organized Vision Genix{bold & highlight} an AI Video Generation Competition, while also coordinating the college Hackathon in collaboration with Unstop and multiple industry partners.",
+      "detailedDescription": "Served as a Student Coordinator and Digital Team member for Vision Genix, an {bold & highlight}AI Video Generation Competition{bold & highlight} conducted in collaboration with Unstop and {highlight}12+ industry partners{highlight}. Along with my friends and organizing team, I coordinated the hackathon, managed digital promotions, designed creative assets, and helped ensure the successful execution of both events.",
+      "tags": [
+        "Event",
+        "Leadership",
+        "Event Management",
+        "AI",
+        "Canva",
+        "Coordination",
+        "IEEE",
+        "Unstop"
+      ],
+      "images": [],
+      "image": ""
+    },
+    {
+      "id": "j-1785526494530",
+      "year": "2026",
+      "title": "NSS MVSREC Digital Co-Lead",
+      "organization": "National Service Scheme",
+      "role": "Digital Co-Lead",
+      "category": "NSS",
+      "description": "Appointed as {bold & highlight}Digital Co-Lead{bold & highlight} for the NSS unit, leading digital media, creative content, and promotional activities.",
+      "detailedDescription": ":After contributing as a Digital Team Member, I was {highlight}promoted to Digital Co-Lead{highlight}. In this role, I coordinate the team's creative work, guide digital initiatives, and contribute to designing promotional materials and event coverage for NSS activities.",
+      "tags": [
+        "NSS",
+        "Leadership",
+        "Canva",
+        "Team Management",
+        "Design"
+      ],
+      "images": [],
+      "image": ""
+    },
+    {
+      "id": "j-1785526604346",
+      "year": "2026",
+      "title": "First College Mini Project",
+      "organization": "MVSR Engineering College",
+      "role": "Student",
+      "category": "College",
+      "description": "Developed and submitted my first college {bold & highlight}Mini Project{bold & highlight}—a Multi AI Response Platform that compares responses from multiple AI models in one place.",
+      "detailedDescription": "As part of my college coursework, my team developed a{highlight} Multi AI Response Platform{highlight} that integrates multiple AI models into a single interface. The project was designed to help users compare responses from different AI systems efficiently, providing a better understanding of their capabilities and improving productivity.",
+      "tags": [
+        "College",
+        "MongoDB",
+        "Full Stack",
+        "APIs",
+        "AI",
+        "Node.js",
+        "React"
+      ],
+      "images": [],
+      "image": ""
+    }
+  ],
+  "resumes": [
+    {
+      "id": "res-1785870184089",
+      "title": "Full Stack Developer Intern Resume",
+      "filename": "Dubbaka Sathwik Full Stack Developer Intern Resume.pdf",
+      "summary": "Computer Science and Information Technology student seeking a Full Stack Developer role. Experienced in building AI-powered applications, scalable web solutions, and automation tools using modern frontend and backend technologies. Passionate about software engineering, problem-solving, and continuous learning.",
+      "pdfUrl": "/resume/Dubbaka_Sathwik_Full_Stack_Developer_Intern_Resume.pdf",
+      "skills": [
+        "Full Stack Developer Intern",
+        "Internship"
+      ],
+      "sections": [
+        {
+          "title": "Document Overview",
+          "items": [
+            {
+              "heading": "Full Stack Developer Intern Resume",
+              "details": [
+                "Computer Science and Information Technology student seeking a Full Stack Developer role. Experienced in building AI-powered applications, scalable web solutions, and automation tools using modern frontend and backend technologies. Passionate about software engineering, problem-solving, and continuous learning."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cv",
+      "title": "Curriculum Vitae (CV)",
+      "filename": "DubbakaSathwik_CV.pdf",
+      "summary": "Computer Science and Information Technology undergraduate at Maturi Venkata Subba Rao Engineering College\nwith a strong interest in Artificial Intelligence, Machine Learning, Software Engineering, Full-Stack Development, and Cybersecurity. Hands-on experience developing AI-powered applications, full-stack web platforms, REST APIs, database-driven systems, and computer vision solutions. Proficient in Python, Java, C, JavaScript, React.js, Node.js, Express.js, SQL, MongoDB, TensorFlow, and OpenCV. Active in technical communities and student initiatives through IEEE, NSS, student coordination, and collaborative technology activities.\n",
+      "pdfUrl": "/resume/DubbakaSathwik_CV.pdf",
+      "skills": [
+        "Programming",
+        "Full-Stack Development",
+        "Database Management",
+        "Creative Design",
+        "NSS Community Service"
+      ],
+      "sections": [
+        {
+          "title": "Academic Profile",
+          "items": [
+            {
+              "heading": "MVSR Engineering College, Hyderabad",
+              "subheading": "B.E. Computer Science Engineering (3rd Year)",
+              "date": "2023 - 2027",
+              "details": [
+                "Core Subjects: Data Structures, DBMS, Java, Python, Computer Networks, Software Engineering."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Extracurricular & NSS Service",
+          "items": [
+            {
+              "heading": "NSS MVSR Volunteer",
+              "date": "2024 - Present",
+              "details": [
+                "Organized campus blood donation camps, environmental clean-up drives, and community outreach campaigns."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blogs": [
+    {
+      "id": "blog-1",
+      "title": "My Journey from Minecraft Mods in 8th Class to Full-Stack Development",
+      "slug": "minecraft-mods-to-full-stack-development",
+      "snippet": "How curious experimentation with Minecraft textures and small game tweaks ignited a lifelong passion for computer science and web engineering.",
+      "content": "Back in 8th class, I was fascinated by Minecraft. What started as simple curiosity about texture packs and game modifications quickly sparked a deep interest in how software works behind the scenes.\n\n### From Modding to Programming\n\nTinkering with configuration files and basic code logic taught me problem-solving early on. Eventually, that curiosity led me to explore fundamental programming languages like C, Java, and Python.\n\n### Stepping Into Web Development\n\nWhen I entered Computer Science Engineering at MVSR Engineering College, I turned that interest towards full-stack web development. Learning React, Node.js, Express, and databases (MySQL & MongoDB) allowed me to build functional applications that solve real student and campus needs.\n\nNever underestimate small sparks of curiosity—they often lead to your greatest skills.",
+      "date": "July 2025",
+      "readTime": "4 min read",
+      "category": "Personal Story",
+      "tags": [
+        "Minecraft",
+        "Full-Stack",
+        "Coding Journey",
+        "MVSR"
+      ],
+      "coverImage": "/uploads/assets/static_creativePortfolio_1_ima_3b559722e8.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "blog-2",
+      "title": "Designing Eye-Catching College Event Posters with Canva & AI Tools",
+      "slug": "designing-college-event-posters-canva-ai",
+      "snippet": "Practical tips for engineering students on blending AI design tools, Canva, and clean typography to create striking event posters.",
+      "content": "As a Computer Science student who loves creative design, I often design posters for MVSR college events and NSS activities.\n\n### Key Principles for Event Posters:\n\n1. **Hierarchy First**: Make the event name and key date/time immediately readable from a distance.\n2. **Color Contrast**: Use clean dark backgrounds paired with sharp white and vibrant accent colors.\n3. **AI Assistance**: Utilize AI tools like ChatGPT or Gemini to brainstorm catchy taglines, then use Canva or Photoshop for final composition.\n\nCombining tech with creative design allows engineering projects and campus events to stand out!",
+      "date": "June 2025",
+      "readTime": "5 min read",
+      "category": "Creative Design",
+      "tags": [
+        "Poster Design",
+        "Canva",
+        "AI Tools",
+        "Graphics"
+      ],
+      "coverImage": "/uploads/assets/static_creativePortfolio_2_ima_c7b0a1905c.jpg",
+      "status": "Published"
+    },
+    {
+      "id": "blog-3",
+      "title": "Building Practical Web Apps with React, Express, and MongoDB",
+      "slug": "building-practical-web-apps-react-express-mongodb",
+      "snippet": "A student developer guide on setting up full-stack MERN architecture for campus projects and portfolio applications.",
+      "content": "Building web applications as a student is one of the best ways to solidify classroom computer science concepts.\n\n### Why MERN Stack Works Well:\n\n* **JavaScript Everywhere**: Write frontend React components and backend Node/Express routes in the same language.\n* **Flexible Schemas**: MongoDB allows rapid iteration when adding new features.\n* **Tailwind CSS Utility Styling**: Achieve clean Vercel/Apple inspired layouts with minimal custom CSS overhead.\n\nKeep building real projects—hands-on practice beats theoretical reading every time!",
+      "date": "May 2025",
+      "readTime": "6 min read",
+      "category": "Web Engineering",
+      "tags": [
+        "React",
+        "Express",
+        "MongoDB",
+        "Node.js",
+        "Tailwind CSS"
+      ],
+      "coverImage": "/uploads/assets/static_projects_0_images_2_6cfa237658.png",
+      "status": "Published"
+    }
+  ],
+  "contactInfo": {
+    "email": "dubbakasathwik@gmail.com",
+    "phone": "+91 8527564839",
+    "location": "Hyderabad, Telangana, India",
+    "availability": "Open for Internship Opportunities & Freelance Projects",
+    "instagram": "wilder_sathwik",
+    "socials": [
+      {
+        "platform": "GitHub",
+        "url": "https://github.com/dubbakasathwik"
+      },
+      {
+        "platform": "LinkedIn",
+        "url": "https://linkedin.com/in/dubbakasathwik"
+      },
+      {
+        "platform": "Instagram",
+        "url": "https://instagram.com/wilder_sathwik"
+      },
+      {
+        "platform": "Twitter / X",
+        "url": "https://twitter.com/dubbakasathwik"
+      },
+      {
+        "platform": "YouTube",
+        "url": "https://youtube.com/@dubbakasathwik"
+      },
+      {
+        "platform": "WhatsApp",
+        "url": "https://wa.me/918527564839"
+      }
+    ]
+  },
+  "intro": {
+    "enabled": true,
+    "firstName": "Sathwik",
+    "lastName": "Dubbaka",
+    "welcomeText": "Welcome to my portfolio.",
+    "subtitleText": "ENTERING DEVELOPER PORTFOLIO",
+    "floatingWords": [
+      "Full-Stack Developer",
+      "React & Node.js",
+      "Creative Designer",
+      "Artificial Intelligence",
+      "Video Editor",
+      "Digital Co-Lead",
+      "Web Development",
+      "Hackathon Lead",
+      "NSS Volunteer",
+      "Problem Solver",
+      "IEEE Coordinator",
+      "Student Coordinator"
+    ],
+    "wordsSpeedSeconds": 4.8,
+    "nameDelaySeconds": 1.2
+  },
+  "messages": [],
+  "contactMessages": []
+}
