@@ -3,6 +3,7 @@ import { usage } from '../repositories/usage';
 import { z } from 'zod';
 import { env } from '../env';
 import { ApiError } from '../http/errors';
+import { fetchFailure } from '../http/fetch-error';
 import { log } from '../log';
 
 /**
@@ -10,6 +11,9 @@ import { log } from '../log';
  * (generateContent, structured JSON output). Admin-only and rate-limited by the route.
  * The model is told to keep placeholders in [BRACKETS] instead of inventing facts.
  */
+/** Netlify functions stop after about 26 seconds, so the request must finish before that. */
+const AI_TIMEOUT_SEC = 25;
+
 export const aiRequestSchema = z
   .object({
     field: z.string().trim().min(1).max(80), // e.g. "Card summary"
@@ -73,12 +77,20 @@ export async function suggest(r: AiRequest): Promise<string[]> {
             },
           },
         }),
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.timeout(AI_TIMEOUT_SEC * 1000),
       },
     );
   } catch (err) {
-    log.error('ai.unreachable', err);
-    throw new ApiError('UPSTREAM_FAILED', 'The AI service did not respond. Try again in a moment.');
+    const f = fetchFailure(err, 'Gemini', AI_TIMEOUT_SEC);
+    log.error('ai.unreachable', err, { code: f.code });
+    throw new ApiError(
+      'UPSTREAM_FAILED',
+      `${f.message} ${
+        f.code === 'TIMEOUT'
+          ? 'Try again; if it keeps happening, run System check → Ask AI, or set GEMINI_MODEL to a faster model.'
+          : 'Check your connection and run System check → Ask AI.'
+      }`,
+    );
   }
   await usage.bump('ai'); // every request Gemini answered counts toward its quota
 
@@ -88,7 +100,11 @@ export async function suggest(r: AiRequest): Promise<string[]> {
       'UPSTREAM_FAILED',
       res.status === 429
         ? 'The AI quota is used up for now. Try again later.'
-        : 'The AI service returned an error.',
+        : res.status === 404
+          ? `The model "${e.GEMINI_MODEL}" does not exist any more. Set GEMINI_MODEL to a current model (System check → Ask AI).`
+          : res.status === 400 || res.status === 401 || res.status === 403
+            ? 'Google refused the request: check GEMINI_API_KEY (System check → Ask AI).'
+            : `The AI service returned an error (${res.status}). Try again in a moment.`,
     );
   }
   const body = (await res.json()) as {
