@@ -10,7 +10,8 @@ import { log } from '../log';
 import * as contentRepo from '../repositories/content';
 import { activity, notes, snapshots, type NoteInput } from '../repositories/records';
 import { NOTE_TYPES } from '@/lib/records';
-import { sendTelegram } from './notify';
+import { alert, cmsLink } from './alerts';
+import { simpleAlert } from './alert-templates';
 import { objectStore } from './storage';
 
 export const BACKUP_APP = 'dubbakasathwik-portfolio-cms';
@@ -155,6 +156,15 @@ export async function applyImport(
     else for (const n of p.notes) await notes.create(admin, n);
   }
   await activity.record(admin, 'content.import', `${p.kind} (${mode})`);
+  await alert(
+    'cms',
+    simpleAlert(
+      '📥',
+      'Backup imported into the draft',
+      `${p.kind === 'cms' ? 'CMS backup' : 'Old site backup'} · ${mode}. The live site changes when you publish.`,
+      cmsLink('#publish'),
+    ),
+  );
   return { version: r.version, kind: p.kind };
 }
 
@@ -179,14 +189,28 @@ export async function weeklyBackup(actor: Actor, alerts: boolean): Promise<{ key
     for (const old of all.slice(0, Math.max(0, all.length - 26))) await store.delete(old);
     await activity.record(actor, 'backup.weekly', key);
     if (alerts)
-      await sendTelegram(
-        `🗄 Weekly portfolio backup saved (${key}, ${Math.round(bytes.byteLength / 1024)} KB).`,
+      await alert(
+        'backup',
+        simpleAlert(
+          '🗄',
+          'Weekly backup saved',
+          `${key} · ${Math.round(bytes.byteLength / 1024)} KB`,
+          cmsLink('#backup'),
+        ),
       );
     return { key, bytes: bytes.byteLength };
   } catch (err) {
     log.error('backup.failed', err, { actor: actorName(actor) });
     if (alerts)
-      await sendTelegram('⚠️ Weekly portfolio backup FAILED. Open the CMS → Backup to make one manually.');
+      await alert(
+        'failure',
+        simpleAlert(
+          '⚠️',
+          'Weekly backup failed',
+          'Open the CMS → Backup & import → Back up now to make one manually.',
+          cmsLink('#backup'),
+        ),
+      );
     throw err;
   }
 }

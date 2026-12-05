@@ -1,10 +1,10 @@
 import 'server-only';
 import { z } from 'zod';
-import { DEFAULT_SETTINGS } from '@/lib/content/defaults';
 import { CONTACT_REASONS } from '@/lib/records';
 import { messages } from '../repositories/records';
-import * as contentRepo from '../repositories/content';
-import { sendEmail, sendTelegram } from './notify';
+import { alert, cmsLink } from './alerts';
+import { messageAlert, simpleAlert } from './alert-templates';
+import { sendEmail } from './notify';
 
 export const contactSchema = z
   .object({
@@ -45,16 +45,23 @@ export async function submitContact(m: Input) {
     body: m.message,
     source: m.source,
   });
-  const settings = (await contentRepo.getPublished().catch(() => null))?.data.settings ?? DEFAULT_SETTINGS;
-  const alertsOn = settings.alerts.master && settings.alerts.contact;
   const text = `New message from ${m.name} <${m.email}>${m.phone ? `\nPhone: ${m.phone}` : ''}\nReason: ${m.reason}\n\n${m.message}`;
-  const [email, telegram] = await Promise.all([
+  const [email, sent] = await Promise.all([
     sendEmail({ subject: `Portfolio: ${m.reason} from ${m.name}`, text, replyTo: m.email }),
-    alertsOn ? sendTelegram(`📩 ${text.slice(0, 3500)}`) : Promise.resolve('skipped' as const),
+    alert('contact', messageAlert({ ...m, phone: m.phone ?? '' }, cmsLink('#messages'))),
   ]);
+  const telegram = sent.telegram === 'queued' ? 'sent' : sent.telegram;
   await messages.setDelivery(id, { email, telegram });
-  // "Failed deliveries" alert: tell the owner on Telegram when the email copy could not be sent.
-  if (email === 'failed' && settings.alerts.master && settings.alerts.failures)
-    await sendTelegram(`⚠️ The email copy of a message from ${m.name} failed. It is safe in the CMS inbox.`);
-  return { id, delivered: email === 'sent' || telegram === 'sent' };
+  // "Delivery failures" alert: the message is safe in the inbox, but the owner should know.
+  if (email === 'failed')
+    await alert(
+      'failure',
+      simpleAlert(
+        '⚠️',
+        'Email copy failed',
+        `The email copy of a message from ${m.name} could not be sent. The message is safe in the CMS inbox.`,
+        cmsLink('#messages'),
+      ),
+    );
+  return { id, delivered: email === 'sent' || telegram === 'sent' || sent.push === 'sent' };
 }

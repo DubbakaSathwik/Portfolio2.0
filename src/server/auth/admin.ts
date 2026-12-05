@@ -77,6 +77,14 @@ export async function requireAdmin(
   }
   if (decoded.admin !== true) {
     log.warn('auth.forbidden', { uidPrefix: decoded.uid.slice(0, 6) });
+    // dynamic import: the alert service depends on this module (Firebase Admin app)
+    const { securityEvent } = await import('../services/alerts');
+    await securityEvent(
+      req,
+      'cms-denied',
+      'Blocked CMS access',
+      `${decoded.email ?? 'A Google account'} tried to open the CMS`,
+    );
     throw new ApiError('FORBIDDEN', 'This account is not allowed to manage the site.');
   }
   return { uid: decoded.uid, email: decoded.email ?? '' } as AdminContext;

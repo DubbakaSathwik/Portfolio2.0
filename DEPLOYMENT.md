@@ -25,6 +25,7 @@ Publishing content from the CMS never needs a deploy.
 | Resend (email copy of contact messages) | resend.com → Domains (verify `dubbakasathwik.in` DNS) → API Keys | `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` |
 | Telegram alerts | Talk to @BotFather → `/newbot` for the token; message your bot, then open `https://api.telegram.org/bot<token>/getUpdates` to find your chat id | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
 | Gemini (Ask AI in the CMS) | aistudio.google.com → Get API key | `GEMINI_API_KEY`, optional `GEMINI_MODEL` |
+| Phone notifications (installed CMS) | Firebase console → **Project settings → Cloud Messaging**: under *Web configuration → Web Push certificates* click **Generate key pair** and copy the public key; copy the **Sender ID** shown on the same page. The Cloud Messaging API is on by default for new projects. | `NEXT_PUBLIC_FIREBASE_VAPID_KEY`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` (both public; they are built into the CMS page) |
 
 ## 4. Netlify site
 1. Netlify → **Add new site → Deploy manually** (or import the repository). Then, under **Site configuration → Build & deploy → Continuous deployment**, **stop builds**. GitHub Actions deploys instead, so a commit that fails the checks can never go live, and you don't pay for builds twice.
@@ -40,7 +41,7 @@ Publishing content from the CMS never needs a deploy.
 | `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | from step 2.3 |
 | `IP_HASH_SECRET`, `CRON_SECRET` | two different random values: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
 | `STORAGE_DRIVER` | `blobs` |
-| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, Resend, Telegram, Gemini | from step 3 (never set `NEXT_PUBLIC_APPCHECK_DEBUG` on Netlify) |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, Resend, Telegram, Gemini, phone notifications | from step 3 (never set `NEXT_PUBLIC_APPCHECK_DEBUG` on Netlify) |
 
 **Never set** `FIREBASE_AUTH_EMULATOR_HOST` or `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` on Netlify; the app refuses to start in production if either is set.
 
@@ -61,8 +62,9 @@ The deploy job runs in the `production` environment. Under **Settings → Enviro
    ```
    Sign in again.
 3. In the CMS, open **System check → Run all checks**. Fix anything red; each item says exactly how. Use **Send a test notification** to confirm email and Telegram really arrive.
-4. Publish once from the CMS. Then submit `https://<domain>/sitemap.xml` in Google Search Console (CMS → SEO → Google setup has the verification field).
-5. Run `npm run smoke -- https://<site>.netlify.app` at any time.
+4. Open **Alerts**: choose what reaches Telegram and your phone, and press each **Telegram** test button to see the new message designs. On your phone, open `https://<domain>/cms`, install it (Chrome: ⋮ → *Add to Home screen*; iPhone: Share → *Add to Home Screen*), open the installed app, sign in, then **Alerts → Enable on this device** and press a **Phone** test button.
+5. Publish once from the CMS. Then submit `https://<domain>/sitemap.xml` in Google Search Console (CMS → SEO → Google setup has the verification field).
+6. Run `npm run smoke -- https://<site>.netlify.app` at any time.
 
 ## 7. Moving dubbakasathwik.in
 When you're happy with the new site:
@@ -79,3 +81,4 @@ When you're happy with the new site:
 - Public pages are static and cached, so visits use almost no function time.
 - Publishing refreshes them without a deploy.
 - A deploy costs about 15 credits, so merge to `main` in batches rather than for every small change.
+- Scheduled functions: `weekly-backup` (Mondays) and `alert-digest` (hourly, a few milliseconds when nothing is waiting). Each visit sends one or two small requests to `/api/v1/analytics/visit` (a function call), so visitor analytics do use some function time; the Netlify usage page shows how much.

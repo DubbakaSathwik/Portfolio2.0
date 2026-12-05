@@ -8,6 +8,7 @@ const config = {
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? '',
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? '',
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID ?? '',
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID ?? '',
 };
 /** Development only: the Auth emulator (npm run emulators). The production build refuses it in env.ts. */
 const EMULATOR = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST ?? '';
@@ -24,12 +25,17 @@ export function configProblem(): string {
     : '';
 }
 
+/** The shared Firebase app (sign-in and phone notifications). */
+export function cmsApp(): FirebaseApp {
+  return (
+    getApps()[0] ?? initializeApp({ ...config, apiKey: config.apiKey || (EMULATOR ? 'emulator-key' : '') })
+  );
+}
+
 let auth: Auth | null = null;
 export function cmsAuth(): Auth {
   if (auth) return auth;
-  const app: FirebaseApp =
-    getApps()[0] ?? initializeApp({ ...config, apiKey: config.apiKey || (EMULATOR ? 'emulator-key' : '') });
-  auth = getAuth(app);
+  auth = getAuth(cmsApp());
   if (EMULATOR) connectAuthEmulator(auth, `http://${EMULATOR}`, { disableWarnings: true });
   return auth;
 }

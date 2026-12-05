@@ -4,7 +4,8 @@ import { log } from '@/server/log';
 import { analytics } from '@/server/repositories/records';
 import { getPublishedContent } from '@/server/services/content';
 import { rateLimit } from '@/server/services/guards';
-import { sendTelegram } from '@/server/services/notify';
+import { alert, cmsLink, requestPlace } from '@/server/services/alerts';
+import { simpleAlert } from '@/server/services/alert-templates';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,8 +19,17 @@ export const GET = route<{ params: Promise<{ id: string }> }>('resume.download',
   try {
     await rateLimit(req, 'download');
     await analytics.download(new Date().toISOString().slice(0, 10), id);
-    const a = c.settings.alerts;
-    if (a.master && a.resumeDownloads) void sendTelegram(`📄 Resume downloaded: ${r.title}`);
+    const { place } = requestPlace(req);
+    await alert(
+      'resume',
+      simpleAlert(
+        '📄',
+        'Resume downloaded',
+        `${r.title}${place ? ` · from ${place}` : ''}`,
+        cmsLink('#analytics'),
+        'resume',
+      ),
+    );
   } catch (err) {
     // Counting must never block the download itself.
     if (!(err instanceof ApiError)) log.error('resume.count_failed', err);

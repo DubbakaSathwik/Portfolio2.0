@@ -389,16 +389,7 @@ export const settingsSchema = z
     doodles: z.boolean(),
     motion: z.boolean(),
     aiTone: z.enum(['Professional', 'Friendly', 'Concise', 'Playful']),
-    alerts: z
-      .object({
-        master: z.boolean(),
-        contact: z.boolean(),
-        publish: z.boolean(),
-        resumeDownloads: z.boolean(),
-        backups: z.boolean(),
-        failures: z.boolean(),
-      })
-      .strict(),
+    // Alert switches moved out of the content to the `settings` collection (lib/alerts.ts, migration 0004).
   })
   .strict();
 

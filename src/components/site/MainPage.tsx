@@ -3,6 +3,7 @@
  * The single-page portfolio (Main.dc.html): theme, scroll-spy navigation with the design's 1.4 s
  * nav lock, section wheel, doodles, effects, detail popup, loader overlay and the Wilder bot.
  */
+import { trackVisit } from './visit';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PageSectionKey, SiteContent } from '@/lib/content/schema';
 import type { Detail, SiteView } from '@/lib/site/view';
@@ -132,22 +133,8 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
     return startFx(root.current);
   }, [content.settings.motion]);
 
-  // Privacy-friendly analytics beacon (REQ-017): page path + a once-per-day flag, no cookies.
-  useEffect(() => {
-    try {
-      const day = new Date().toISOString().slice(0, 10);
-      const unique = localStorage.getItem('ds-seen-day') !== day;
-      if (unique) localStorage.setItem('ds-seen-day', day);
-      void fetch('/api/v1/analytics/hit', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ path: '/', unique }),
-        keepalive: true,
-      }).catch(() => {});
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  // Visit analytics (see /privacy): page view + "genuine visitor" engagement.
+  useEffect(() => trackVisit('/'), []);
 
   const lists = useMemo(() => {
     const by: Record<Kind, Detail[]> = { proj: [], cre: [], jour: [], ev: [], cert: [], blog: [] };

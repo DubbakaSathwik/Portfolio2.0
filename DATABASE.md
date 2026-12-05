@@ -15,7 +15,12 @@ The old site's database is never used. The connection uses the official `mongodb
 | `messages` | Contact-form inbox | `name`, `email`, `reason`, `body`, `source` (form/bot), `status` (New/Read/Replied/Archived), `delivery.{email,telegram}` (sent/failed/skipped) | `{status, _id}`, `createdAt -1` |
 | `notes` | CMS notes, prompts, snippets and reminders | `type`, `title`, `body`, `tags`, `pin`, `due` (date/null), `done` | `{pin -1, updatedAt -1}` |
 | `media` | Metadata for files in Netlify Blobs; `_id` is the blob key | `mime`, `size`, `name`, `alt`, `createdBy` | `createdAt -1` |
-| `analytics_daily` | Privacy-friendly counters per day and path; no IPs, user agents or cookies | `day` (YYYY-MM-DD), `path`, `views`, `uniques`, `downloads` | **unique** `{day, path}` |
+| `analytics_daily` | Daily counters per day and path (views, uniques, resume downloads); no IPs or user agents | `day` (YYYY-MM-DD), `path`, `views`, `uniques`, `downloads` | **unique** `{day, path}` |
+| `visitors` | One doc per browser (`_id` = `v-…` random ID from localStorage); Phase 5, see /privacy | `firstSeen`, `lastSeen`, `visits`, `pageViews`, `kind` (human/bot/automated), `engaged`, `ip`, `geo` {country, countryCode, region, city, lat, lon, timezone}, `device` {type, browser, os, versions, screen, viewport, lang, tz}, `ua`, `firstReferrer`, `label` (owner's tag), `notifiedDay` | **TTL 180 days** on `lastSeen`; `lastSeen -1` |
+| `visits` | One doc per session (`_id` = `<visitorId>:<sessionId>`) | `visitorId`, `n`, `startedAt`, `lastAt`, `pages[{path, at}]` (newest 60), `referrer`, `ip`, `geo`, `device`, `kind`, `reasons`, `engaged` | **TTL 180 days** on `startedAt`; `{visitorId, startedAt -1}` |
+| `settings` | Owner settings that apply immediately (no publish); `_id: "alerts"` holds the alert switches | `value`, `updatedAt`, `updatedBy` | `_id` |
+| `alert_queue` | Telegram alerts waiting for the digest | `event`, `text`, `at` | `at` |
+| `push_devices` | Phones/browsers registered for push; `_id` = SHA-256 of the FCM token | `token` (never returned by the API), `label`, `createdAt`, `createdBy`, `lastOkAt` | `createdAt -1` |
 | `activity` | Audit log: sign-ins, publishes, imports, restores, deletes, backups | `at`, `actor` (`admin:<uid>` / `system:<job>`), `action`, `detail` | **TTL 180 days** on `at` |
 | `rate_limits` | Fixed-window counters; key = route + HMAC(IP) + window start | `n`, `expiresAt` | **TTL** on `expiresAt` |
 | `_migrations` | Applied migration ids | `appliedAt` | `_id` |

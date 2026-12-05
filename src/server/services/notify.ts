@@ -69,7 +69,11 @@ export async function sendEmailDetailed(msg: {
 export async function sendTelegram(text: string): Promise<DeliveryState> {
   return (await sendTelegramDetailed(text)).state;
 }
-export async function sendTelegramDetailed(text: string): Promise<Delivery> {
+/** HTML parse mode: the caller must have escaped every dynamic value (see alert-templates.ts). */
+export async function sendTelegramHtml(html: string): Promise<Delivery> {
+  return sendTelegramDetailed(html, true);
+}
+export async function sendTelegramDetailed(text: string, html = false): Promise<Delivery> {
   const e = env();
   if (!e.TELEGRAM_BOT_TOKEN || !e.TELEGRAM_CHAT_ID)
     return { state: 'skipped', reason: 'TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set.' };
@@ -81,6 +85,7 @@ export async function sendTelegramDetailed(text: string): Promise<Delivery> {
         chat_id: e.TELEGRAM_CHAT_ID,
         text: text.slice(0, 4000),
         disable_web_page_preview: true,
+        ...(html ? { parse_mode: 'HTML' } : {}),
       }),
       signal: AbortSignal.timeout(8_000),
     });

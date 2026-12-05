@@ -35,13 +35,24 @@ export function setHumanVerifierForTests(v: HumanVerifier | null): void {
 
 export const humanCheckConfigured = () => Boolean(env().NEXT_PUBLIC_RECAPTCHA_SITE_KEY);
 
-export async function verifyHuman(token: string | undefined): Promise<void> {
+export async function verifyHuman(req: Request, token: string | undefined): Promise<void> {
   if (!humanCheckConfigured()) {
     log.warn('humancheck.not_configured');
     return;
   }
   if (!token) throw new ApiError('FORBIDDEN', 'The human check did not run. Please try again.');
   const r = await verifier(token);
+  if (r !== 'ok') {
+    const { securityEvent } = await import('./alerts');
+    await securityEvent(
+      req,
+      'human-check',
+      'Spam check failed',
+      r === 'replayed'
+        ? 'A contact message reused an old spam-check token'
+        : 'A contact message failed the spam check',
+    );
+  }
   if (r === 'replayed') throw new ApiError('FORBIDDEN', 'That form was already sent. Please send it again.');
   if (r !== 'ok') throw new ApiError('FORBIDDEN', 'The human check failed. Please try again.');
 }

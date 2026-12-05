@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as contact from '@/app/api/v1/contact/route';
-import * as hit from '@/app/api/v1/analytics/hit/route';
+import * as visit from '@/app/api/v1/analytics/visit/route';
 import * as resume from '@/app/api/v1/resume/[id]/route';
 import * as health from '@/app/api/v1/health/route';
 import * as messages from '@/app/api/v1/admin/messages/route';
@@ -38,6 +38,8 @@ beforeAll(async () => {
 });
 afterAll(() => setHumanVerifierForTests(null));
 let n = 0;
+const UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const freshToken = () => `ok-${++n}-${Date.now()}`;
 
 const valid = (ip: string, extra: Record<string, unknown> = {}) => ({
@@ -72,10 +74,16 @@ describe('contact form', () => {
     expect(r.json.delivered).toBe(true);
     // the human-check token was verified (and consumed) on the server
     expect(checked.at(-1)).toMatch(/^ok-/);
-    // Telegram text is plain (no parse_mode) and the email goes to the owner with reply-to set.
+    // Telegram uses the HTML card design and the email goes to the owner with reply-to set.
     const email = JSON.parse(s.calls.find((c) => RESEND.test(c.url))!.body) as Record<string, unknown>;
     expect(email).toMatchObject({ to: ['owner@example.com'], reply_to: 'priya@example.com' });
-    expect(s.calls.find((c) => TELEGRAM.test(c.url))!.body).not.toContain('parse_mode');
+    const tg = JSON.parse(s.calls.find((c) => TELEGRAM.test(c.url))!.body) as {
+      parse_mode: string;
+      text: string;
+    };
+    expect(tg.parse_mode).toBe('HTML');
+    expect(tg.text).toContain('<b>New message</b>');
+    expect(tg.text).toContain('http://localhost:3000/cms#messages');
     const doc = await (await testDb()).collection('messages').findOne({ email: 'priya@example.com' });
     expect(doc?.delivery).toEqual({ email: 'sent', telegram: 'failed' });
     expect(doc?.status).toBe('New');
@@ -231,27 +239,24 @@ describe('admin inbox', () => {
 });
 
 describe('analytics, resume downloads, health', () => {
-  it('counts known page paths only, with no cookies or IPs', async () => {
-    const h = { origin: 'http://localhost:3000' };
+  it('records known page paths only and keeps the daily counters', async () => {
+    const h = { origin: 'http://localhost:3000', 'user-agent': UA };
+    const v = (path: string, unique: boolean) => ({
+      visitorId: 'v-publictest0001',
+      sessionId: 's-public01',
+      event: 'view',
+      path,
+      unique,
+    });
+    expect((await call(visit.POST, { method: 'POST', headers: h, body: v('/', true) })).status).toBe(204);
     expect(
-      (await call(hit.POST, { method: 'POST', headers: h, body: { path: '/', unique: true } })).status,
-    ).toBe(204);
-    expect(
-      (
-        await call(hit.POST, {
-          method: 'POST',
-          headers: h,
-          body: { path: '/projects/intelli-query', unique: false },
-        })
-      ).status,
-    ).toBe(204);
-    expect(
-      (await call(hit.POST, { method: 'POST', headers: h, body: { path: '/cms', unique: true } })).status,
-    ).toBe(400);
-    expect(
-      (await call(hit.POST, { method: 'POST', headers: h, body: { path: '/<script>', unique: true } }))
+      (await call(visit.POST, { method: 'POST', headers: h, body: v('/projects/intelli-query', false) }))
         .status,
-    ).toBe(400);
+    ).toBe(204);
+    expect((await call(visit.POST, { method: 'POST', headers: h, body: v('/cms', true) })).status).toBe(400);
+    expect((await call(visit.POST, { method: 'POST', headers: h, body: v('/<script>', true) })).status).toBe(
+      400,
+    );
     const rows = await (await testDb()).collection('analytics_daily').find({ path: '/' }).toArray();
     expect(rows[0]).toMatchObject({ views: 1, uniques: 1 });
     expect(Object.keys(rows[0]!).sort()).toEqual(['_id', 'day', 'downloads', 'path', 'uniques', 'views']);

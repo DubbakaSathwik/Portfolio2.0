@@ -5,6 +5,18 @@ import type { ReactNode } from 'react';
 const P: Record<string, ReactNode> = {
   // added for the System check page (not in the design)
   pulse: <path d="M3 12h4l3-8 4 16 3-8h4" />,
+  // added for Analytics and Alerts (Phase 5)
+  chart: (
+    <>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
+      <path d="M10 21a2 2 0 0 0 4 0" />
+    </>
+  ),
   archive: (
     <>
       <rect x="3" y="4" width="18" height="5" rx="1.5" />

@@ -22,7 +22,7 @@
 | F-12 Resume centre | 013 | `ResumeCentre` | GET `/resume/[id]` | `analyticsRepo.countDownload` | P | integration: count + redirect | ☑ |
 | F-13 Contact | 014–015 | `ContactForm`, bot cf flow | POST `/contact` | `messagesRepo.create`, `rateLimit` | P + Turnstile | integration: valid / invalid / limit / injection; email + Telegram mocked at the HTTP boundary | ⚠ form + bot flow ☑ (stored, e2e in a browser); Resend/Telegram/Turnstile not called live |
 | F-14 SEO files | 016 | metadata, JSON-LD | `sitemap.xml`, `robots.txt`, `llms.txt` | `contentRepo.getPublished` | P | integration: output reflects content and toggles | ☑ |
-| F-15 Analytics | 017 | beacon | POST `/analytics/hit` | `analyticsRepo.hit` | P + rate limit | integration | ☑ |
+| F-15 Analytics | 017 | beacon | POST `/analytics/visit` (was `/analytics/hit`; extended in Phase 5, see F-43) | `analyticsRepo.hit`, `visitors` | P + rate limit | integration | ☑ |
 | F-16 Fallback content | 019 | `getPublishedContent` | none | none | P | unit: DB failure → seed | ☑ |
 | F-20 CMS auth | 101, 201 | `CmsLock`, `useAdmin` | GET `/admin/me` | none | A | integration: none, invalid, non-admin, admin; e2e via the emulator | ⚠ ☑ on the emulator (e2e: owner in, non-owner refused); real Google sign-in needs the Firebase web config |
 | F-21 Dashboard | 102 | `CmsDashboard` | draft, notes, messages, analytics | several | A | e2e | ☑ |
@@ -46,3 +46,7 @@
 | F-36 System check (owner request) | 119 | `SystemPage` | POST `/admin/system-check` | health repo, all services | A + rate limit | integration (17 checks); browser run | ☑ (each live service reports "not set up" until its key is added) |
 | F-37 Content-Security-Policy | 205 | `next.config.ts`, `lib/security/csp.ts` | all responses | none | n/a | unit; 0 violations in browser runs | ☑ |
 | F-38 Accessibility | 018 | all | none | none | P / A | axe-core WCAG 2.1 AA e2e (5 pages, light + dark) | ☑ |
+| F-43 Visitor analytics (Phase 5) | owner request | `trackVisit`, `AnalyticsPage` | POST `/analytics/visit`; `/admin/visitors`, `/visitors/stats`, `/visitors/[id]` | `visitors` repo | P (beacon) / A | unit: UA, bot check, geo; integration; e2e + axe | ⚠ ☑ locally; location needs Netlify (local runs have none) |
+| F-44 Alerts: Telegram designs, per-event channels, digest (Phase 5) | owner request | `AlertsPage` | `/admin/alerts`, `/alerts/test`, `/alerts/flush`, `/internal/alerts` | `alerts` service + repo | A / cron | unit: escaping, designs; integration: switches, digest, throttling | ⚠ ☑ with Telegram stubbed; first real Telegram test after deploy |
+| F-45 Installable CMS + phone push (Phase 5) | owner request | manifest, `cms-sw.js`, `push.ts` | `/admin/push-devices` | `push` service | A | integration with the FCM client stubbed; e2e "not available" path | ⚠ needs VAPID key + a real phone after deploy |
+| F-46 Privacy notice (Phase 5) | owner request | `/privacy`, footer links | none | none | P | e2e + axe | ☑ |

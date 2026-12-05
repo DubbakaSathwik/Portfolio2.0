@@ -12,7 +12,7 @@ export const POST = route('contact', async (req) => {
   const body = await readJson(req, contactSchema);
   await rateLimit(req, 'contact');
   if (body.website) return json({ ok: true, delivered: false }, { status: 202 }); // silently drop bots
-  await verifyHuman(body.humanToken);
+  await verifyHuman(req, body.humanToken);
   const r = await submitContact(body);
   return json({ ok: true, id: r.id, delivered: r.delivered }, { status: 201 });
 });

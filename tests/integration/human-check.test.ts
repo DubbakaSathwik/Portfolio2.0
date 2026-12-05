@@ -4,6 +4,7 @@ import { setHumanVerifierForTests, verifyHuman } from '@/server/services/human-c
 import { sendEmailDetailed, sendTelegramDetailed } from '@/server/services/notify';
 import { stubFetch } from '../support/http';
 
+const REQ = new Request('http://localhost:3000/api/v1/contact', { method: 'POST' });
 let restore = () => {};
 afterEach(() => {
   restore();
@@ -17,15 +18,15 @@ afterEach(() => {
 
 describe('human check (Firebase App Check)', () => {
   it('the REAL verifier refuses a forged token (no network needed: it fails decoding)', async () => {
-    await expect(verifyHuman('not.a.real-app-check-token')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(verifyHuman(REQ, 'not.a.real-app-check-token')).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
   it('a missing token is refused while the check is on', async () => {
-    await expect(verifyHuman(undefined)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(verifyHuman(REQ, undefined)).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
   it('is skipped (with a warning) only when no site key is configured outside production', async () => {
     delete process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
     resetEnvCache();
-    await expect(verifyHuman(undefined)).resolves.toBeUndefined();
+    await expect(verifyHuman(REQ, undefined)).resolves.toBeUndefined();
   });
   it('the test hook cannot be used outside tests', () => {
     process.env.APP_ENV = 'development';

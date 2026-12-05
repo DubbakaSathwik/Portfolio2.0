@@ -11,6 +11,8 @@ export type Page =
   | 'media'
   | 'notes'
   | 'messages'
+  | 'analytics'
+  | 'alerts'
   | 'backup'
   | 'seo'
   | 'ai'
@@ -26,6 +28,8 @@ export type NavState = {
   seoTab: string;
   /** a question handed to the AI assistant page (e.g. from a Prompt note) */
   aiq?: string;
+  /** the visitor open on the Analytics page (#analytics/<visitorId>) */
+  visitor?: string;
 };
 
 /** What "Ask AI" works on: one field, with its current value and a way to apply an option. */
@@ -57,6 +61,8 @@ export const NAV: Array<{ id: Page; label: string; ic: string; short?: string }>
   { id: 'media', label: 'Media', ic: 'image' },
   { id: 'notes', label: 'Notes', ic: 'note' },
   { id: 'messages', label: 'Messages', ic: 'inbox' },
+  { id: 'analytics', label: 'Analytics', ic: 'chart' },
+  { id: 'alerts', label: 'Alerts', ic: 'bell' },
   { id: 'backup', label: 'Backup & import', ic: 'archive' },
   { id: 'seo', label: 'SEO & discovery', ic: 'globe' },
   { id: 'ai', label: 'AI assistant', ic: 'spark' },
@@ -73,11 +79,13 @@ export function parseHash(h: string): Partial<NavState> {
   if (page === 'section' && a) return { page, sec: a as SectionKey, item: b ? decodeURIComponent(b) : null };
   if (page === 'bot' && a) return { page, botTab: a };
   if (page === 'seo' && a) return { page, seoTab: a };
+  if (page === 'analytics') return { page, visitor: a && /^v-[a-z0-9]{12,32}$/.test(a) ? a : undefined };
   return { page };
 }
 export function toHash(s: NavState): string {
   if (s.page === 'section') return `#section/${s.sec}${s.item ? '/' + encodeURIComponent(s.item) : ''}`;
   if (s.page === 'bot') return `#bot/${s.botTab}`;
   if (s.page === 'seo') return `#seo/${s.seoTab}`;
+  if (s.page === 'analytics' && s.visitor) return `#analytics/${s.visitor}`;
   return `#${s.page}`;
 }

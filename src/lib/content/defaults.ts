@@ -99,14 +99,6 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   doodles: true,
   motion: true,
   aiTone: 'Professional',
-  alerts: {
-    master: true,
-    contact: true,
-    publish: true,
-    resumeDownloads: false,
-    backups: true,
-    failures: true,
-  },
 };
 
 /**

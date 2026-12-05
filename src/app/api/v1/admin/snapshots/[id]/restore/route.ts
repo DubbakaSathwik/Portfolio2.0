@@ -4,6 +4,8 @@ import { ApiError, json } from '@/server/http/errors';
 import { readJson } from '@/server/http/request';
 import * as contentRepo from '@/server/repositories/content';
 import { activity, snapshots } from '@/server/repositories/records';
+import { alert, cmsLink } from '@/server/services/alerts';
+import { simpleAlert } from '@/server/services/alert-templates';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +23,15 @@ export const POST = adminRoute<{ id: string }>(
     await snapshots.create(admin, 'Before restore', cur.data);
     const r = await contentRepo.saveDraft(admin, data, version);
     await activity.record(admin, 'snapshot.restore', id);
+    await alert(
+      'cms',
+      simpleAlert(
+        '⏪',
+        'Restore point restored into the draft',
+        'The live site changes when you publish.',
+        cmsLink('#publish'),
+      ),
+    );
     return json({ version: r.version });
   },
 );
