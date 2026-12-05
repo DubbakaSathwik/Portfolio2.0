@@ -12,6 +12,7 @@ export const LIMITS = {
   download: { max: 30, windowSec: 600 },
   ai: { max: 30, windowSec: 3600 },
   linkcheck: { max: 10, windowSec: 3600 },
+  syscheck: { max: 30, windowSec: 3600 },
   admin: { max: 600, windowSec: 600 },
   upload: { max: 60, windowSec: 3600 },
 } as const;

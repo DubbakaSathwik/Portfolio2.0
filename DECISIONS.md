@@ -63,3 +63,17 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
   - Section K ("R2 summary") describes Netlify Blobs: stores, key structure, access model, upload and download path, validation, metadata, lifecycle.
 - **Pacing:** stop after each phase with a §71 handoff in `docs/handoffs/PHASE-N.md`.
 - **Deployment is not performed by the agent.** The CI deploy job only runs when the owner merges to `main` after adding the Netlify secrets, and it fails clearly if they are missing. The agent never deploys, publishes or touches production resources.
+
+## 2026-12-05: owner requests during Phase 2
+- **Discovery files are dynamic:** `sitemap.xml`, `robots.txt` and `llms.txt` render per request from the cached published content (`force-dynamic`). Detail pages for new items render on demand (`dynamicParams`).
+- **Content is not final.** The owner will add much more content through the CMS, so nothing on the site may depend on today's data. All counts, filters, links, nav entries and art are derived from content.
+- **System check** (REQ-119): `POST /api/v1/admin/system-check` runs about 17 live checks, each isolated with a 20 s timeout, and returns status, detail and fix steps (with links to each provider's console). Secret values are never returned. It powers the CMS "System check" page.
+- **Design gaps filled with editable fields** (so nothing is hard-coded):
+  - section kickers; About status, role, sub-line, facts and tags;
+  - Skills "Learning next"; Projects GitHub showcase text;
+  - Events leadership rows; Contact social links;
+  - event poster words; resume notes.
+  Migration 0003 backfills them, and `upgradeContent()` upgrades old restore points and backups.
+- **Press** hides itself while it has no items; the design's bracketed placeholders are never shown to visitors.
+- **Certificates and Blog** use the same "View all" toggle the design gave Projects, instead of placeholder pagination.
+- **Wilder engine:** the design's 132 KB bot engine is kept as a vendored JavaScript module (`src/bot/engine.js`) with a TypeScript declaration file, instead of a manual rewrite. A rewrite would risk changing its tuned behaviour. It is linted, and its content (tour, FAQ, lines, resumes, skills evidence, section settings) is supplied from the CMS. The design's debug-only menu items (test recovery, demo speed) are removed.

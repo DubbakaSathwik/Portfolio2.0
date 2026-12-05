@@ -5,7 +5,7 @@
  * Turnstile runs when a site key is configured, and success is only shown after the server
  * stored the message.
  */
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Fancy } from './ui';
 
 const TYPES = ['Internship opportunity', 'Web development', 'AI tool', 'Poster or creative design', 'Video editing', 'College event'] as const;
@@ -22,9 +22,8 @@ declare global {
   }
 }
 
-/** Loads the Turnstile script once and renders a widget into `el`. */
-function useTurnstile(onToken: (t: string) => void) {
-  const ref = useRef<HTMLDivElement>(null);
+/** Loads the Turnstile script once and renders a widget into `ref`; returns a reset function. */
+function useTurnstile(ref: React.RefObject<HTMLDivElement | null>, onToken: (t: string) => void) {
   const id = useRef<string | null>(null);
   useEffect(() => {
     if (!SITE_KEY || !ref.current) return;
@@ -50,8 +49,10 @@ function useTurnstile(onToken: (t: string) => void) {
       if (id.current && window.turnstile) window.turnstile.remove(id.current);
       id.current = null;
     };
-  }, [onToken]);
-  return { ref, reset: () => id.current && window.turnstile?.reset(id.current) };
+  }, [onToken, ref]);
+  return useCallback(() => {
+    if (id.current) window.turnstile?.reset(id.current);
+  }, []);
 }
 
 export type ContactPayload = { name: string; email: string; phone?: string; reason: string; message: string; source: 'form' | 'bot'; turnstileToken?: string };
@@ -75,7 +76,8 @@ export function ContactForm({ source, onSent }: { source: 'form' | 'bot'; onSent
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [err, setErr] = useState<{ message?: string; fields: Record<string, string> }>({ fields: {} });
   const [token, setToken] = useState('');
-  const ts = useTurnstile(setToken);
+  const tsRef = useRef<HTMLDivElement>(null);
+  const resetTs = useTurnstile(tsRef, setToken);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -102,7 +104,7 @@ export function ContactForm({ source, onSent }: { source: 'form' | 'bot'; onSent
       setState('idle');
       setErr({ message: r.message, fields: r.fields ?? {} });
       setToken('');
-      ts.reset();
+      resetTs();
     }
   }
 
@@ -174,7 +176,7 @@ export function ContactForm({ source, onSent }: { source: 'form' | 'bot'; onSent
         <label htmlFor="f-web">Website</label>
         <input id="f-web" name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      {SITE_KEY && <div ref={ts.ref} className="ts-box" />}
+      {SITE_KEY && <div ref={tsRef} className="ts-box" />}
       {err.message && (
         <p className="f-err" role="alert">
           {err.message}

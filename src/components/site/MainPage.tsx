@@ -7,11 +7,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PageSectionKey, SiteContent } from '@/lib/content/schema';
 import type { Detail, SiteView } from '@/lib/site/view';
 import { About, Blog, Certificates, Contact, Creative, Events, Footer, Hero, Journey, Press, Projects, Resume, Skills } from './sections';
-import { DetailModal, Header, LOADER_KEY, Loader, Wheel, useDoodles } from './chrome';
+import { DetailModal, Header, Loader, Wheel, useDoodles } from './chrome';
+import { LOADER_KEY, THEME_KEY, useLoaderSkipped, useStoredTheme, writePref } from './prefs';
 import { startFx } from './fx';
 import { BotOverlay } from '@/bot/BotOverlay';
-
-export const THEME_KEY = 'ds-theme';
 
 /**
  * Runs while the HTML is parsed (before first paint): applies the visitor's saved theme and hides
@@ -25,46 +24,29 @@ type Kind = Detail['kind'];
 export function MainPage({ content, view }: { content: SiteContent; view: SiteView }) {
   const s = content.sections;
   const nav = view.nav;
-  const [dark, setDarkState] = useState(content.settings.theme === 'Dark');
+  const stored = useStoredTheme();
+  const dark = stored ? stored === 'dark' : content.settings.theme === 'Dark';
+  const loaderSkipped = useLoaderSkipped();
   const [active, setActive] = useState(0);
   const [compact, setCompact] = useState(false);
   const [md, setMd] = useState<{ kind: Kind; index: number } | null>(null);
-  const [loader, setLoader] = useState<{ show: boolean; run: number }>({ show: true, run: 0 });
+  const [loader, setLoader] = useState<{ done: boolean; run: number }>({ done: false, run: 0 });
   const root = useRef<HTMLDivElement>(null);
   const navLock = useRef<{ to: number; until: number } | null>(null);
   const { layer: doodles, kickAt } = useDoodles(dark);
 
-  // Theme: adopt what the pre-paint script applied, then keep it in sync.
-  useEffect(() => {
-    try {
-      const t = localStorage.getItem(THEME_KEY);
-      if (t === 'dark' || t === 'light') setDarkState(t === 'dark');
-      if (root.current?.querySelector('.pg')?.classList.contains('ld-skip')) setLoader({ show: false, run: 0 });
-    } catch {
-      /* storage unavailable */
-    }
-  }, []);
-  const setDark = useCallback((d: boolean) => {
-    setDarkState(d);
-    try {
-      localStorage.setItem(THEME_KEY, d ? 'dark' : 'light');
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  const setDark = useCallback((d: boolean) => writePref('local', THEME_KEY, d ? 'dark' : 'light'), []);
 
   const endLoader = useCallback(() => {
-    setLoader((l) => ({ ...l, show: false }));
-    try {
-      sessionStorage.setItem(LOADER_KEY, '1');
-    } catch {
-      /* ignore */
-    }
+    setLoader((l) => ({ ...l, done: true }));
+    writePref('session', LOADER_KEY, '1');
   }, []);
   const replay = useCallback(() => {
     window.scrollTo({ top: 0 });
-    setLoader((l) => ({ show: true, run: l.run + 1 }));
+    setLoader((l) => ({ done: false, run: l.run + 1 }));
   }, []);
+  // A replay always shows the loader, even after it was seen this session.
+  const showLoader = !loader.done && (loader.run > 0 || !loaderSkipped);
 
   // Scroll-spy + compact header (design onScroll), with the 1.4 s lock after a tab click.
   useEffect(() => {
@@ -214,7 +196,7 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
           <Footer s={s} nav={nav} onReplay={replay} />
         </div>
         {md && <DetailModal list={lists[md.kind]} index={md.index} onClose={closeMd} onGo={goMd} />}
-        {loader.show && <Loader key={loader.run} f={s.loader.fields} name={s.header.fields.name} run={loader.run} onDone={endLoader} />}
+        {showLoader && <Loader key={loader.run} f={s.loader.fields} name={s.header.fields.name} onDone={endLoader} />}
       </div>
       <BotOverlay bot={content.bot} nav={nav} dark={dark} setDark={setDark} contact={s.contact.fields} resumes={view.resumes} skills={s.skills.items} />
     </div>

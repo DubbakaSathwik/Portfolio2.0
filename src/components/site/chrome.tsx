@@ -192,7 +192,11 @@ export function useDoodles(dark: boolean) {
 export function DetailModal({ list, index, onClose, onGo }: { list: Detail[]; index: number; onClose: () => void; onGo: (i: number) => void }) {
   const d = list[index]!;
   const nShot = Math.max(1, d.shots.length);
-  const [shot, setShot] = useState(0);
+  // The slide index resets whenever another item is shown (derived, no effect needed).
+  const [shotState, setShotState] = useState({ for: index, n: 0 });
+  const shot = shotState.for === index ? shotState.n : 0;
+  const setShot = (f: number | ((n: number) => number)) =>
+    setShotState((st) => ({ for: index, n: typeof f === 'function' ? f(st.for === index ? st.n : 0) : f }));
   const hold = useRef(false);
   const t0 = useRef(0);
   const panel = useRef<HTMLDivElement>(null);
@@ -200,7 +204,6 @@ export function DetailModal({ list, index, onClose, onGo }: { list: Detail[]; in
   const si = shot % nShot;
 
   useEffect(() => {
-    setShot(0);
     t0.current = Date.now();
     panel.current?.querySelector('.md-scroll')?.scrollTo({ top: 0 });
   }, [index]);
@@ -218,10 +221,10 @@ export function DetailModal({ list, index, onClose, onGo }: { list: Detail[]; in
     const iv = setInterval(() => {
       if (hold.current || document.hidden || Date.now() - t0.current < 3600) return;
       t0.current = Date.now();
-      setShot((s) => s + 1);
+      setShotState((st) => ({ for: index, n: (st.for === index ? st.n : 0) + 1 }));
     }, 400);
     return () => clearInterval(iv);
-  }, [nShot]);
+  }, [nShot, index]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -405,19 +408,16 @@ export function DetailModal({ list, index, onClose, onGo }: { list: Detail[]; in
 }
 
 /* ---------------- loader overlay ---------------- */
-export const LOADER_KEY = 'ds-loader-seen';
-
 /**
  * Loader (REQ-001), ported from Loader.dc.html. Runs as an overlay over the hero; the curtain then
  * lifts straight onto the page (the design's "Welcome in" demo screen is canvas-only). Shown once
  * per browser session, skipped for reduced motion, and dismissible with a click or any key.
  */
-export function Loader({ f, name, run, onDone }: { f: SiteContent['sections']['loader']['fields']; name: string; run: number; onDone: () => void }) {
+export function Loader({ f, name, onDone }: { f: SiteContent['sections']['loader']['fields']; name: string; onDone: () => void }) {
   const [pct, setPct] = useState(0);
   const [lifted, setLifted] = useState(false);
+  // The component is re-mounted (new key) for each run, so state starts fresh.
   useEffect(() => {
-    setPct(0);
-    setLifted(false);
     const total = f.seconds * 1000;
     const t0 = Date.now();
     let to: ReturnType<typeof setTimeout> | undefined;
@@ -434,7 +434,7 @@ export function Loader({ f, name, run, onDone }: { f: SiteContent['sections']['l
       clearInterval(iv);
       clearTimeout(to);
     };
-  }, [f.seconds, run]);
+  }, [f.seconds]);
   useEffect(() => {
     if (!lifted) return;
     const t = setTimeout(onDone, 950);

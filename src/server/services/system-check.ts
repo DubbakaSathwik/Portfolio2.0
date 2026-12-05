@@ -1,0 +1,364 @@
+import 'server-only';
+import { MIGRATIONS } from '../migrations';
+import { siteContentSchema, type SiteContent } from '@/lib/content/schema';
+import { upgradeContent } from '@/lib/content/upgrade';
+import { detailEntries } from '@/lib/seo';
+import type { AdminContext } from '../auth/admin';
+import { adminAuth } from '../auth/admin';
+import { env } from '../env';
+import * as contentRepo from '../repositories/content';
+import { appliedMigrations, failedDeliveries, mediaKeys, pingMs } from '../repositories/health';
+import { messages } from '../repositories/records';
+import { listServerBackups } from './backup';
+import { objectStore } from './storage';
+
+/**
+ * "System check" (owner request 2026-12-05): actively tests every key and service the site
+ * depends on and explains how to fix each problem. Every check runs in isolation with a
+ * timeout; secret VALUES are never returned, only whether they work.
+ */
+export type CheckStatus = 'ok' | 'warn' | 'fail' | 'skip';
+export type CheckResult = {
+  id: string;
+  group: 'Core' | 'Sign-in' | 'Storage' | 'Contact & alerts' | 'AI' | 'Content & SEO' | 'Operations';
+  label: string;
+  status: CheckStatus;
+  detail: string;
+  /** Plain steps to fix it, including where the key comes from. Empty when ok. */
+  fix: string[];
+  link?: { label: string; href: string };
+  ms: number;
+};
+
+type Check = Omit<CheckResult, 'ms' | 'status' | 'detail' | 'fix'> & {
+  run: (ctx: Ctx) => Promise<Pick<CheckResult, 'status' | 'detail'> & { fix?: string[] }>;
+};
+type Ctx = { admin: AdminContext; content: { draft: SiteContent | null; published: SiteContent | null } };
+
+const T = (ms: number) => AbortSignal.timeout(ms);
+const NETLIFY_ENV = 'Netlify → Site configuration → Environment variables';
+const ok = (detail: string) => ({ status: 'ok' as const, detail });
+const warn = (detail: string, fix: string[] = []) => ({ status: 'warn' as const, detail, fix });
+const fail = (detail: string, fix: string[] = []) => ({ status: 'fail' as const, detail, fix });
+const skip = (detail: string, fix: string[] = []) => ({ status: 'skip' as const, detail, fix });
+
+const CHECKS: Check[] = [
+  /* ---------------- Core ---------------- */
+  {
+    id: 'env',
+    group: 'Core',
+    label: 'Server configuration',
+    async run() {
+      const e = env();
+      const site = new URL(e.SITE_URL).origin;
+      if (e.APP_ENV !== 'production') return warn(`Running in ${e.APP_ENV} mode (storage: ${e.STORAGE_DRIVER}).`, [`Set APP_ENV=production in ${NETLIFY_ENV} for the live site.`]);
+      return ok(`Production mode · site ${site}`);
+    },
+  },
+  {
+    id: 'domain',
+    group: 'Core',
+    label: 'Site address',
+    async run({ content }) {
+      const site = new URL(env().SITE_URL).origin;
+      const seo = content.published?.seo.domain.replace(/\/+$/, '');
+      if (!seo) return skip('No published content yet.');
+      if (seo !== site)
+        return warn(`SITE_URL is ${site} but SEO & discovery uses ${seo}. Links in the sitemap use the SEO domain.`, [
+          `Make them match: CMS → SEO & discovery → Domain, or SITE_URL in ${NETLIFY_ENV}.`,
+        ]);
+      return ok(`Both use ${site}`);
+    },
+  },
+  {
+    id: 'database',
+    group: 'Core',
+    label: 'Database (MongoDB Atlas)',
+    link: { label: 'MongoDB Atlas', href: 'https://cloud.mongodb.com/' },
+    async run() {
+      let ms: number;
+      try {
+        ms = await pingMs();
+      } catch {
+        return fail('The database did not answer.', [
+          'Atlas → Database → check the cluster is running (free clusters pause when idle: press Resume).',
+          'Atlas → Network Access → allow 0.0.0.0/0 (Netlify has no fixed IPs).',
+          `Check MONGODB_URI and MONGODB_DB in ${NETLIFY_ENV} (user with readWrite on that database).`,
+        ]);
+      }
+      const applied = await appliedMigrations();
+      const missing = MIGRATIONS.map((m) => m.id).filter((id) => !applied.includes(id));
+      if (missing.length) return fail(`Reachable (${ms} ms) but ${missing.length} migration(s) not applied: ${missing.join(', ')}.`, ['On your computer, with the production MONGODB_URI: npm run migrate']);
+      return ms > 800 ? warn(`Reachable but slow (${ms} ms).`, ['A free cluster far from the Netlify region is slower; consider an Atlas region close to the site.']) : ok(`Reachable in ${ms} ms · all ${applied.length} migrations applied`);
+    },
+  },
+  /* ---------------- Sign-in ---------------- */
+  {
+    id: 'firebase-admin',
+    group: 'Sign-in',
+    label: 'Firebase service account',
+    link: { label: 'Firebase console → Service accounts', href: 'https://console.firebase.google.com/project/_/settings/serviceaccounts/adminsdk' },
+    async run() {
+      try {
+        const r = await adminAuth().listUsers(1000);
+        const admins = r.users.filter((u) => u.customClaims?.admin === true);
+        if (!admins.length) return warn('Credentials work, but no account has the admin role.', ['Sign in to /cms once, then run on your computer: npm run admin:grant -- <your-gmail>']);
+        return ok(`Credentials work · ${admins.length} admin account${admins.length > 1 ? 's' : ''}`);
+      } catch (e) {
+        return fail(`The server cannot use Firebase (${(e as { code?: string }).code ?? 'error'}).`, [
+          'Firebase console → Project settings → Service accounts → Generate new private key.',
+          `Paste the JSON (or its base64) as FIREBASE_SERVICE_ACCOUNT in ${NETLIFY_ENV}, and FIREBASE_PROJECT_ID.`,
+        ]);
+      }
+    },
+  },
+  {
+    id: 'firebase-web',
+    group: 'Sign-in',
+    label: 'Firebase web config (Google sign-in)',
+    async run() {
+      const need = ['NEXT_PUBLIC_FIREBASE_API_KEY', 'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN', 'NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'NEXT_PUBLIC_FIREBASE_APP_ID'];
+      const missing = need.filter((k) => !process.env[k]);
+      if (missing.length)
+        return fail(`Missing: ${missing.join(', ')}.`, ['Firebase console → Project settings → Your apps → Web app → config values.', `Add them in ${NETLIFY_ENV}, then redeploy (they are built into the page).`]);
+      return ok('All four values are set. Also add your domain under Authentication → Settings → Authorized domains.');
+    },
+  },
+  /* ---------------- Storage ---------------- */
+  {
+    id: 'blobs',
+    group: 'Storage',
+    label: 'File storage (Netlify Blobs)',
+    async run() {
+      const s = await objectStore('media');
+      const key = `health/probe-${Date.now()}.txt`;
+      const data = new TextEncoder().encode('ok');
+      await s.put(key, data, { contentType: 'text/plain' });
+      const back = await s.get(key);
+      await s.delete(key);
+      if (!back || new TextDecoder().decode(back.data) !== 'ok') return fail('A test file could not be read back.', ['Check that Blobs is enabled for the site in Netlify; redeploy.']);
+      return ok(`Write, read and delete work (${env().STORAGE_DRIVER} driver)`);
+    },
+  },
+  {
+    id: 'backups',
+    group: 'Storage',
+    label: 'Weekly backup',
+    async run({ admin }) {
+      const list = await listServerBackups(admin);
+      const last = list.at(-1);
+      if (!last) return warn('No server backup yet.', ['CMS → Backup & import → Back up now, and set CRON_SECRET so the weekly job can run.']);
+      const age = Math.floor((Date.now() - Date.parse(last.slice(7, 17))) / 864e5);
+      if (age > 8) return warn(`Last backup is ${age} days old (${last}).`, [`Check CRON_SECRET in ${NETLIFY_ENV} and the weekly-backup function log in Netlify.`]);
+      return ok(`Last backup ${age === 0 ? 'today' : `${age} day${age > 1 ? 's' : ''} ago`} · ${list.length} kept`);
+    },
+  },
+  {
+    id: 'cron',
+    group: 'Operations',
+    label: 'Scheduled job secret',
+    async run() {
+      const s = process.env.CRON_SECRET ?? '';
+      if (s.length < 32) return fail(s ? 'CRON_SECRET is shorter than 32 characters.' : 'CRON_SECRET is not set, so the weekly backup cannot run.', [`Generate a value (node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))") and add it as CRON_SECRET in ${NETLIFY_ENV}.`]);
+      return ok('Set (32+ characters)');
+    },
+  },
+  /* ---------------- Contact & alerts ---------------- */
+  {
+    id: 'turnstile',
+    group: 'Contact & alerts',
+    label: 'Spam check (Cloudflare Turnstile)',
+    link: { label: 'Cloudflare → Turnstile', href: 'https://dash.cloudflare.com/?to=/:account/turnstile' },
+    async run() {
+      const secret = env().TURNSTILE_SECRET_KEY;
+      const site = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+      if (!secret) return fail('TURNSTILE_SECRET_KEY is not set: the contact form has no spam check.', ['Cloudflare dashboard → Turnstile → Add widget for your domain → copy Site key and Secret key.', `Add TURNSTILE_SECRET_KEY and NEXT_PUBLIC_TURNSTILE_SITE_KEY in ${NETLIFY_ENV}, then redeploy.`]);
+      const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret, response: 'system-check-probe' }), signal: T(6000) });
+      const j = (await r.json()) as { 'error-codes'?: string[] };
+      const codes = j['error-codes'] ?? [];
+      if (codes.includes('invalid-input-secret')) return fail('Cloudflare rejected the secret key.', ['Copy the Secret key again from Cloudflare → Turnstile → your widget → Settings.']);
+      if (!site) return warn('Secret key is valid, but NEXT_PUBLIC_TURNSTILE_SITE_KEY is missing, so the widget cannot show.', [`Add NEXT_PUBLIC_TURNSTILE_SITE_KEY in ${NETLIFY_ENV} and redeploy.`]);
+      if (secret.startsWith('1x00000000')) return warn('Using Cloudflare’s test secret (always passes).', ['Replace it with your real secret key before launch.']);
+      return ok('Secret key accepted by Cloudflare · site key set');
+    },
+  },
+  {
+    id: 'email',
+    group: 'Contact & alerts',
+    label: 'Email delivery (Resend)',
+    link: { label: 'Resend → API keys / Domains', href: 'https://resend.com/domains' },
+    async run() {
+      const e = env();
+      if (!e.RESEND_API_KEY || !e.MAIL_FROM || !e.MAIL_TO)
+        return skip('Not configured: contact messages are saved and sent to Telegram only.', ['resend.com → API Keys → create key; Domains → add dubbakasathwik.in and add its DNS records.', `Set RESEND_API_KEY, MAIL_FROM (e.g. Portfolio <hello@dubbakasathwik.in>) and MAIL_TO in ${NETLIFY_ENV}.`]);
+      const r = await fetch('https://api.resend.com/domains', { headers: { authorization: `Bearer ${e.RESEND_API_KEY}` }, signal: T(8000) });
+      if (r.status === 401 || r.status === 403) return fail('Resend rejected the API key.', ['Create a new key in Resend → API Keys (Full access or Sending access) and update RESEND_API_KEY.']);
+      if (!r.ok) return warn(`Resend answered ${r.status}.`, ['Try again later; check status.resend.com.']);
+      const j = (await r.json()) as { data?: Array<{ name: string; status: string }> };
+      const fromDomain = e.MAIL_FROM.match(/@([^>\s]+)/)?.[1]?.toLowerCase();
+      const d = j.data?.find((x) => x.name.toLowerCase() === fromDomain);
+      if (!d) return fail(`The sending domain ${fromDomain ?? '(none)'} is not added in Resend.`, ['Resend → Domains → Add domain, then add the DNS records it shows.']);
+      if (d.status !== 'verified') return warn(`Domain ${d.name} is "${d.status}" in Resend.`, ['Add or fix the DNS records shown in Resend → Domains, then press Verify.']);
+      return ok(`Key works · ${d.name} verified`);
+    },
+  },
+  {
+    id: 'telegram',
+    group: 'Contact & alerts',
+    label: 'Telegram alerts',
+    link: { label: 'BotFather', href: 'https://t.me/BotFather' },
+    async run() {
+      const e = env();
+      if (!e.TELEGRAM_BOT_TOKEN || !e.TELEGRAM_CHAT_ID) return skip('Not configured: no Telegram alerts.', ['Telegram → @BotFather → /newbot → copy the token.', 'Send any message to your bot, then open https://api.telegram.org/bot<token>/getUpdates to find your chat id.', `Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in ${NETLIFY_ENV}.`]);
+      const me = await fetch(`https://api.telegram.org/bot${e.TELEGRAM_BOT_TOKEN}/getMe`, { signal: T(6000) });
+      if (!me.ok) return fail('Telegram rejected the bot token.', ['Check the token with @BotFather (/token) and update TELEGRAM_BOT_TOKEN.']);
+      const bot = ((await me.json()) as { result?: { username?: string } }).result?.username ?? 'bot';
+      const chat = await fetch(`https://api.telegram.org/bot${e.TELEGRAM_BOT_TOKEN}/getChat?chat_id=${encodeURIComponent(e.TELEGRAM_CHAT_ID)}`, { signal: T(6000) });
+      if (!chat.ok) return fail(`Token works (@${bot}) but the chat id is wrong or you never messaged the bot.`, [`Open Telegram, send /start to @${bot}, then re-check TELEGRAM_CHAT_ID.`]);
+      return ok(`@${bot} can message your chat`);
+    },
+  },
+  {
+    id: 'deliveries',
+    group: 'Contact & alerts',
+    label: 'Recent message deliveries',
+    async run({ admin }) {
+      const [failed, counts] = await Promise.all([failedDeliveries(30), messages.counts(admin)]);
+      if (failed) return warn(`${failed} message(s) in the last 30 days had a failed email or Telegram delivery (they are still in the inbox).`, ['Fix the Email / Telegram checks above; read the messages in CMS → Messages.']);
+      return ok(`No failed deliveries in 30 days · ${counts.unread} unread`);
+    },
+  },
+  /* ---------------- AI ---------------- */
+  {
+    id: 'gemini',
+    group: 'AI',
+    label: 'Ask AI (Gemini)',
+    link: { label: 'Google AI Studio → API keys', href: 'https://aistudio.google.com/apikey' },
+    async run() {
+      const e = env();
+      if (!e.GEMINI_API_KEY) return skip('Not configured: "Ask AI" buttons explain that AI is not connected.', ['aistudio.google.com → Get API key.', `Set GEMINI_API_KEY in ${NETLIFY_ENV}.`]);
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${e.GEMINI_MODEL}`, { headers: { 'x-goog-api-key': e.GEMINI_API_KEY }, signal: T(8000) });
+      if (r.status === 404) return fail(`The model "${e.GEMINI_MODEL}" does not exist (renamed or retired).`, ['Pick a current model id from ai.google.dev/gemini-api/docs/models and set GEMINI_MODEL.']);
+      if (r.status === 400 || r.status === 401 || r.status === 403) return fail('Google rejected the API key.', ['Create a new key in Google AI Studio and update GEMINI_API_KEY.']);
+      if (!r.ok) return warn(`Gemini answered ${r.status}.`, ['Try again later.']);
+      return ok(`Key works · model ${e.GEMINI_MODEL} available`);
+    },
+  },
+  /* ---------------- Content & SEO ---------------- */
+  {
+    id: 'content',
+    group: 'Content & SEO',
+    label: 'Content documents',
+    async run({ content }) {
+      if (!content.draft || !content.published) return fail('Draft or published content is missing.', ['Run npm run migrate against this database.']);
+      return ok('Draft and published content are valid');
+    },
+  },
+  {
+    id: 'unpublished',
+    group: 'Content & SEO',
+    label: 'Unpublished changes',
+    async run({ admin }) {
+      const c = await contentRepo.changeSummary(admin);
+      if (c.changed.length) return warn(`${c.changed.length} part(s) changed but not published: ${c.changed.map((x) => x.replace('sections.', '')).join(', ')}.`, ['Review them, then press Publish in the CMS.']);
+      return ok('The live site matches the draft');
+    },
+  },
+  {
+    id: 'media-refs',
+    group: 'Content & SEO',
+    label: 'Images and files used by content',
+    async run({ content }) {
+      const c = content.published;
+      if (!c) return skip('No published content.');
+      const keys = await mediaKeys();
+      const refs: Array<{ where: string; url: string }> = [];
+      if (c.sections.about.fields.photo) refs.push({ where: 'About photo', url: c.sections.about.fields.photo });
+      for (const [k, s] of Object.entries(c.sections))
+        for (const it of s.items as Array<{ title?: string; shots?: string[]; file?: string }>) {
+          for (const u of it.shots ?? []) refs.push({ where: `${k}: ${it.title ?? ''}`, url: u });
+          if (it.file) refs.push({ where: `${k}: ${it.title ?? ''}`, url: it.file });
+        }
+      const missingUploads = refs.filter((r) => r.url.startsWith('/media/') && !keys.has(r.url.slice(7)));
+      // Static files (legacy uploads, resumes) are checked over HTTP against the live site.
+      const origin = new URL(env().SITE_URL).origin;
+      const statics = refs.filter((r) => r.url.startsWith('/') && !r.url.startsWith('/media/')).slice(0, 120);
+      const missingStatic: typeof refs = [];
+      for (let i = 0; i < statics.length; i += 10)
+        await Promise.all(
+          statics.slice(i, i + 10).map(async (r) => {
+            const res = await fetch(origin + encodeURI(r.url), { method: 'HEAD', signal: T(6000) }).catch(() => null);
+            if (!res || !res.ok) missingStatic.push(r);
+          }),
+        );
+      const missing = [...missingUploads, ...missingStatic];
+      if (missing.length)
+        return fail(`${missing.length} referenced file(s) are missing: ${missing.slice(0, 6).map((m) => `${m.where} (${m.url})`).join('; ')}${missing.length > 6 ? '…' : ''}`, ['Open the item in CMS → Content and upload the image again, or remove the broken reference, then publish.']);
+      return ok(`All ${refs.length} referenced images and files are reachable`);
+    },
+  },
+  {
+    id: 'seo',
+    group: 'Content & SEO',
+    label: 'Search & sharing readiness',
+    async run({ content }) {
+      const c = content.published;
+      if (!c) return skip('No published content.');
+      const entries = detailEntries(c);
+      const noImg = entries.filter((e) => e.kind !== 'blog' && !e.image).map((e) => e.title);
+      const issues: string[] = [];
+      if (!c.seo.verify) issues.push('no Google Search Console verification code');
+      if (!c.seo.ogImage) issues.push('no social share image');
+      if (noImg.length) issues.push(`${noImg.length} page(s) without an image (${noImg.slice(0, 4).join(', ')}${noImg.length > 4 ? '…' : ''})`);
+      if (issues.length) return warn(`Sitemap lists ${entries.length + 1} pages. To improve: ${issues.join('; ')}.`, ['CMS → SEO & discovery (verification code, share image) and CMS → Media (screenshots).']);
+      return ok(`Sitemap lists ${entries.length + 1} pages; every page has an image; Search Console verified`);
+    },
+  },
+];
+
+export const CHECK_IDS = CHECKS.map((c) => c.id);
+
+export async function runSystemCheck(admin: AdminContext, only?: string[]) {
+  let draft: SiteContent | null = null;
+  let published: SiteContent | null = null;
+  try {
+    const both = await contentRepo.readBoth();
+    const parse = (d: unknown) => {
+      const r = siteContentSchema.safeParse(upgradeContent(d));
+      return r.success ? r.data : null;
+    };
+    draft = both.draft ? parse(both.draft.data) : null;
+    published = both.published ? parse(both.published.data) : null;
+  } catch {
+    /* the database check reports this */
+  }
+  const ctx: Ctx = { admin, content: { draft, published } };
+  const list = only?.length ? CHECKS.filter((c) => only.includes(c.id)) : CHECKS;
+  const results = await Promise.all(
+    list.map(async (c): Promise<CheckResult> => {
+      const t0 = Date.now();
+      try {
+        const r = await Promise.race([
+          c.run(ctx),
+          new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), 20_000)),
+        ]);
+        return { id: c.id, group: c.group, label: c.label, ...(c.link ? { link: c.link } : {}), status: r.status, detail: r.detail, fix: r.status === 'ok' ? [] : (r.fix ?? []), ms: Date.now() - t0 };
+      } catch (e) {
+        const timeout = e instanceof Error && e.message === 'timeout';
+        return {
+          id: c.id,
+          group: c.group,
+          label: c.label,
+          ...(c.link ? { link: c.link } : {}),
+          status: 'fail',
+          detail: timeout ? 'The check timed out after 20 s.' : 'The check could not run (network or service error).',
+          fix: ['Run the check again in a minute. If it keeps failing, see the hint for this service in DEPLOYMENT.md.'],
+          ms: Date.now() - t0,
+        };
+      }
+    }),
+  );
+  const summary = { ok: 0, warn: 0, fail: 0, skip: 0 };
+  for (const r of results) summary[r.status]++;
+  return { ranAt: new Date().toISOString(), summary, results };
+}

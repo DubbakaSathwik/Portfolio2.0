@@ -34,7 +34,7 @@ Priority: **M** mandatory · **I** important · **O** optional · **X** out of s
 | REQ-013 | Resume centre: list of resume versions, inline preview, download. Downloads are counted. | M |
 | REQ-014 | Contact form: name, email, reason, message. Turnstile check. Saved to the inbox and sent by email (Resend) and Telegram. Honest success and failure states. | M |
 | REQ-015 | Contact channels and social chips from the CMS; 3D cube lattice on desktop. | M |
-| REQ-016 | SEO: per-page metadata and OG tags; `sitemap.xml`, `robots.txt` (AI-crawler toggles), `llms.txt` and Person / item JSON-LD, all generated from published content. | M |
+| REQ-016 | SEO: per-page metadata and OG tags; `sitemap.xml`, `robots.txt` (AI-crawler toggles), `llms.txt` and Person / item JSON-LD, all **generated per request from the current published content**: a newly published project appears in them and gets its page immediately (owner, 2026-12-05). The content is not final; more will be entered through the CMS. | M |
 | REQ-017 | Privacy-friendly analytics beacon: page views, unique visitors per day, resume downloads. No raw IPs, no fingerprinting, no cookies. | I |
 | REQ-018 | Accessibility: semantic landmarks, keyboard access to the nav, popups and forms, focus management, alt text, AA contrast. | M |
 | REQ-019 | The site keeps working if the database is unreachable: it falls back to the bundled seed content and labels the fallback in logs. | I |
@@ -60,6 +60,7 @@ Priority: **M** mandatory · **I** important · **O** optional · **X** out of s
 | REQ-116 | Activity log: sign-ins, publishes, imports, restores, deletions. | I |
 | REQ-117 | Link checker for item URLs, run on demand from the CMS. | O |
 | REQ-118 | Phone layout: bottom tab bar, "More" sheet, full-screen editor sheets. | M |
+| REQ-119 | **System check page** (owner, 2026-12-05): one click runs live checks of every key and service and shows OK / warning / problem / not set up, with plain fix steps and where to get each key:<br>• database and migrations; Firebase service account and admin role; Firebase web config;<br>• Netlify Blobs; weekly backup age; cron secret;<br>• Turnstile; Resend key and domain; Telegram token and chat; recent failed deliveries;<br>• Gemini key and model;<br>• content validity, unpublished changes, missing images or files, SEO readiness. | M |
 
 ### Platform and operations
 | ID | Requirement | P |
