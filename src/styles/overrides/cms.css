@@ -29,3 +29,14 @@
 .scr-cms .c-banner {
   border: 1px solid rgba(179, 38, 30, 0.35);
 }
+/* The signed-in account's name/email can be long: truncate instead of widening the sidebar. */
+.scr-cms .c-side-foot > span:not(.c-ava) {
+  min-width: 0;
+}
+.scr-cms .c-side-foot b,
+.scr-cms .c-side-foot small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

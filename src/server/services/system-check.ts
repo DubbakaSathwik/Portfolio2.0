@@ -142,6 +142,10 @@ const CHECKS: Check[] = [
         'NEXT_PUBLIC_FIREBASE_APP_ID',
       ];
       const missing = need.filter((k) => !process.env[k]);
+      if (env().NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST)
+        return warn('Signing in through the local Auth emulator (development only).', [
+          'For the live site, remove NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST and set the four NEXT_PUBLIC_FIREBASE_* web config values.',
+        ]);
       if (missing.length)
         return fail(`Missing: ${missing.join(', ')}.`, [
           'Firebase console → Project settings → Your apps → Web app → config values.',
