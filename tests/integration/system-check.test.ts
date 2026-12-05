@@ -207,3 +207,28 @@ describe('send a test notification', () => {
     expect(bad.status).toBe(400);
   });
 });
+
+describe('spam check entry (App Check)', () => {
+  it('fails without a site key, and says the emulator cannot confirm registration', async () => {
+    const run = async () =>
+      (
+        (await call(sc.POST, { method: 'POST', headers: H, body: { checks: ['human-check'] } }))
+          .json as unknown as Res
+      ).results[0]!;
+    delete process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+    resetEnvCache();
+    expect(await run()).toMatchObject({
+      status: 'fail',
+      detail: expect.stringMatching(/NEXT_PUBLIC_RECAPTCHA_SITE_KEY/),
+    });
+    process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY = 'test-recaptcha-site-key';
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID = '1:1234567890:web:abc';
+    resetEnvCache();
+    try {
+      expect(await run()).toMatchObject({ status: 'warn', detail: expect.stringMatching(/emulator/) });
+    } finally {
+      delete process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
+      resetEnvCache();
+    }
+  });
+});

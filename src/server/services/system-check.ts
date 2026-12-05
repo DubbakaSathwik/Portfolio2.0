@@ -235,7 +235,9 @@ const CHECKS: Check[] = [
           'NEXT_PUBLIC_FIREBASE_APP_ID is not set, so App Check cannot identify the web app.',
           steps,
         );
-      const cred = firebaseApp().options.credential;
+      // With the Auth emulator the Admin SDK has no real service account (it would fall back to a
+      // machine default credential), so the registration cannot be read.
+      const cred = e.FIREBASE_AUTH_EMULATOR_HOST ? undefined : firebaseApp().options.credential;
       if (!cred)
         return warn('Site key set. App Check registration cannot be checked with the Auth emulator.', [
           'Run this check with the real Firebase service account.',
