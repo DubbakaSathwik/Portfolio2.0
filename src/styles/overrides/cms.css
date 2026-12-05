@@ -383,3 +383,82 @@
 .scr-cms .c-al-h span:last-child {
   text-align: right;
 }
+
+/* ---------- System check → Usage ---------- */
+.scr-cms .c-us-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.scr-cms .c-us {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--soft);
+  background: var(--surface);
+}
+.scr-cms .c-us b {
+  font: 700 24px/1.1 var(--disp);
+}
+.scr-cms .c-us b span {
+  font: 500 14px var(--font);
+  color: var(--mut);
+}
+.scr-cms .c-us b.sm {
+  font-size: 18px;
+}
+.scr-cms .c-us small.c-mut {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.scr-cms .c-us-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--s2);
+  overflow: hidden;
+}
+.scr-cms .c-us-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #2e7d32;
+}
+.scr-cms .c-us-meter.warn i {
+  background: var(--acc);
+}
+.scr-cms .c-us-meter.bad i {
+  background: #b3261e;
+}
+.scr-cms .c-us-h {
+  display: block;
+  margin: 20px 0 8px;
+}
+.scr-cms .c-us-stats {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.scr-cms .c-us-stats .c-stat b {
+  font-size: 26px;
+}
+.scr-cms .c-us-table {
+  display: grid;
+  font-size: 13.5px;
+  overflow-x: auto;
+}
+.scr-cms .c-us-table > div {
+  display: grid;
+  grid-template-columns: minmax(140px, 2fr) repeat(5, minmax(70px, 1fr));
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.scr-cms .c-us-table > div.h {
+  border-top: 0;
+  font: 600 11.5px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+}

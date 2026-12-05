@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, errMsg } from '../api';
 import { useCms } from '../store';
 import { fmtDate, fmtWhen, useApi, type Activity } from '../types';
+import { UsageCard } from './Usage';
 
 type Status = 'ok' | 'warn' | 'fail' | 'skip';
 type Result = {
@@ -305,6 +306,8 @@ export function SystemPage() {
             ))}
         </div>
       ))}
+
+      <UsageCard />
 
       <div className="c-two">
         <div className="c-card">

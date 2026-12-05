@@ -140,6 +140,14 @@ export const MIGRATIONS: Migration[] = [
       return out.join(', ');
     },
   },
+  {
+    id: '0005_usage_counters',
+    description:
+      'Monthly usage counters for System check → Usage (emails, Telegram, push, AI, visit requests)',
+    async up(db) {
+      return `usage:${await ensureCollection(db, 'usage', VALIDATORS.usage!)}`;
+    },
+  },
 ];
 
 /** Old content alert switches → the new alert settings (only when the new settings don't exist yet). */
