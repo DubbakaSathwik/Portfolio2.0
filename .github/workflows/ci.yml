@@ -58,7 +58,7 @@ jobs:
           for _ in $(seq 1 60); do curl -sf http://127.0.0.1:9099 >/dev/null && exit 0; sleep 2; done
           cat emulator.log; exit 1
       - run: npx vitest run --coverage
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: coverage, path: coverage/, retention-days: 7 }
 
@@ -106,7 +106,7 @@ jobs:
           npx next start -p 3100 > server.log 2>&1 &
           for _ in $(seq 1 30); do curl -sf http://localhost:3100/api/v1/health >/dev/null && break; sleep 2; done
           npm run smoke -- http://localhost:3100
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: e2e-results, path: test-results/, retention-days: 7 }
 
