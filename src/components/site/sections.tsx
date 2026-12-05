@@ -69,17 +69,14 @@ function Filters<T>({
   );
 }
 
-/** Cards open the popup unless the click was on an external link inside the card. */
+/**
+ * Cards open the popup on a click anywhere (mouse convenience) unless the click was on a link
+ * inside the card. Keyboard and screen-reader users get a real button: the card's title.
+ */
 const cardClick = (open: Open, kind: string, id: string) => (e: React.MouseEvent) => {
   const t = e.target as HTMLElement;
   if (t.closest('a[href^="http"],a[href^="mailto"]')) return;
   open(kind, id);
-};
-const cardKey = (open: Open, kind: string, id: string) => (e: React.KeyboardEvent) => {
-  if (e.key === 'Enter' || e.key === ' ') {
-    e.preventDefault();
-    open(kind, id);
-  }
 };
 
 /* ---------------- HERO ---------------- */
@@ -625,15 +622,7 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
         />
         <div className="grid g3">
           {shown.map((p) => (
-            <article
-              key={p.id}
-              className="p-card md-open"
-              role="button"
-              tabIndex={0}
-              aria-label={`${p.title}: view details`}
-              onClick={cardClick(open, 'proj', p.id)}
-              onKeyDown={cardKey(open, 'proj', p.id)}
-            >
+            <article key={p.id} className="p-card md-open" onClick={cardClick(open, 'proj', p.id)}>
               <div className="p-thumb">
                 <div className="p-badges">
                   <span className="badge">{p.cat}</span>
@@ -680,7 +669,11 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                 )}
               </div>
               <div className="p-body">
-                <h3>{p.title}</h3>
+                <h3>
+                  <button type="button" className="card-open">
+                    {p.title}
+                  </button>
+                </h3>
                 <p>
                   <Rich parts={p.sp} />
                 </p>
@@ -830,15 +823,7 @@ export function Creative({ s, v, open }: { s: S; v: SiteView; open: Open }) {
         />
         <div className="grid g3">
           {list.map((c) => (
-            <article
-              key={c.id}
-              className="p-card md-open"
-              role="button"
-              tabIndex={0}
-              aria-label={`${c.title}: view details`}
-              onClick={cardClick(open, 'cre', c.id)}
-              onKeyDown={cardKey(open, 'cre', c.id)}
-            >
+            <article key={c.id} className="p-card md-open" onClick={cardClick(open, 'cre', c.id)}>
               <div className="p-thumb" style={{ aspectRatio: '4/3' }}>
                 <div className="p-badges">
                   <span className="badge">{c.type}</span>
@@ -879,7 +864,11 @@ export function Creative({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                 )}
               </div>
               <div className="p-body">
-                <h3 style={{ fontSize: 18 }}>{c.title}</h3>
+                <h3 style={{ fontSize: 18 }}>
+                  <button type="button" className="card-open">
+                    {c.title}
+                  </button>
+                </h3>
                 <p className="c-desc">
                   <Rich parts={c.sp} />
                 </p>
@@ -929,17 +918,17 @@ export function Journey({ s, v, open }: { s: S; v: SiteView; open: Open }) {
               <div
                 className="t-card md-open"
                 style={{ gridColumn: i % 2 === 0 ? '1' : '2' }}
-                role="button"
-                tabIndex={0}
-                aria-label={`${j.title}: view details`}
                 onClick={cardClick(open, 'jour', j.id)}
-                onKeyDown={cardKey(open, 'jour', j.id)}
               >
                 <div className="top">
                   <span className="yr">{j.year}</span>
                   {j.kind && <span className="chip dot">{j.kind}</span>}
                 </div>
-                <h3>{j.title}</h3>
+                <h3>
+                  <button type="button" className="card-open">
+                    {j.title}
+                  </button>
+                </h3>
                 <p className="org">{j.org}</p>
                 <p>
                   <Rich parts={j.sp} />
@@ -983,22 +972,18 @@ export function Events({ s, v, open }: { s: S; v: SiteView; open: Open }) {
         />
         <div className="ev-grid">
           {list.map((e) => (
-            <article
-              key={e.id}
-              className="ev md-open"
-              role="button"
-              tabIndex={0}
-              aria-label={`${e.title}: view details`}
-              onClick={cardClick(open, 'ev', e.id)}
-              onKeyDown={cardKey(open, 'ev', e.id)}
-            >
+            <article key={e.id} className="ev md-open" onClick={cardClick(open, 'ev', e.id)}>
               <div className="ev-art" style={{ background: e.bg, color: e.fg }}>
                 {e.image ? <Photo src={e.image} alt={e.title} /> : <b>{e.word}</b>}
                 <span className="badge">{e.role}</span>
               </div>
               <div className="ev-b">
                 <small>{[e.date, e.place].filter(Boolean).join(' · ')}</small>
-                <h3>{e.title}</h3>
+                <h3>
+                  <button type="button" className="card-open">
+                    {e.title}
+                  </button>
+                </h3>
                 <p>
                   <Rich parts={e.sp} />
                 </p>
@@ -1064,15 +1049,7 @@ export function Certificates({ s, v, open }: { s: S; v: SiteView; open: Open }) 
         />
         <div className="grid g3">
           {shown.map((a) => (
-            <article
-              key={a.id}
-              className="a-card md-open"
-              role="button"
-              tabIndex={0}
-              aria-label={`${a.title}: view details`}
-              onClick={cardClick(open, 'cert', a.id)}
-              onKeyDown={cardKey(open, 'cert', a.id)}
-            >
+            <article key={a.id} className="a-card md-open" onClick={cardClick(open, 'cert', a.id)}>
               <div className="a-art" style={{ position: 'relative' }}>
                 {a.image ? (
                   <Photo src={a.image} alt={`${a.title} certificate`} />
@@ -1127,7 +1104,11 @@ export function Certificates({ s, v, open }: { s: S; v: SiteView; open: Open }) 
                   <span>{a.date}</span>
                   <span>{a.org}</span>
                 </div>
-                <h4>{a.title}</h4>
+                <h4>
+                  <button type="button" className="card-open">
+                    {a.title}
+                  </button>
+                </h4>
                 <p className="a-desc">
                   <Rich parts={a.sp} />
                 </p>
@@ -1216,15 +1197,7 @@ export function Blog({ s, v, open }: { s: S; v: SiteView; open: Open }) {
         <Csh kicker={f.kicker} title={f.title} lead={f.lead} />
         <div className="grid g3">
           {shown.map((b) => (
-            <article
-              key={b.id}
-              className="p-card md-open"
-              role="button"
-              tabIndex={0}
-              aria-label={`${b.title}: read article`}
-              onClick={cardClick(open, 'blog', b.id)}
-              onKeyDown={cardKey(open, 'blog', b.id)}
-            >
+            <article key={b.id} className="p-card md-open" onClick={cardClick(open, 'blog', b.id)}>
               <div className="p-thumb" style={{ aspectRatio: '16/9' }}>
                 <svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                   <rect width="400" height="225" fill={b.bg} />
@@ -1246,7 +1219,11 @@ export function Blog({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                   {b.cat && <span className="chip dot">{b.cat}</span>}
                   <span>{[b.date, b.read].filter(Boolean).join(' · ')}</span>
                 </div>
-                <h3 style={{ fontSize: 19 }}>{b.title}</h3>
+                <h3 style={{ fontSize: 19 }}>
+                  <button type="button" className="card-open">
+                    {b.title}
+                  </button>
+                </h3>
                 <p className="c-desc">{b.snippet}</p>
                 <div className="tags">
                   {b.tags.map((t) => (

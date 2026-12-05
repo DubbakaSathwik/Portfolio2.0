@@ -40,3 +40,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* WCAG AA contrast (axe-core): muted grey and orange text on the light theme. */
+.scr-cms .cms:not(.dark) {
+  --mut: #556474;
+  --accd: #9a4a12;
+}

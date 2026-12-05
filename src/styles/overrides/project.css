@@ -24,3 +24,12 @@
 .scr-pp .pp {
   min-height: 100vh;
 }
+
+/* WCAG AA contrast: orange text on light backgrounds (see overrides/site.css). */
+.scr-pp .pp:not(.dark) {
+  --accd: #9a4a12;
+  --mut: #556474;
+}
+.scr-pp .pp:not(.dark) a:not([class]) {
+  color: #9a4a12;
+}

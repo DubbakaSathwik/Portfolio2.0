@@ -142,3 +142,39 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* WCAG AA contrast (Phase 4 accessibility pass, axe-core): the design's muted grey and orange text
+   were 2.5–4.3:1 on its light backgrounds. Light mode only; dark mode already passes. The bright
+   orange stays for buttons, icons and accents. */
+.scr-main {
+  --muted: #556474;
+}
+.scr-main .pg:not(.dark) :is(.hl, .bd, .pf2 .pf-role em, .md-meta) {
+  color: #9a4a12;
+}
+.scr-main .pg:not(.dark) .footer h4 {
+  color: #9a4a12 !important;
+}
+
+/* Cards: the title is the keyboard control; the whole card stays clickable with a mouse. */
+.scr-main .card-open {
+  all: unset;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+.scr-main .card-open:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.scr-main .md-open:has(.card-open:focus-visible) {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.scr-main .pg:not(.dark) {
+  --accent-deep: #9a4a12;
+}
+.scr-main .filter[aria-pressed='true'] .n {
+  opacity: 0.85;
+}

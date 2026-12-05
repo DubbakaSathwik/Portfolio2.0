@@ -38,9 +38,11 @@ test('contact form shows field errors and sends nothing when invalid', async ({ 
 
 test('project popup: open, next with the arrow key, close with Escape', async ({ page }) => {
   await page.goto('/#projects');
-  const card = page.locator('#projects .p-card').first();
-  const first = (await card.getAttribute('aria-label'))!.replace(': view details', '');
-  await card.click();
+  // keyboard path: the card title is a real button
+  const btn = page.locator('#projects .p-card .card-open').first();
+  const first = (await btn.textContent())!.trim();
+  await btn.focus();
+  await page.keyboard.press('Enter');
   const dlg = page.getByRole('dialog');
   await expect(dlg.locator('.md-title')).toHaveText(first);
   await page.keyboard.press('ArrowRight');
