@@ -40,7 +40,9 @@ export function fromHandoff(h: Handoff): SiteContent {
     const fields: Record<string, unknown> = { ...sec.fields };
     if (key === 'about') fields.photo = '';
     const items = sec.items.map((it) => {
-      const out: Record<string, unknown> = { id: id(ID_PREFIX[key] ?? key, String(it[TITLE_KEY[key] ?? 'title'] ?? key)) };
+      const out: Record<string, unknown> = {
+        id: id(ID_PREFIX[key] ?? key, String(it[TITLE_KEY[key] ?? 'title'] ?? key)),
+      };
       for (const [k, v] of Object.entries(it)) {
         if (k === 'shots') continue;
         out[k] = LINK_KEYS.has(k) && typeof v === 'string' ? normalizeLink(v) : v;

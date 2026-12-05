@@ -10,11 +10,20 @@ export function startFx(root: HTMLElement): () => void {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const fine = window.matchMedia?.('(pointer: fine)').matches ?? true;
   const cleanups: Array<() => void> = [];
-  const on = <K extends keyof WindowEventMap>(t: Window, ev: K, fn: (e: WindowEventMap[K]) => void, o?: AddEventListenerOptions) => {
+  const on = <K extends keyof WindowEventMap>(
+    t: Window,
+    ev: K,
+    fn: (e: WindowEventMap[K]) => void,
+    o?: AddEventListenerOptions,
+  ) => {
     t.addEventListener(ev, fn as EventListener, o);
     cleanups.push(() => t.removeEventListener(ev, fn as EventListener, o));
   };
-  const onDoc = <K extends keyof DocumentEventMap>(ev: K, fn: (e: DocumentEventMap[K]) => void, o?: AddEventListenerOptions | boolean) => {
+  const onDoc = <K extends keyof DocumentEventMap>(
+    ev: K,
+    fn: (e: DocumentEventMap[K]) => void,
+    o?: AddEventListenerOptions | boolean,
+  ) => {
     document.addEventListener(ev, fn as EventListener, o);
     cleanups.push(() => document.removeEventListener(ev, fn as EventListener, o));
   };
@@ -107,9 +116,11 @@ export function startFx(root: HTMLElement): () => void {
       });
     }
     if (!fine || reduce) return;
-    root.querySelectorAll('.p-card,.skill-cat,.pf-f,.pf-stats>a,.story2>.box,.gh-row,.channel,.xp').forEach((el) => {
-      if (!skip(el)) el.classList.add('fx-tilt');
-    });
+    root
+      .querySelectorAll('.p-card,.skill-cat,.pf-f,.pf-stats>a,.story2>.box,.gh-row,.channel,.xp')
+      .forEach((el) => {
+        if (!skip(el)) el.classList.add('fx-tilt');
+      });
     root.querySelectorAll('.btn,.fancy,.pf-b,.filter').forEach((el) => {
       if (!skip(el)) el.classList.add('fx-mag');
     });

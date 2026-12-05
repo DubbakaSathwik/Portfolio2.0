@@ -18,7 +18,12 @@ export type DetailEntry = {
   alt: string;
 };
 
-type AnyItem = Record<string, unknown> & { id: string; title: string; shots?: string[]; seo?: { title?: string; desc?: string; alt?: string } };
+type AnyItem = Record<string, unknown> & {
+  id: string;
+  title: string;
+  shots?: string[];
+  seo?: { title?: string; desc?: string; alt?: string };
+};
 
 export function detailEntries(c: SiteContent): DetailEntry[] {
   const origin = c.seo.domain.replace(/\/+$/, '');
@@ -28,7 +33,9 @@ export function detailEntries(c: SiteContent): DetailEntry[] {
     if (!c.sections[k.section].on) continue;
     for (const [slug, raw] of slugMap(c, k.section)) {
       const it = raw as AnyItem;
-      const desc0 = plainText(String(it[k.desc] ?? '')).replace(/\s+/g, ' ').trim();
+      const desc0 = plainText(String(it[k.desc] ?? ''))
+        .replace(/\s+/g, ' ')
+        .trim();
       const image = k.img && it.shots?.length ? it.shots[0]! : null;
       out.push({
         kind,
@@ -46,13 +53,21 @@ export function detailEntries(c: SiteContent): DetailEntry[] {
   return out;
 }
 
-const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+const xml = (s: string) =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 const abs = (origin: string, p: string) => (p.startsWith('http') ? p : `${origin}${p}`);
 
 export function buildSitemap(c: SiteContent, lastmod: Date = new Date()): string {
   const origin = c.seo.domain.replace(/\/+$/, '');
   const day = lastmod.toISOString().slice(0, 10);
-  const rows = [`  <url><loc>${xml(origin + '/')}</loc><lastmod>${day}</lastmod><priority>1.0</priority></url>`];
+  const rows = [
+    `  <url><loc>${xml(origin + '/')}</loc><lastmod>${day}</lastmod><priority>1.0</priority></url>`,
+  ];
   for (const e of detailEntries(c)) {
     const img = e.image
       ? `<image:image><image:loc>${xml(abs(origin, e.image))}</image:loc><image:title>${xml(e.alt)}</image:title></image:image>`
@@ -72,7 +87,11 @@ export function buildRobots(c: SiteContent): string {
     .filter((l) => /^(Allow|Disallow|Crawl-delay):\s*\S*$/i.test(l));
   // De-duplicate only within the main block; each blocked crawler gets its own group.
   const main = [...new Set(['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /cms', ...extra])];
-  const groups = [main.join('\n'), ...blocked.map((b) => `User-agent: ${b}\nDisallow: /`), `Sitemap: ${origin}/sitemap.xml`];
+  const groups = [
+    main.join('\n'),
+    ...blocked.map((b) => `User-agent: ${b}\nDisallow: /`),
+    `Sitemap: ${origin}/sitemap.xml`,
+  ];
   return groups.join('\n\n') + '\n';
 }
 
@@ -80,7 +99,13 @@ export function buildLlms(c: SiteContent): string {
   const origin = c.seo.domain.replace(/\/+$/, '');
   const s = c.sections;
   const lines = [`# ${c.seo.person.name}`, '', `> ${plainText(c.seo.aiAbout)}`, ''];
-  lines.push('## Sections', ...PAGE_SECTIONS.filter((k) => s[k].on).map((k) => `- [${k[0]!.toUpperCase()}${k.slice(1)}](${origin}/#${k === 'hero' ? 'home' : k})`), '');
+  lines.push(
+    '## Sections',
+    ...PAGE_SECTIONS.filter((k) => s[k].on).map(
+      (k) => `- [${k[0]!.toUpperCase()}${k.slice(1)}](${origin}/#${k === 'hero' ? 'home' : k})`,
+    ),
+    '',
+  );
   const groups: Array<[string, DetailKind]> = [
     ['Projects', 'projects'],
     ['Creative work', 'creative'],
@@ -94,7 +119,13 @@ export function buildLlms(c: SiteContent): string {
     if (!list.length) continue;
     lines.push(`## ${title}`, ...list.map((e) => `- [${e.title}](${e.url}): ${firstSentence(e.desc)}`), '');
   }
-  if (s.contact.on) lines.push('## Contact', `- Email: ${s.contact.fields.email}`, `- Location: ${s.contact.fields.location}`, '');
+  if (s.contact.on)
+    lines.push(
+      '## Contact',
+      `- Email: ${s.contact.fields.email}`,
+      `- Location: ${s.contact.fields.location}`,
+      '',
+    );
   return lines.join('\n');
 }
 
@@ -104,7 +135,10 @@ export function personJsonLd(c: SiteContent) {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: P.name,
-    alternateName: P.alt.split(',').map((x) => x.trim()).filter(Boolean),
+    alternateName: P.alt
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean),
     jobTitle: P.job,
     alumniOf: P.school ? { '@type': 'CollegeOrUniversity', name: P.school } : undefined,
     address: P.city ? { '@type': 'PostalAddress', addressLocality: P.city } : undefined,

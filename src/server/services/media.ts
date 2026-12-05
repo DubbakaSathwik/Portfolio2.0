@@ -12,7 +12,11 @@ import { objectStore } from './storage';
  */
 export const MAX_UPLOAD = 4 * 1024 * 1024;
 const TYPES = {
-  'image/jpeg': { ext: 'jpg', dir: 'img', sig: (b: Uint8Array) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  'image/jpeg': {
+    ext: 'jpg',
+    dir: 'img',
+    sig: (b: Uint8Array) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  },
   'image/png': {
     ext: 'png',
     dir: 'img',
@@ -23,7 +27,11 @@ const TYPES = {
     dir: 'img',
     sig: (b: Uint8Array) => ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WEBP',
   },
-  'image/gif': { ext: 'gif', dir: 'img', sig: (b: Uint8Array) => ascii(b, 0, 6) === 'GIF87a' || ascii(b, 0, 6) === 'GIF89a' },
+  'image/gif': {
+    ext: 'gif',
+    dir: 'img',
+    sig: (b: Uint8Array) => ascii(b, 0, 6) === 'GIF87a' || ascii(b, 0, 6) === 'GIF89a',
+  },
   'application/pdf': { ext: 'pdf', dir: 'doc', sig: (b: Uint8Array) => ascii(b, 0, 5) === '%PDF-' },
 } as const;
 export type AllowedMime = keyof typeof TYPES;
@@ -32,17 +40,31 @@ export const isAllowedMime = (m: string): m is AllowedMime => Object.hasOwn(TYPE
 
 /** Display name only (never used as a storage key). */
 export function cleanName(raw: string | null): string {
-  const n = (raw ?? 'upload').normalize('NFKC').replace(/[^\w .()-]+/g, '_').trim().slice(0, 120);
+  const n = (raw ?? 'upload')
+    .normalize('NFKC')
+    .replace(/[^\w .()-]+/g, '_')
+    .trim()
+    .slice(0, 120);
   return n || 'upload';
 }
 
-export async function upload(admin: AdminContext, bytes: Uint8Array, mime: string, name: string, alt: string) {
+export async function upload(
+  admin: AdminContext,
+  bytes: Uint8Array,
+  mime: string,
+  name: string,
+  alt: string,
+) {
   if (!isAllowedMime(mime))
-    throw new ApiError('UNSUPPORTED_MEDIA_TYPE', 'Only JPG, PNG, WebP, GIF images and PDF files can be uploaded.');
+    throw new ApiError(
+      'UNSUPPORTED_MEDIA_TYPE',
+      'Only JPG, PNG, WebP, GIF images and PDF files can be uploaded.',
+    );
   if (bytes.byteLength === 0) throw new ApiError('BAD_REQUEST', 'The file is empty.');
   if (bytes.byteLength > MAX_UPLOAD) throw new ApiError('PAYLOAD_TOO_LARGE', 'Files can be at most 4 MB.');
   const t = TYPES[mime];
-  if (!t.sig(bytes)) throw new ApiError('UNSUPPORTED_MEDIA_TYPE', 'The file content does not match its type.');
+  if (!t.sig(bytes))
+    throw new ApiError('UNSUPPORTED_MEDIA_TYPE', 'The file content does not match its type.');
   const d = new Date();
   const key = `${t.dir}/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${randomBytes(12).toString('hex')}.${t.ext}`;
   const store = await objectStore('media');

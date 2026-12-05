@@ -27,7 +27,13 @@ export type ContentDoc = {
   updatedBy: string;
   publishedAt?: Date;
 };
-export type SnapshotDoc = { _id?: import('mongodb').ObjectId; reason: string; data: SiteContent; createdAt: Date; createdBy: string };
+export type SnapshotDoc = {
+  _id?: import('mongodb').ObjectId;
+  reason: string;
+  data: SiteContent;
+  createdAt: Date;
+  createdBy: string;
+};
 export type MessageDoc = {
   _id?: import('mongodb').ObjectId;
   name: string;
@@ -70,7 +76,13 @@ export type AnalyticsDoc = {
   uniques: number;
   downloads: number;
 };
-export type ActivityDoc = { _id?: import('mongodb').ObjectId; at: Date; actor: string; action: string; detail: string };
+export type ActivityDoc = {
+  _id?: import('mongodb').ObjectId;
+  at: Date;
+  actor: string;
+  action: string;
+  detail: string;
+};
 export type RateLimitDoc = { _id: string; n: number; expiresAt: Date };
 export type MigrationDoc = { _id: string; appliedAt: Date };
 

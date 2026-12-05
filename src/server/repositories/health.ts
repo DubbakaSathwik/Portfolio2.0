@@ -20,20 +20,31 @@ export async function pingMs(): Promise<number> {
 }
 
 export async function appliedMigrations(): Promise<string[]> {
-  const rows = await (await db()).collection<{ _id: string }>(C.migrations).find({}, { projection: { _id: 1 } }).toArray();
+  const rows = await (
+    await db()
+  )
+    .collection<{ _id: string }>(C.migrations)
+    .find({}, { projection: { _id: 1 } })
+    .toArray();
   return rows.map((r) => r._id).sort();
 }
 
 /** Contact messages whose email or Telegram delivery failed in the last `days` days. */
 export async function failedDeliveries(days: number): Promise<number> {
   const since = new Date(Date.now() - days * 864e5);
-  return (await db())
-    .collection(C.messages)
-    .countDocuments({ createdAt: { $gte: since }, $or: [{ 'delivery.email': 'failed' }, { 'delivery.telegram': 'failed' }] });
+  return (await db()).collection(C.messages).countDocuments({
+    createdAt: { $gte: since },
+    $or: [{ 'delivery.email': 'failed' }, { 'delivery.telegram': 'failed' }],
+  });
 }
 
 /** Keys of all recorded media objects (to find content references to deleted uploads). */
 export async function mediaKeys(): Promise<Set<string>> {
-  const rows = await (await db()).collection<{ _id: string }>(C.media).find({}, { projection: { _id: 1 } }).toArray();
+  const rows = await (
+    await db()
+  )
+    .collection<{ _id: string }>(C.media)
+    .find({}, { projection: { _id: 1 } })
+    .toArray();
   return new Set(rows.map((r) => r._id));
 }

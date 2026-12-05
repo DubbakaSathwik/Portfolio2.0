@@ -19,7 +19,10 @@ async function loadPublished(): Promise<SiteContent | null> {
   // Defensive: stored content always passes the upgrader + validator before rendering.
   return p ? siteContentSchema.parse(upgradeContent(p.data)) : null;
 }
-const cached = unstable_cache(loadPublished, ['published-content-v2'], { tags: [CONTENT_TAG], revalidate: 3600 });
+const cached = unstable_cache(loadPublished, ['published-content-v2'], {
+  tags: [CONTENT_TAG],
+  revalidate: 3600,
+});
 
 /**
  * PUBLIC: published content for rendering, cached until the next publish (tag `content`).

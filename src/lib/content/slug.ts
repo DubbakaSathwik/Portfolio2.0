@@ -17,7 +17,13 @@ export function slugify(t: string): string {
 
 /** Detail-page kinds: URL path segment → content section (handoff SEO_KINDS). */
 export const DETAIL_KINDS = {
-  projects: { section: 'projects', label: 'Project', schema: 'SoftwareSourceCode', desc: 'summary', img: true },
+  projects: {
+    section: 'projects',
+    label: 'Project',
+    schema: 'SoftwareSourceCode',
+    desc: 'summary',
+    img: true,
+  },
   events: { section: 'events', label: 'Event', schema: 'Event', desc: 'desc', img: true },
   creative: { section: 'creative', label: 'Creative', schema: 'CreativeWork', desc: 'short', img: true },
   achievements: {

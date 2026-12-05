@@ -49,7 +49,17 @@ export async function buildBackup(actor: Actor, includeNotes = true): Promise<Ba
     exportedAt: new Date().toISOString(),
     content: draft.data,
     ...(ns.length
-      ? { notes: ns.map((n) => ({ type: n.type, title: n.title, body: n.body, tags: n.tags, pin: n.pin, done: n.done, due: n.due })) }
+      ? {
+          notes: ns.map((n) => ({
+            type: n.type,
+            title: n.title,
+            body: n.body,
+            tags: n.tags,
+            pin: n.pin,
+            done: n.done,
+            due: n.due,
+          })),
+        }
       : {}),
   };
 }
@@ -64,11 +74,19 @@ export type ImportPreview = {
   notes: number;
 };
 
-function parseImport(raw: unknown, base: SiteContent): { kind: ImportKind; content: SiteContent; notes: NoteInput[]; exportedAt: string | null } {
+function parseImport(
+  raw: unknown,
+  base: SiteContent,
+): { kind: ImportKind; content: SiteContent; notes: NoteInput[]; exportedAt: string | null } {
   if (raw && typeof raw === 'object' && (raw as { app?: unknown }).app === BACKUP_APP) {
     const r = raw as { content?: unknown };
     const b = backupSchema.parse({ ...r, content: upgradeContent(r.content) });
-    return { kind: 'cms', content: b.content, notes: (b.notes ?? []) as NoteInput[], exportedAt: b.exportedAt };
+    return {
+      kind: 'cms',
+      content: b.content,
+      notes: (b.notes ?? []) as NoteInput[],
+      exportedAt: b.exportedAt,
+    };
   }
   if (isLegacyBackup(raw)) {
     const content = siteContentSchema.parse(fromLegacyBackup(raw, base));
@@ -101,9 +119,17 @@ export function mergeContent(cur: SiteContent, inc: SiteContent): SiteContent {
   for (const k of Object.keys(out.sections) as Array<keyof SiteContent['sections']>) {
     const have = out.sections[k].items as Array<{ id: string; title?: string; cat?: string }>;
     const ids = new Set(have.map((i) => i.id));
-    const titles = new Set(have.map((i) => plainText(i.title ?? i.cat ?? '').toLowerCase().trim()));
+    const titles = new Set(
+      have.map((i) =>
+        plainText(i.title ?? i.cat ?? '')
+          .toLowerCase()
+          .trim(),
+      ),
+    );
     for (const it of inc.sections[k].items as Array<{ id: string; title?: string; cat?: string }>) {
-      const t = plainText(it.title ?? it.cat ?? '').toLowerCase().trim();
+      const t = plainText(it.title ?? it.cat ?? '')
+        .toLowerCase()
+        .trim();
       if (ids.has(it.id) || (t && titles.has(t))) continue;
       have.push(it);
       ids.add(it.id);
@@ -112,7 +138,12 @@ export function mergeContent(cur: SiteContent, inc: SiteContent): SiteContent {
   return siteContentSchema.parse(out);
 }
 
-export async function applyImport(admin: AdminContext, raw: unknown, mode: 'replace' | 'merge', expectedVersion: number) {
+export async function applyImport(
+  admin: AdminContext,
+  raw: unknown,
+  mode: 'replace' | 'merge',
+  expectedVersion: number,
+) {
   const draft = await contentRepo.getDraft(admin);
   if (!draft) throw new ApiError('NOT_FOUND', 'There is no draft yet.');
   const p = parseImport(raw, draft.data);
@@ -132,7 +163,13 @@ export async function weeklyBackup(actor: Actor, alerts: boolean): Promise<{ key
   try {
     const { draft, published } = await contentRepo.readBoth();
     if (!draft) throw new Error('no draft');
-    const doc = { app: BACKUP_APP, version: 2, exportedAt: new Date().toISOString(), content: draft.data, published: published?.data ?? null };
+    const doc = {
+      app: BACKUP_APP,
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      content: draft.data,
+      published: published?.data ?? null,
+    };
     const bytes = new TextEncoder().encode(JSON.stringify(doc));
     const key = `weekly/${doc.exportedAt.slice(0, 10)}.json`;
     const store = await objectStore('backups');
@@ -141,11 +178,15 @@ export async function weeklyBackup(actor: Actor, alerts: boolean): Promise<{ key
     const all = await store.list('weekly/');
     for (const old of all.slice(0, Math.max(0, all.length - 26))) await store.delete(old);
     await activity.record(actor, 'backup.weekly', key);
-    if (alerts) await sendTelegram(`🗄 Weekly portfolio backup saved (${key}, ${Math.round(bytes.byteLength / 1024)} KB).`);
+    if (alerts)
+      await sendTelegram(
+        `🗄 Weekly portfolio backup saved (${key}, ${Math.round(bytes.byteLength / 1024)} KB).`,
+      );
     return { key, bytes: bytes.byteLength };
   } catch (err) {
     log.error('backup.failed', err, { actor: actorName(actor) });
-    if (alerts) await sendTelegram('⚠️ Weekly portfolio backup FAILED. Open the CMS → Backup to make one manually.');
+    if (alerts)
+      await sendTelegram('⚠️ Weekly portfolio backup FAILED. Open the CMS → Backup to make one manually.');
     throw err;
   }
 }

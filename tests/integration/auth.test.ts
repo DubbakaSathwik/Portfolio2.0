@@ -24,7 +24,8 @@ const endpoints: Array<{ name: string; method: string; handler: unknown }> = [];
 beforeAll(async () => {
   for (const f of routeFiles(ROOT)) {
     const mod = (await import(`../../${f}`)) as Mod;
-    for (const m of METHODS) if (mod[m]) endpoints.push({ name: `${m} ${f.replace(ROOT, '')}`, method: m, handler: mod[m] });
+    for (const m of METHODS)
+      if (mod[m]) endpoints.push({ name: `${m} ${f.replace(ROOT, '')}`, method: m, handler: mod[m] });
   }
 });
 
@@ -56,7 +57,12 @@ describe('admin authorization', () => {
   it('rejects signed-in users without the admin claim (403) on every endpoint', async () => {
     const { token } = await tokenFor();
     for (const e of endpoints) {
-      const r = await call(e.handler, { method: e.method, headers: bearer(token), params, body: e.method === 'GET' || e.method === 'DELETE' ? undefined : {} });
+      const r = await call(e.handler, {
+        method: e.method,
+        headers: bearer(token),
+        params,
+        body: e.method === 'GET' || e.method === 'DELETE' ? undefined : {},
+      });
       expect(r.status, e.name).toBe(403);
       expect(r.json.error?.code, e.name).toBe('FORBIDDEN');
     }
@@ -67,7 +73,11 @@ describe('admin authorization', () => {
     const { GET } = await import('@/app/api/v1/admin/me/route');
     expect((await call(GET, { headers: bearer(token) })).status).toBe(403);
     const { PUT } = await import('@/app/api/v1/admin/content/draft/route');
-    const r = await call(PUT, { method: 'PUT', headers: bearer(token), body: { admin: true, role: 'admin', version: 1, data: {} } });
+    const r = await call(PUT, {
+      method: 'PUT',
+      headers: bearer(token),
+      body: { admin: true, role: 'admin', version: 1, data: {} },
+    });
     expect(r.status).toBe(403);
   });
 

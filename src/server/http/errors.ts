@@ -71,7 +71,9 @@ export function toResponse(err: unknown, route: string): NextResponse<ErrorBody>
   }
   if (err instanceof ZodError) {
     return NextResponse.json(
-      { error: { code: 'VALIDATION_FAILED', message: 'Some fields are not valid.', fields: fieldErrors(err) } },
+      {
+        error: { code: 'VALIDATION_FAILED', message: 'Some fields are not valid.', fields: fieldErrors(err) },
+      },
       { status: 400, headers: { 'cache-control': 'no-store' } },
     );
   }

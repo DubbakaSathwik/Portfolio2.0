@@ -32,16 +32,34 @@ const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 export const snapshots = {
   async create(actor: Actor, reason: string, data: SiteContent): Promise<string> {
     const c = await col<SnapshotDoc>(C.snapshots);
-    const r = await c.insertOne({ reason: reason.slice(0, 120), data, createdAt: new Date(), createdBy: actorName(actor) });
+    const r = await c.insertOne({
+      reason: reason.slice(0, 120),
+      data,
+      createdAt: new Date(),
+      createdBy: actorName(actor),
+    });
     // Keep the newest MAX_SNAPSHOTS.
-    const old = await c.find({}, { projection: { _id: 1 } }).sort({ createdAt: -1 }).skip(MAX_SNAPSHOTS).toArray();
+    const old = await c
+      .find({}, { projection: { _id: 1 } })
+      .sort({ createdAt: -1 })
+      .skip(MAX_SNAPSHOTS)
+      .toArray();
     if (old.length) await c.deleteMany({ _id: { $in: old.map((o) => o._id) } });
     return r.insertedId.toHexString();
   },
   async list(_a: AdminContext) {
     const c = await col<SnapshotDoc>(C.snapshots);
-    const rows = await c.find({}, { projection: { data: 0 } }).sort({ createdAt: -1 }).limit(MAX_SNAPSHOTS).toArray();
-    return rows.map((r) => ({ id: r._id!.toHexString(), reason: r.reason, createdAt: iso(r.createdAt), createdBy: r.createdBy }));
+    const rows = await c
+      .find({}, { projection: { data: 0 } })
+      .sort({ createdAt: -1 })
+      .limit(MAX_SNAPSHOTS)
+      .toArray();
+    return rows.map((r) => ({
+      id: r._id!.toHexString(),
+      reason: r.reason,
+      createdAt: iso(r.createdAt),
+      createdBy: r.createdBy,
+    }));
   },
   async get(_a: AdminContext, id: string): Promise<SiteContent> {
     const c = await col<SnapshotDoc>(C.snapshots);
@@ -52,7 +70,12 @@ export const snapshots = {
 };
 
 /* ---------------- messages (contact inbox) ---------------- */
-export type MessageView = Omit<MessageDoc, '_id' | 'createdAt' | 'updatedAt' | 'phone'> & { phone: string; id: string; createdAt: string | null; updatedAt: string | null };
+export type MessageView = Omit<MessageDoc, '_id' | 'createdAt' | 'updatedAt' | 'phone'> & {
+  phone: string;
+  id: string;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
 const messageView = (m: MessageDoc): MessageView => ({
   id: m._id!.toHexString(),
   name: m.name,
@@ -68,7 +91,9 @@ const messageView = (m: MessageDoc): MessageView => ({
 });
 export const messages = {
   /** PUBLIC (contact form). The caller has validated, rate-limited and Turnstile-checked the input. */
-  async create(m: Pick<MessageDoc, 'name' | 'email' | 'reason' | 'phone' | 'body' | 'source'>): Promise<string> {
+  async create(
+    m: Pick<MessageDoc, 'name' | 'email' | 'reason' | 'phone' | 'body' | 'source'>,
+  ): Promise<string> {
     const c = await col<MessageDoc>(C.messages);
     const now = new Date();
     const r = await c.insertOne({
@@ -90,7 +115,10 @@ export const messages = {
     const c = await col<MessageDoc>(C.messages);
     await c.updateOne({ _id: oid(id) }, { $set: { delivery, updatedAt: new Date() } });
   },
-  async list(_a: AdminContext, q: { status?: MessageDoc['status'] | 'Inbox'; limit?: number; before?: string }) {
+  async list(
+    _a: AdminContext,
+    q: { status?: MessageDoc['status'] | 'Inbox'; limit?: number; before?: string },
+  ) {
     const c = await col<MessageDoc>(C.messages);
     const f: Filter<MessageDoc> = {};
     if (q.status === 'Inbox') f.status = { $ne: 'Archived' };
@@ -101,12 +129,19 @@ export const messages = {
   },
   async counts(_a: AdminContext) {
     const c = await col<MessageDoc>(C.messages);
-    const [unread, total] = await Promise.all([c.countDocuments({ status: 'New' }), c.estimatedDocumentCount()]);
+    const [unread, total] = await Promise.all([
+      c.countDocuments({ status: 'New' }),
+      c.estimatedDocumentCount(),
+    ]);
     return { unread, total };
   },
   async setStatus(_a: AdminContext, id: string, status: MessageDoc['status']) {
     const c = await col<MessageDoc>(C.messages);
-    const r = await c.findOneAndUpdate({ _id: oid(id) }, { $set: { status, updatedAt: new Date() } }, { returnDocument: 'after' });
+    const r = await c.findOneAndUpdate(
+      { _id: oid(id) },
+      { $set: { status, updatedAt: new Date() } },
+      { returnDocument: 'after' },
+    );
     if (!r) throw new ApiError('NOT_FOUND', 'That message no longer exists.');
     return messageView(r);
   },
@@ -118,8 +153,15 @@ export const messages = {
 };
 
 /* ---------------- notes ---------------- */
-export type NoteInput = Pick<NoteDoc, 'type' | 'title' | 'body' | 'tags' | 'pin' | 'done'> & { due: string | null };
-export type NoteView = Omit<NoteDoc, '_id' | 'due' | 'createdAt' | 'updatedAt'> & { id: string; due: string | null; createdAt: string | null; updatedAt: string | null };
+export type NoteInput = Pick<NoteDoc, 'type' | 'title' | 'body' | 'tags' | 'pin' | 'done'> & {
+  due: string | null;
+};
+export type NoteView = Omit<NoteDoc, '_id' | 'due' | 'createdAt' | 'updatedAt'> & {
+  id: string;
+  due: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
 const noteView = (n: NoteDoc): NoteView => ({
   id: n._id!.toHexString(),
   type: n.type,
@@ -148,7 +190,8 @@ export const notes = {
   async update(_a: AdminContext, id: string, patch: Partial<NoteInput>) {
     const c = await col<NoteDoc>(C.notes);
     const set: Partial<NoteDoc> = { updatedAt: new Date() };
-    for (const k of ['type', 'title', 'body', 'tags', 'pin', 'done'] as const) if (patch[k] !== undefined) Object.assign(set, { [k]: patch[k] });
+    for (const k of ['type', 'title', 'body', 'tags', 'pin', 'done'] as const)
+      if (patch[k] !== undefined) Object.assign(set, { [k]: patch[k] });
     if (patch.due !== undefined) set.due = toDue(patch.due);
     const r = await c.findOneAndUpdate({ _id: oid(id) }, { $set: set }, { returnDocument: 'after' });
     if (!r) throw new ApiError('NOT_FOUND', 'That note no longer exists.');
@@ -163,7 +206,8 @@ export const notes = {
     const c = await col<NoteDoc>(C.notes);
     const now = new Date();
     await c.deleteMany({});
-    if (list.length) await c.insertMany(list.map((n) => ({ ...n, due: toDue(n.due), createdAt: now, updatedAt: now })));
+    if (list.length)
+      await c.insertMany(list.map((n) => ({ ...n, due: toDue(n.due), createdAt: now, updatedAt: now })));
   },
 };
 
@@ -176,7 +220,14 @@ export const media = {
   async list(_a: AdminContext) {
     const c = await col<MediaDoc>(C.media);
     const rows = await c.find({}).sort({ createdAt: -1 }).limit(1000).toArray();
-    return rows.map((m) => ({ key: m._id, mime: m.mime, size: m.size, name: m.name, alt: m.alt, createdAt: iso(m.createdAt) }));
+    return rows.map((m) => ({
+      key: m._id,
+      mime: m.mime,
+      size: m.size,
+      name: m.name,
+      alt: m.alt,
+      createdAt: iso(m.createdAt),
+    }));
   },
   async remove(_a: AdminContext, key: string) {
     const c = await col<MediaDoc>(C.media);
@@ -196,16 +247,30 @@ export const analytics = {
   /** PUBLIC beacon: path is pre-validated; `unique` is a client-side once-per-day flag. */
   async hit(day: string, path: string, unique: boolean) {
     const c = await col<AnalyticsDoc>(C.analytics);
-    await c.updateOne({ day, path }, { $inc: { views: 1, uniques: unique ? 1 : 0, downloads: 0 } }, { upsert: true });
+    await c.updateOne(
+      { day, path },
+      { $inc: { views: 1, uniques: unique ? 1 : 0, downloads: 0 } },
+      { upsert: true },
+    );
   },
   async download(day: string, resumeId: string) {
     const c = await col<AnalyticsDoc>(C.analytics);
-    await c.updateOne({ day, path: `resume:${resumeId}` }, { $inc: { views: 0, uniques: 0, downloads: 1 } }, { upsert: true });
+    await c.updateOne(
+      { day, path: `resume:${resumeId}` },
+      { $inc: { views: 0, uniques: 0, downloads: 1 } },
+      { upsert: true },
+    );
   },
   async summary(_a: AdminContext, days: number) {
     const c = await col<AnalyticsDoc>(C.analytics);
-    const since = new Date(Date.now() - (Math.min(Math.max(days, 1), 365) - 1) * 864e5).toISOString().slice(0, 10);
-    const rows = await c.find({ day: { $gte: since } }, { projection: { _id: 0 } }).sort({ day: 1 }).limit(20_000).toArray();
+    const since = new Date(Date.now() - (Math.min(Math.max(days, 1), 365) - 1) * 864e5)
+      .toISOString()
+      .slice(0, 10);
+    const rows = await c
+      .find({ day: { $gte: since } }, { projection: { _id: 0 } })
+      .sort({ day: 1 })
+      .limit(20_000)
+      .toArray();
     return rows;
   },
 };
@@ -214,7 +279,12 @@ export const analytics = {
 export const activity = {
   async record(actor: Actor, action: string, detail = '') {
     const c = await col<ActivityDoc>(C.activity);
-    await c.insertOne({ at: new Date(), actor: actorName(actor), action: action.slice(0, 60), detail: detail.slice(0, 300) });
+    await c.insertOne({
+      at: new Date(),
+      actor: actorName(actor),
+      action: action.slice(0, 60),
+      detail: detail.slice(0, 300),
+    });
   },
   async list(_a: AdminContext, limit?: number) {
     const c = await col<ActivityDoc>(C.activity);

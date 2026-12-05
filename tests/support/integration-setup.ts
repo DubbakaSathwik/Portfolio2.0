@@ -16,7 +16,8 @@ process.env.SITE_URL = 'http://localhost:3000';
 // Cloudflare's documented always-pass test secret; the HTTP call itself is stubbed per test.
 process.env.TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
 
-if (!/test/.test(process.env.MONGODB_DB)) throw new Error('Refusing to run integration tests against a non-test database');
+if (!/test/.test(process.env.MONGODB_DB))
+  throw new Error('Refusing to run integration tests against a non-test database');
 
 beforeAll(async () => {
   const { resetDatabase } = await import('./db');

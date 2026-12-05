@@ -7,5 +7,7 @@ export const dynamic = 'force-dynamic';
 
 const q = z.object({ limit: z.coerce.number().int().min(1).max(100).optional() }).strict();
 export const GET = adminRoute('activity.list', {}, async (req, admin) =>
-  json({ items: await activity.list(admin, q.parse(Object.fromEntries(new URL(req.url).searchParams)).limit) }),
+  json({
+    items: await activity.list(admin, q.parse(Object.fromEntries(new URL(req.url).searchParams)).limit),
+  }),
 );

@@ -8,8 +8,25 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const [base = 'http://localhost:3100', out = 'shots', size = 'desktop', ...only] = process.argv.slice(2);
-const SIZES = { desktop: { width: 1440, height: 900 }, tablet: { width: 834, height: 1112 }, mobile: { width: 390, height: 844 } };
-const SECTIONS = ['home', 'about', 'skills', 'projects', 'creative', 'journey', 'events', 'certificates', 'press', 'blog', 'resume', 'contact'];
+const SIZES = {
+  desktop: { width: 1440, height: 900 },
+  tablet: { width: 834, height: 1112 },
+  mobile: { width: 390, height: 844 },
+};
+const SECTIONS = [
+  'home',
+  'about',
+  'skills',
+  'projects',
+  'creative',
+  'journey',
+  'events',
+  'certificates',
+  'press',
+  'blog',
+  'resume',
+  'contact',
+];
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();

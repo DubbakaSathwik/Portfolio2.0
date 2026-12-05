@@ -13,7 +13,11 @@ export const CONTENT_LIMIT = 1024 * 1024; // 1 MB for a full content document (d
  * values are plain primitives/objects, so they can never smuggle MongoDB operators: every
  * schema is `.strict()`, and no repository spreads request data into a query.
  */
-export async function readJson<S extends z.ZodType>(req: Request, schema: S, limit = JSON_LIMIT): Promise<z.infer<S>> {
+export async function readJson<S extends z.ZodType>(
+  req: Request,
+  schema: S,
+  limit = JSON_LIMIT,
+): Promise<z.infer<S>> {
   const type = req.headers.get('content-type') ?? '';
   if (!type.toLowerCase().startsWith('application/json'))
     throw new ApiError('UNSUPPORTED_MEDIA_TYPE', 'Send the request as JSON.');
@@ -84,5 +88,6 @@ export function assertSameOrigin(req: Request): void {
   if (!origin) return; // non-browser clients; still rate-limited and validated
   const allowed = new URL(env().SITE_URL).origin;
   const self = new URL(req.url).origin;
-  if (origin !== allowed && origin !== self) throw new ApiError('FORBIDDEN', 'Cross-site requests are not allowed.');
+  if (origin !== allowed && origin !== self)
+    throw new ApiError('FORBIDDEN', 'Cross-site requests are not allowed.');
 }

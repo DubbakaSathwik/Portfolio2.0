@@ -14,7 +14,10 @@ import postcss from 'postcss';
 
 const SRC = 'design/handoff/design-source';
 const OUT = 'src/styles/design';
-const styleOf = (file) => [...readFileSync(path.join(SRC, file), 'utf8').matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+const styleOf = (file) =>
+  [...readFileSync(path.join(SRC, file), 'utf8').matchAll(/<style>([\s\S]*?)<\/style>/g)]
+    .map((m) => m[1])
+    .join('\n');
 
 /** [output file, scope class, css text, font-url rewrite] */
 const JOBS = [
@@ -27,7 +30,10 @@ const JOBS = [
       '\n' +
       styleOf('Main.dc.html') +
       '\n' +
-      styleOf('Loader.dc.html').replace(/^body\{margin:0\}\s*a\{color:inherit\}a:hover\{color:inherit\}/m, ''),
+      styleOf('Loader.dc.html').replace(
+        /^body\{margin:0\}\s*a\{color:inherit\}a:hover\{color:inherit\}/m,
+        '',
+      ),
   ],
   ['project.css', 'scr-pp', styleOf('ProjectPage.dc.html')],
   ['notfound.css', 'scr-nf', styleOf('NotFound.dc.html')],

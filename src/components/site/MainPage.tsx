@@ -6,7 +6,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PageSectionKey, SiteContent } from '@/lib/content/schema';
 import type { Detail, SiteView } from '@/lib/site/view';
-import { About, Blog, Certificates, Contact, Creative, Events, Footer, Hero, Journey, Press, Projects, Resume, Skills } from './sections';
+import {
+  About,
+  Blog,
+  Certificates,
+  Contact,
+  Creative,
+  Events,
+  Footer,
+  Hero,
+  Journey,
+  Press,
+  Projects,
+  Resume,
+  Skills,
+} from './sections';
 import { DetailModal, Header, Loader, Wheel, useDoodles } from './chrome';
 import { LOADER_KEY, THEME_KEY, useLoaderSkipped, useStoredTheme, writePref } from './prefs';
 import { startFx } from './fx';
@@ -79,7 +93,8 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
       n.style.setProperty('--ix', a.offsetLeft + 'px');
       n.style.setProperty('--iw', a.offsetWidth + 'px');
       n.classList.add('pill-on');
-      if (window.innerWidth <= 760) n.scrollTo({ left: a.offsetLeft - n.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
+      if (window.innerWidth <= 760)
+        n.scrollTo({ left: a.offsetLeft - n.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
     };
     const r = requestAnimationFrame(place);
     const t1 = setTimeout(place, 260);
@@ -102,7 +117,10 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
       navLock.current = { to: i, until: Date.now() + 1400 };
       setActive(i);
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - off), behavior: reduce ? 'auto' : 'smooth' });
+      window.scrollTo({
+        top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - off),
+        behavior: reduce ? 'auto' : 'smooth',
+      });
       history.replaceState(null, '', `#${nav[i]!.id}`);
     },
     [nav],
@@ -120,7 +138,12 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
       const day = new Date().toISOString().slice(0, 10);
       const unique = localStorage.getItem('ds-seen-day') !== day;
       if (unique) localStorage.setItem('ds-seen-day', day);
-      void fetch('/api/v1/analytics/hit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path: '/', unique }), keepalive: true }).catch(() => {});
+      void fetch('/api/v1/analytics/hit', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ path: '/', unique }),
+        keepalive: true,
+      }).catch(() => {});
     } catch {
       /* ignore */
     }
@@ -184,7 +207,15 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
         {content.settings.doodles && doodles}
         <Wheel nav={nav} active={active} onNav={onNav} />
         <div className="site">
-          <Header s={s} nav={nav} active={active} compact={compact} dark={dark} setDark={setDark} onNav={onNav} />
+          <Header
+            s={s}
+            nav={nav}
+            active={active}
+            compact={compact}
+            dark={dark}
+            setDark={setDark}
+            onNav={onNav}
+          />
           <main id="main">
             {nav.map((n) => (
               <div key={n.key} style={{ display: 'contents' }}>
@@ -196,9 +227,18 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
           <Footer s={s} nav={nav} onReplay={replay} />
         </div>
         {md && <DetailModal list={lists[md.kind]} index={md.index} onClose={closeMd} onGo={goMd} />}
-        {showLoader && <Loader key={loader.run} f={s.loader.fields} name={s.header.fields.name} onDone={endLoader} />}
+        {showLoader && (
+          <Loader key={loader.run} f={s.loader.fields} name={s.header.fields.name} onDone={endLoader} />
+        )}
       </div>
-      <BotOverlay bot={content.bot} nav={nav} dark={dark} setDark={setDark} content={content} resumes={view.resumes} />
+      <BotOverlay
+        bot={content.bot}
+        nav={nav}
+        dark={dark}
+        setDark={setDark}
+        content={content}
+        resumes={view.resumes}
+      />
     </div>
   );
 }

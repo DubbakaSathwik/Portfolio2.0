@@ -8,7 +8,14 @@ import { checkLinks } from '@/server/services/links';
 
 export const dynamic = 'force-dynamic';
 
-const schema = z.object({ urls: z.array(z.url({ protocol: /^https?$/ }).max(2_000)).max(60).optional() }).strict();
+const schema = z
+  .object({
+    urls: z
+      .array(z.url({ protocol: /^https?$/ }).max(2_000))
+      .max(60)
+      .optional(),
+  })
+  .strict();
 const LINK_KEYS = ['demo', 'github', 'link', 'credential'];
 
 /** REQ-117: checks the given URLs, or every external link in the draft. */
@@ -21,7 +28,9 @@ export const POST = adminRoute('links.check', {}, async (req, admin) => {
     if (!d) throw new ApiError('NOT_FOUND', 'There is no draft yet.');
     urls = Object.values(d.data.sections).flatMap((s) =>
       (s.items as Array<Record<string, unknown>>).flatMap((it) =>
-        LINK_KEYS.map((k) => it[k]).filter((v): v is string => typeof v === 'string' && /^https?:\/\//.test(v)),
+        LINK_KEYS.map((k) => it[k]).filter(
+          (v): v is string => typeof v === 'string' && /^https?:\/\//.test(v),
+        ),
       ),
     );
   }

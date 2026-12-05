@@ -13,7 +13,8 @@ export const GET = route<{ params: Promise<{ id: string }> }>('resume.download',
   const { id } = await ctx.params;
   const c = await getPublishedContent();
   const r = c.sections.resume.items.find((x) => x.id === id);
-  if (!r || !r.file || !c.sections.resume.on) throw new ApiError('NOT_FOUND', 'That resume is not available.');
+  if (!r || !r.file || !c.sections.resume.on)
+    throw new ApiError('NOT_FOUND', 'That resume is not available.');
   try {
     await rateLimit(req, 'download');
     await analytics.download(new Date().toISOString().slice(0, 10), id);
@@ -23,5 +24,8 @@ export const GET = route<{ params: Promise<{ id: string }> }>('resume.download',
     // Counting must never block the download itself.
     if (!(err instanceof ApiError)) log.error('resume.count_failed', err);
   }
-  return NextResponse.redirect(new URL(r.file, req.url), { status: 302, headers: { 'cache-control': 'no-store' } });
+  return NextResponse.redirect(new URL(r.file, req.url), {
+    status: 302,
+    headers: { 'cache-control': 'no-store' },
+  });
 });

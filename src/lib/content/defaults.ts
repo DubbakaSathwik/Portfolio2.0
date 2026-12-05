@@ -2,7 +2,14 @@
  * Default bot, SEO and settings values, transcribed from the design handoff
  * (Cms.dc.html: BOT0, SEO0, SET0). Used by the seed and as the base when a backup omits them.
  */
-import { AI_BOTS, BOT_ACTS, PAGE_SECTIONS, type BotSettings, type SeoSettings, type SiteSettings } from './schema';
+import {
+  AI_BOTS,
+  BOT_ACTS,
+  PAGE_SECTIONS,
+  type BotSettings,
+  type SeoSettings,
+  type SiteSettings,
+} from './schema';
 
 const FREE_ACTS = BOT_ACTS.filter((a) => a !== 'vr' && a !== 'sleep');
 
@@ -17,8 +24,18 @@ export const DEFAULT_BOT: BotSettings = {
   sound: false,
   playAfter: 8,
   sleepAfter: 240,
-  sections: PAGE_SECTIONS.map((id) => ({ id, on: true, arrival: 'Random' as const, acts: [...FREE_ACTS], line: '' })),
-  acts: BOT_ACTS.map((id, i) => ({ id, on: true, freq: i < 3 ? ('Often' as const) : ('Sometimes' as const) })),
+  sections: PAGE_SECTIONS.map((id) => ({
+    id,
+    on: true,
+    arrival: 'Random' as const,
+    acts: [...FREE_ACTS],
+    line: '',
+  })),
+  acts: BOT_ACTS.map((id, i) => ({
+    id,
+    on: true,
+    freq: i < 3 ? ('Often' as const) : ('Sometimes' as const),
+  })),
   tour: [
     { sec: 'hero', msg: "Hi, I'm Wilder! Let me show you around Sathwik's portfolio.", action: 'Wave' },
     {
@@ -26,7 +43,11 @@ export const DEFAULT_BOT: BotSettings = {
       msg: 'This is Sathwik: CSIT student at MVSR, full-stack developer and creative designer.',
       action: 'Point at card',
     },
-    { sec: 'projects', msg: 'Here are his projects. Tap any card to read the full story.', action: 'Open first popup' },
+    {
+      sec: 'projects',
+      msg: 'Here are his projects. Tap any card to read the full story.',
+      action: 'Open first popup',
+    },
     { sec: 'creative', msg: 'Posters, reels and NSS creatives live here.', action: 'Point at card' },
     { sec: 'journey', msg: 'His journey, milestone by milestone.', action: 'Walk the timeline' },
     { sec: 'contact', msg: 'Like what you see? Send him a message!', action: 'Wave' },
@@ -43,7 +64,10 @@ export const DEFAULT_BOT: BotSettings = {
       q: 'Is Sathwik open to internships?',
       a: "Yes! He's open to internships and freelance work. The contact form is right here.",
     },
-    { q: 'What does he build?', a: 'Full-stack web apps with React, Node.js, Express and MongoDB, plus AI-powered tools.' },
+    {
+      q: 'What does he build?',
+      a: 'Full-stack web apps with React, Node.js, Express and MongoDB, plus AI-powered tools.',
+    },
   ],
 };
 
@@ -75,7 +99,14 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   doodles: true,
   motion: true,
   aiTone: 'Professional',
-  alerts: { master: true, contact: true, publish: true, resumeDownloads: false, backups: true, failures: true },
+  alerts: {
+    master: true,
+    contact: true,
+    publish: true,
+    resumeDownloads: false,
+    backups: true,
+    failures: true,
+  },
 };
 
 /**
@@ -127,10 +158,23 @@ export const DESIGN_FIELDS = {
       { label: 'Education', value: 'Third Year · B.E. CSIT' },
       { label: 'Role', value: 'Full Stack Developer & Creative Designer' },
       { label: 'Location', value: 'Hyderabad, Telangana, India' },
-      { label: 'Leadership & community', value: 'NSS Digital Co-Lead · IEEE Student Member · Student tribe member' },
-      { label: 'Current focus', value: 'Full-Stack Development · Artificial Intelligence · Creative Design · AI-powered Applications' },
+      {
+        label: 'Leadership & community',
+        value: 'NSS Digital Co-Lead · IEEE Student Member · Student tribe member',
+      },
+      {
+        label: 'Current focus',
+        value: 'Full-Stack Development · Artificial Intelligence · Creative Design · AI-powered Applications',
+      },
     ],
-    tags: ['Full-Stack Development', 'Artificial Intelligence', 'Creative Design', 'Open Source Learner', 'Problem Solver', 'Continuous Learner'],
+    tags: [
+      'Full-Stack Development',
+      'Artificial Intelligence',
+      'Creative Design',
+      'Open Source Learner',
+      'Problem Solver',
+      'Continuous Learner',
+    ],
   },
   contact: {
     kicker: 'Connect & collaborate',

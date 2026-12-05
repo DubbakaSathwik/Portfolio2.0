@@ -25,7 +25,10 @@ export const contactSchema = z
   })
   .strict();
 
-type Input = Pick<z.infer<typeof contactSchema>, 'name' | 'email' | 'reason' | 'phone' | 'message' | 'source'>;
+type Input = Pick<
+  z.infer<typeof contactSchema>,
+  'name' | 'email' | 'reason' | 'phone' | 'message' | 'source'
+>;
 
 /**
  * Stores the message FIRST (so it is never lost), then attempts email and Telegram delivery and
@@ -33,7 +36,14 @@ type Input = Pick<z.infer<typeof contactSchema>, 'name' | 'email' | 'reason' | '
  * accepted it; the visitor sees success either way because the message is saved in the inbox.
  */
 export async function submitContact(m: Input) {
-  const id = await messages.create({ name: m.name, email: m.email, reason: m.reason, phone: m.phone, body: m.message, source: m.source });
+  const id = await messages.create({
+    name: m.name,
+    email: m.email,
+    reason: m.reason,
+    phone: m.phone,
+    body: m.message,
+    source: m.source,
+  });
   const settings = (await contentRepo.getPublished().catch(() => null))?.data.settings ?? DEFAULT_SETTINGS;
   const alertsOn = settings.alerts.master && settings.alerts.contact;
   const text = `New message from ${m.name} <${m.email}>${m.phone ? `\nPhone: ${m.phone}` : ''}\nReason: ${m.reason}\n\n${m.message}`;

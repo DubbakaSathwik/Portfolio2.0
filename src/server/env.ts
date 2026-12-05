@@ -12,7 +12,9 @@ const schema = z
   .object({
     APP_ENV: z.enum(['development', 'test', 'production']).default('development'),
     SITE_URL: z.url().default('http://localhost:3000'),
-    MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'MONGODB_URI must be a mongodb:// or mongodb+srv:// URI'),
+    MONGODB_URI: z
+      .string()
+      .regex(/^mongodb(\+srv)?:\/\//, 'MONGODB_URI must be a mongodb:// or mongodb+srv:// URI'),
     MONGODB_DB: z.string().regex(/^[A-Za-z0-9_-]{1,38}$/),
     FIREBASE_PROJECT_ID: z.string().min(1),
     /** Service-account JSON, raw or base64. Not needed when the Auth emulator is used. */
@@ -27,18 +29,29 @@ const schema = z
     TELEGRAM_BOT_TOKEN: opt,
     TELEGRAM_CHAT_ID: opt,
     GEMINI_API_KEY: opt,
-    GEMINI_MODEL: z.string().regex(/^[a-z0-9.-]+$/).default('gemini-3.8-flash'),
+    GEMINI_MODEL: z
+      .string()
+      .regex(/^[a-z0-9.-]+$/)
+      .default('gemini-3.8-flash'),
     TURNSTILE_SECRET_KEY: opt,
   })
   .superRefine((e, ctx) => {
     if (e.APP_ENV === 'production') {
       // Test-only conveniences must never be active in production.
       if (e.FIREBASE_AUTH_EMULATOR_HOST)
-        ctx.addIssue({ code: 'custom', path: ['FIREBASE_AUTH_EMULATOR_HOST'], message: 'not allowed in production' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['FIREBASE_AUTH_EMULATOR_HOST'],
+          message: 'not allowed in production',
+        });
       if (e.STORAGE_DRIVER !== 'blobs')
         ctx.addIssue({ code: 'custom', path: ['STORAGE_DRIVER'], message: 'must be "blobs" in production' });
       if (!e.FIREBASE_SERVICE_ACCOUNT)
-        ctx.addIssue({ code: 'custom', path: ['FIREBASE_SERVICE_ACCOUNT'], message: 'required in production' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['FIREBASE_SERVICE_ACCOUNT'],
+          message: 'required in production',
+        });
       if (!e.TURNSTILE_SECRET_KEY)
         ctx.addIssue({ code: 'custom', path: ['TURNSTILE_SECRET_KEY'], message: 'required in production' });
     }

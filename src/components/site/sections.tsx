@@ -12,7 +12,17 @@ import { ContactForm } from './ContactForm';
 type S = SiteContent['sections'];
 type Open = (kind: string, id: string) => void;
 
-const Csh = ({ kicker, title, lead, dark }: { kicker: string; title: string; lead: string; dark?: boolean }) => (
+const Csh = ({
+  kicker,
+  title,
+  lead,
+  dark,
+}: {
+  kicker: string;
+  title: string;
+  lead: string;
+  dark?: boolean;
+}) => (
   <div className="csh">
     {kicker && (
       <p className="kicker" style={dark ? { color: '#BFC9D1' } : undefined}>
@@ -28,11 +38,29 @@ const Csh = ({ kicker, title, lead, dark }: { kicker: string; title: string; lea
   </div>
 );
 
-function Filters<T>({ labels, all, value, test, onPick }: { labels: string[]; all: T[]; value: string; test: (x: T, l: string) => boolean; onPick: (l: string) => void }) {
+function Filters<T>({
+  labels,
+  all,
+  value,
+  test,
+  onPick,
+}: {
+  labels: string[];
+  all: T[];
+  value: string;
+  test: (x: T, l: string) => boolean;
+  onPick: (l: string) => void;
+}) {
   return (
     <div className="filters fc" role="group" aria-label="Filter">
       {labels.map((label) => (
-        <button key={label} className="filter" type="button" aria-pressed={value === label ? 'true' : 'false'} onClick={() => onPick(label)}>
+        <button
+          key={label}
+          className="filter"
+          type="button"
+          aria-pressed={value === label ? 'true' : 'false'}
+          onClick={() => onPick(label)}
+        >
           {label}
           <span className="n">{label === 'All' ? all.length : all.filter((x) => test(x, label)).length}</span>
         </button>
@@ -128,7 +156,10 @@ export function Hero({ s, resumeHref }: { s: S; resumeHref: string }) {
               <div className="loadersB">
                 {Array.from({ length: 9 }, (_, i) => (
                   <div key={i} className="track" style={{ transform: `rotate(${i * 20}deg)` }}>
-                    <div className={i === 4 ? 'ball hot' : 'ball'} style={{ animationDelay: `${(i * 0.2).toFixed(1)}s` }} />
+                    <div
+                      className={i === 4 ? 'ball hot' : 'ball'}
+                      style={{ animationDelay: `${(i * 0.2).toFixed(1)}s` }}
+                    />
                   </div>
                 ))}
               </div>
@@ -141,7 +172,17 @@ export function Hero({ s, resumeHref }: { s: S; resumeHref: string }) {
             return (
               <div key={st.id} className={i % 2 ? 'hs-c hs-dk' : 'hs-c'}>
                 <span className="hs-ic">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     {HS_ICONS[i % HS_ICONS.length]}
                   </svg>
                 </span>
@@ -209,7 +250,15 @@ const FACT_ICONS: Record<string, React.ReactNode> = {
 const factIcon = (label: string) => {
   const l = label.toLowerCase();
   return FACT_ICONS[
-    l.includes('educ') ? 'education' : l.includes('locat') ? 'location' : l.includes('lead') ? 'leadership' : l.includes('focus') ? 'focus' : 'role'
+    l.includes('educ')
+      ? 'education'
+      : l.includes('locat')
+        ? 'location'
+        : l.includes('lead')
+          ? 'leadership'
+          : l.includes('focus')
+            ? 'focus'
+            : 'role'
   ];
 };
 
@@ -288,7 +337,17 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
                 {email && (
                   <a href={`mailto:${email}`}>
                     <i>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
                         <path d="M3 5h18v14H3zM3 7l9 6 9-6" />
                       </svg>
                     </i>
@@ -298,7 +357,17 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
                 {github && (
                   <a href={github} target="_blank" rel="noopener noreferrer">
                     <i>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
                         <path d="M16 18l6-6-6-6" />
                         <path d="M8 6l-6 6 6 6" />
                       </svg>
@@ -342,9 +411,22 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
               </div>
               <div className="pf-facts">
                 {f.facts.map((x, i) => (
-                  <div key={i} className={i === f.facts.length - 1 && f.facts.length % 2 === 1 ? 'pf-f wide' : 'pf-f'}>
+                  <div
+                    key={i}
+                    className={i === f.facts.length - 1 && f.facts.length % 2 === 1 ? 'pf-f wide' : 'pf-f'}
+                  >
                     <span className="pf-i">
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
                         {factIcon(x.label)}
                       </svg>
                     </span>
@@ -376,7 +458,10 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
         {f.quote && (
           <figure className="ab-quote">
             <svg className="ab-qm" viewBox="0 0 48 48" aria-hidden="true">
-              <path d="M8 34c0-8 4-14 12-18l2 4c-4 2-6 5-6 8h6v10H8zm20 0c0-8 4-14 12-18l2 4c-4 2-6 5-6 8h6v10H28z" fill="currentColor" />
+              <path
+                d="M8 34c0-8 4-14 12-18l2 4c-4 2-6 5-6 8h6v10H8zm20 0c0-8 4-14 12-18l2 4c-4 2-6 5-6 8h6v10H28z"
+                fill="currentColor"
+              />
             </svg>
             <blockquote>
               <Rich text={f.quote} />
@@ -398,7 +483,13 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
                 </p>
               ))}
             </div>
-            <button className="ab-more" type="button" aria-expanded={openJ} aria-controls="ab-journey" onClick={() => setJ(!openJ)}>
+            <button
+              className="ab-more"
+              type="button"
+              aria-expanded={openJ}
+              aria-controls="ab-journey"
+              onClick={() => setJ(!openJ)}
+            >
               <span>{openJ ? 'Show less' : 'Read my full journey'}</span>
               <Chevron />
             </button>
@@ -413,12 +504,21 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
                 </p>
               ))}
               {pull && (
-                <p className="pull" style={{ color: '#fff', borderColor: '#FF9B51', fontSize: 24, margin: '22px 0 0' }}>
+                <p
+                  className="pull"
+                  style={{ color: '#fff', borderColor: '#FF9B51', fontSize: 24, margin: '22px 0 0' }}
+                >
                   <Rich text={pull} />
                 </p>
               )}
             </div>
-            <button className="ab-more" type="button" aria-expanded={openP} aria-controls="ab-philosophy" onClick={() => setP(!openP)}>
+            <button
+              className="ab-more"
+              type="button"
+              aria-expanded={openP}
+              aria-controls="ab-philosophy"
+              onClick={() => setP(!openP)}
+            >
               <span>{openP ? 'Show less' : 'Read my philosophy'}</span>
               <Chevron />
             </button>
@@ -429,7 +529,17 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
   );
 }
 const Chevron = () => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    width="16"
+    height="16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="m9 6 6 6-6 6" />
   </svg>
 );
@@ -455,7 +565,15 @@ export function Skills({ s }: { s: S }) {
             <div key={g.id} className="skill-cat">
               <header>
                 <span className="skill-ic">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d={SKILL_ICONS[i % SKILL_ICONS.length]} />
                   </svg>
                 </span>
@@ -472,7 +590,10 @@ export function Skills({ s }: { s: S }) {
             </div>
           ))}
           {f.next && (
-            <div className="skill-cat" style={{ background: '#FF9B51', borderColor: '#FF9B51', color: '#1B2731' }}>
+            <div
+              className="skill-cat"
+              style={{ background: '#FF9B51', borderColor: '#FF9B51', color: '#1B2731' }}
+            >
               <h4 style={{ fontSize: 20 }}>{f.nextTitle}</h4>
               <p style={{ marginTop: 10 }}>{f.next}</p>
             </div>
@@ -495,7 +616,13 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
     <section className="band tint" id="projects">
       <div className="wrap">
         <Csh kicker={f.kicker} title={f.title} lead={f.lead} />
-        <Filters labels={v.filters.projects} all={v.projects} value={pf} test={(p, l) => p.cat === l} onPick={setPf} />
+        <Filters
+          labels={v.filters.projects}
+          all={v.projects}
+          value={pf}
+          test={(p, l) => p.cat === l}
+          onPick={setPf}
+        />
         <div className="grid g3">
           {shown.map((p) => (
             <article
@@ -521,7 +648,14 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                     <circle cx="30" cy="27" r="7" fill={p.hue} />
                     <circle cx="52" cy="27" r="7" fill="#4A5B68" />
                     <circle cx="74" cy="27" r="7" fill="#4A5B68" />
-                    <text x="40" y="128" fill="#EAEFEF" fontFamily="Space Grotesk, Inter, sans-serif" fontSize="38" fontWeight="700">
+                    <text
+                      x="40"
+                      y="128"
+                      fill="#EAEFEF"
+                      fontFamily="Space Grotesk, Inter, sans-serif"
+                      fontSize="38"
+                      fontWeight="700"
+                    >
                       {p.title}
                     </text>
                     <rect x="40" y="154" width="300" height="10" rx="5" fill="#5B6B78" />
@@ -532,7 +666,15 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                     <rect x="64" y="380" width="120" height="40" rx="10" fill={p.hue} />
                     <rect x="400" y="100" width="360" height="350" rx="14" fill="#22303B" />
                     {p.bars.map((b, k) => (
-                      <rect key={k} x={430 + k * 64} y={b.y} width="44" height={b.h} rx="6" fill={k === 1 ? p.hue : '#BFC9D1'} />
+                      <rect
+                        key={k}
+                        x={430 + k * 64}
+                        y={b.y}
+                        width="44"
+                        height={b.h}
+                        rx="6"
+                        fill={k === 1 ? p.hue : '#BFC9D1'}
+                      />
                     ))}
                   </svg>
                 )}
@@ -595,7 +737,9 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
           <div className="gh-section" style={{ marginTop: 72 }}>
             <div>
               <p className="kicker">{f.ghKicker}</p>
-              <h3 style={{ fontSize: 34, margin: '14px 0 14px', fontFamily: 'var(--display)' }}>{f.ghTitle}</h3>
+              <h3 style={{ fontSize: 34, margin: '14px 0 14px', fontFamily: 'var(--display)' }}>
+                {f.ghTitle}
+              </h3>
               <p className="lead">{f.ghLead}</p>
               {gh.url && (
                 <div style={{ marginTop: 26 }}>
@@ -677,7 +821,13 @@ export function Creative({ s, v, open }: { s: S; v: SiteView; open: Open }) {
     <section className="band" id="creative">
       <div className="wrap">
         <Csh kicker={f.kicker} title={f.title} lead={f.lead} />
-        <Filters labels={v.filters.creative} all={v.creative} value={cf} test={(c, l) => c.type === l} onPick={setCf} />
+        <Filters
+          labels={v.filters.creative}
+          all={v.creative}
+          value={cf}
+          test={(c, l) => c.type === l}
+          onPick={setCf}
+        />
         <div className="grid g3">
           {list.map((c) => (
             <article
@@ -700,11 +850,25 @@ export function Creative({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                   <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                     <rect width="400" height="300" fill={c.bg} />
                     <circle cx="330" cy="40" r="140" fill={c.fg} opacity=".13" />
-                    <text x="28" y="190" fill={c.fg} fontFamily="Space Grotesk, Inter, sans-serif" fontSize={c.size} fontWeight="700">
+                    <text
+                      x="28"
+                      y="190"
+                      fill={c.fg}
+                      fontFamily="Space Grotesk, Inter, sans-serif"
+                      fontSize={c.size}
+                      fontWeight="700"
+                    >
                       {c.word}
                     </text>
                     <rect x="28" y="208" width="90" height="4" fill={c.fg} />
-                    <text x="28" y="240" fill={c.fg} fontFamily="Inter, sans-serif" fontSize="13" letterSpacing="2">
+                    <text
+                      x="28"
+                      y="240"
+                      fill={c.fg}
+                      fontFamily="Inter, sans-serif"
+                      fontSize="13"
+                      letterSpacing="2"
+                    >
                       {c.sub}
                     </text>
                     <g opacity={c.play}>
@@ -724,7 +888,13 @@ export function Creative({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                   <span>{c.date}</span>
                 </div>
                 {c.link && (
-                  <a className="link-arrow" href={c.link} target="_blank" rel="noopener noreferrer" style={{ alignSelf: 'start' }}>
+                  <a
+                    className="link-arrow"
+                    href={c.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ alignSelf: 'start' }}
+                  >
                     View posted work ↗ <ArrowRight />
                   </a>
                 )}
@@ -746,7 +916,13 @@ export function Journey({ s, v, open }: { s: S; v: SiteView; open: Open }) {
     <section className="band tint" id="journey">
       <div className="wrap">
         <Csh kicker={f.kicker} title={f.title} lead={f.lead} />
-        <Filters labels={v.filters.journey} all={v.journey} value={jf} test={(j, l) => j.kind === l} onPick={setJf} />
+        <Filters
+          labels={v.filters.journey}
+          all={v.journey}
+          value={jf}
+          test={(j, l) => j.kind === l}
+          onPick={setJf}
+        />
         <div className="timeline">
           {list.map((j, i) => (
             <div key={j.id} className="t-item">
@@ -798,7 +974,13 @@ export function Events({ s, v, open }: { s: S; v: SiteView; open: Open }) {
     <section className="band" id="events">
       <div className="wrap">
         <Csh kicker={f.kicker} title={f.title} lead={f.lead} />
-        <Filters labels={v.filters.events} all={v.events} value={ef} test={(e, l) => e.role === l} onPick={setEf} />
+        <Filters
+          labels={v.filters.events}
+          all={v.events}
+          value={ef}
+          test={(e, l) => e.role === l}
+          onPick={setEf}
+        />
         <div className="ev-grid">
           {list.map((e) => (
             <article
@@ -831,7 +1013,15 @@ export function Events({ s, v, open }: { s: S; v: SiteView; open: Open }) {
               {f.leadership.map((l, i) => (
                 <div key={i} className="ldr">
                   <span className="ld-ic">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
                       <path d={LD_ICONS[i % LD_ICONS.length]} />
                     </svg>
                   </span>
@@ -865,7 +1055,13 @@ export function Certificates({ s, v, open }: { s: S; v: SiteView; open: Open }) 
     <section className="band" id="certificates" style={{ paddingTop: 0 }}>
       <div className="wrap">
         <Csh kicker={f.kicker} title={f.title} lead={f.lead} />
-        <Filters labels={v.filters.certificates} all={v.certs} value={af} test={(c, l) => c.cat === l} onPick={setAf} />
+        <Filters
+          labels={v.filters.certificates}
+          all={v.certs}
+          value={af}
+          test={(c, l) => c.cat === l}
+          onPick={setAf}
+        />
         <div className="grid g3">
           {shown.map((a) => (
             <article
@@ -883,12 +1079,37 @@ export function Certificates({ s, v, open }: { s: S; v: SiteView; open: Open }) 
                 ) : (
                   <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                     <rect width="400" height="250" fill="#DFE6E8" />
-                    <rect x="30" y="22" width="340" height="206" fill="#F7F9F9" stroke="#BFC9D1" strokeWidth="2" />
+                    <rect
+                      x="30"
+                      y="22"
+                      width="340"
+                      height="206"
+                      fill="#F7F9F9"
+                      stroke="#BFC9D1"
+                      strokeWidth="2"
+                    />
                     <rect x="40" y="32" width="320" height="186" fill="none" stroke={a.ink} />
-                    <text x="200" y="76" textAnchor="middle" fill="#25343F" fontFamily="Space Grotesk, Inter, sans-serif" fontSize="20" fontWeight="700" letterSpacing="4">
+                    <text
+                      x="200"
+                      y="76"
+                      textAnchor="middle"
+                      fill="#25343F"
+                      fontFamily="Space Grotesk, Inter, sans-serif"
+                      fontSize="20"
+                      fontWeight="700"
+                      letterSpacing="4"
+                    >
                       CERTIFICATE
                     </text>
-                    <text x="200" y="134" textAnchor="middle" fill="#25343F" fontFamily="Space Grotesk, Inter, sans-serif" fontSize="22" fontWeight="600">
+                    <text
+                      x="200"
+                      y="134"
+                      textAnchor="middle"
+                      fill="#25343F"
+                      fontFamily="Space Grotesk, Inter, sans-serif"
+                      fontSize="22"
+                      fontWeight="600"
+                    >
                       {s.header.fields.name}
                     </text>
                     <rect x="120" y="148" width="160" height="2" fill={a.ink} />
@@ -952,14 +1173,27 @@ export function Press({ s }: { s: S }) {
             <div key={p.id} className="pr">
               <div className="pr-logo">{p.outlet.slice(0, 14).toUpperCase()}</div>
               {p.kind && (
-                <span className="chip dot" style={{ background: 'rgba(255,255,255,.08)', color: '#EAEFEF', borderColor: 'rgba(191,201,209,.3)' }}>
+                <span
+                  className="chip dot"
+                  style={{
+                    background: 'rgba(255,255,255,.08)',
+                    color: '#EAEFEF',
+                    borderColor: 'rgba(191,201,209,.3)',
+                  }}
+                >
                   {p.kind}
                 </span>
               )}
               <h3>{p.title}</h3>
               <p className="src">{[p.outlet, p.date].filter(Boolean).join(' · ')}</p>
               {p.link && (
-                <a className="link-arrow" href={p.link} target="_blank" rel="noopener noreferrer" style={{ color: '#EAEFEF' }}>
+                <a
+                  className="link-arrow"
+                  href={p.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: '#EAEFEF' }}
+                >
                   Read the feature <ArrowRight />
                 </a>
               )}
@@ -995,7 +1229,14 @@ export function Blog({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                 <svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                   <rect width="400" height="225" fill={b.bg} />
                   <circle cx="350" cy="40" r="90" fill={b.fg} opacity=".12" />
-                  <text x="28" y="140" fill={b.fg} fontFamily="Space Grotesk, Inter, sans-serif" fontSize="84" fontWeight="700">
+                  <text
+                    x="28"
+                    y="140"
+                    fill={b.fg}
+                    fontFamily="Space Grotesk, Inter, sans-serif"
+                    fontSize="84"
+                    fontWeight="700"
+                  >
                     {b.word}
                   </text>
                 </svg>
@@ -1046,9 +1287,23 @@ export function Resume({ s, v }: { s: S; v: SiteView }) {
               <p className="kicker">Choose resume type</p>
               <div style={{ display: 'grid', gap: 10, margin: '18px 0 24px' }}>
                 {v.resumes.map((x, k) => (
-                  <button key={x.id} className="r-opt" type="button" aria-pressed={i === k ? 'true' : 'false'} onClick={() => setI(k)}>
+                  <button
+                    key={x.id}
+                    className="r-opt"
+                    type="button"
+                    aria-pressed={i === k ? 'true' : 'false'}
+                    onClick={() => setI(k)}
+                  >
                     <span className="ic">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
                         <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5" />
                       </svg>
                     </span>
@@ -1096,7 +1351,8 @@ const CUBES = (() => {
     [0, 0, 0, 1, -1],
     [0, 0, 0, 1, 1],
   ];
-  const hot = (x: number, y: number, z: number) => (x === -1 && y === 1 && z === -1) || (x === 0 && y === 0 && z === 1) || (x === 1 && y === -1 && z === 1);
+  const hot = (x: number, y: number, z: number) =>
+    (x === -1 && y === 1 && z === -1) || (x === 0 && y === 0 && z === 1) || (x === 1 && y === -1 && z === 1);
   for (const x of [-1, 0, 1])
     for (const y of [-1, 0, 1])
       for (const z of [-1, 0, 1])
@@ -1104,14 +1360,28 @@ const CUBES = (() => {
           out.push({
             k: `${x}${y}${z}${fz}${rx}${fx}${ry}${fy}`,
             hot: hot(x, y, z),
-            v: { '--x': `${x}`, '--y': `${y}`, '--z': `${z}`, '--fz': `${fz}`, '--rx': `${rx}`, '--fx': `${fx}`, '--ry': `${ry}`, '--fy': `${fy}` },
+            v: {
+              '--x': `${x}`,
+              '--y': `${y}`,
+              '--z': `${z}`,
+              '--fz': `${fz}`,
+              '--rx': `${rx}`,
+              '--fx': `${fx}`,
+              '--ry': `${ry}`,
+              '--fy': `${fy}`,
+            },
           });
   return out;
 })();
 
 export function Contact({ s, onSent }: { s: S; onSent?: () => void }) {
   const f = s.contact.fields;
-  const chip = { background: 'rgba(255,255,255,.06)', color: '#EAEFEF', borderColor: 'rgba(191,201,209,.3)', textDecoration: 'none' };
+  const chip = {
+    background: 'rgba(255,255,255,.06)',
+    color: '#EAEFEF',
+    borderColor: 'rgba(191,201,209,.3)',
+    textDecoration: 'none',
+  };
   const tel = useMemo(() => f.phone.replace(/[^\d+]/g, ''), [f.phone]);
   return (
     <section className="streak contact-band" id="contact" style={{ padding: '96px 0' }}>
@@ -1127,7 +1397,15 @@ export function Contact({ s, onSent }: { s: S; onSent?: () => void }) {
             {f.email && (
               <a className="channel glass" href={`mailto:${f.email}`}>
                 <span className="ic">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="M3 5h18v14H3zM3 7l9 6 9-6" />
                   </svg>
                 </span>
@@ -1140,7 +1418,15 @@ export function Contact({ s, onSent }: { s: S; onSent?: () => void }) {
             {f.phone && (
               <a className="channel glass" href={`tel:${tel}`}>
                 <span className="ic">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
                   </svg>
                 </span>
@@ -1153,7 +1439,15 @@ export function Contact({ s, onSent }: { s: S; onSent?: () => void }) {
             {f.location && (
               <div className="channel glass">
                 <span className="ic">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
                   </svg>
                 </span>
@@ -1167,17 +1461,30 @@ export function Contact({ s, onSent }: { s: S; onSent?: () => void }) {
           {f.avail && <p style={{ color: '#E9C46A', fontSize: 13, margin: '14px 0 0' }}>● {f.avail}</p>}
           {f.links.length > 0 && (
             <>
-              <p style={{ color: '#BFC9D1', fontWeight: 600, fontSize: 14, margin: '24px 0 10px' }}>Follow &amp; connect</p>
+              <p style={{ color: '#BFC9D1', fontWeight: 600, fontSize: 14, margin: '24px 0 10px' }}>
+                Follow &amp; connect
+              </p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {f.links.map((l) => (
-                  <a key={l.label} className="chip" href={l.url} target="_blank" rel="noopener noreferrer me" style={chip}>
+                  <a
+                    key={l.label}
+                    className="chip"
+                    href={l.url}
+                    target="_blank"
+                    rel="noopener noreferrer me"
+                    style={chip}
+                  >
                     {l.label}
                   </a>
                 ))}
               </div>
             </>
           )}
-          <div className="cube-stage" style={{ minHeight: 250, justifyItems: 'start', paddingLeft: 110, marginTop: 64, paddingTop: 24 }} aria-hidden="true">
+          <div
+            className="cube-stage"
+            style={{ minHeight: 250, justifyItems: 'start', paddingLeft: 110, marginTop: 64, paddingTop: 24 }}
+            aria-hidden="true"
+          >
             <div className="cubes">
               {CUBES.map((c) => (
                 <div key={c.k} className={c.hot ? 'cube hot' : 'cube'} style={c.v as React.CSSProperties} />
@@ -1264,4 +1571,3 @@ export function Footer({ s, nav, onReplay }: { s: S; nav: SiteView['nav']; onRep
     </footer>
   );
 }
-

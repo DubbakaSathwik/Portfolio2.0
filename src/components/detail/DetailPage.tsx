@@ -12,11 +12,32 @@ import { THEME_KEY, useStoredTheme, writePref } from '@/components/site/prefs';
 
 export const PP_PRE_PAINT = `(function(){try{var p=document.currentScript.parentElement,t=localStorage.getItem('${THEME_KEY}');if(t==='dark')p.classList.add('dark');else if(t==='light')p.classList.remove('dark')}catch(e){}})();`;
 
-const LABELS: Record<Detail['kind'], { all: string; section: string; one: string; side: string; chips: string }> = {
-  proj: { all: 'All projects', section: 'projects', one: 'Projects', side: 'Like this project?', chips: 'Tech stack' },
-  cre: { all: 'All creative work', section: 'creative', one: 'Creative', side: 'Like this piece?', chips: 'Tools used' },
+const LABELS: Record<
+  Detail['kind'],
+  { all: string; section: string; one: string; side: string; chips: string }
+> = {
+  proj: {
+    all: 'All projects',
+    section: 'projects',
+    one: 'Projects',
+    side: 'Like this project?',
+    chips: 'Tech stack',
+  },
+  cre: {
+    all: 'All creative work',
+    section: 'creative',
+    one: 'Creative',
+    side: 'Like this piece?',
+    chips: 'Tools used',
+  },
   ev: { all: 'All events', section: 'events', one: 'Events', side: 'Planning an event?', chips: 'Tags' },
-  cert: { all: 'All certificates', section: 'certificates', one: 'Certificates', side: 'Want to work together?', chips: 'Skills demonstrated' },
+  cert: {
+    all: 'All certificates',
+    section: 'certificates',
+    one: 'Certificates',
+    side: 'Want to work together?',
+    chips: 'Skills demonstrated',
+  },
   blog: { all: 'All articles', section: 'blog', one: 'Blog', side: 'Enjoyed the article?', chips: 'Tags' },
   jour: { all: 'Journey', section: 'journey', one: 'Journey', side: 'Want to work together?', chips: 'Tags' },
 };
@@ -53,7 +74,10 @@ export function DetailPage({
   const hold = useRef(false);
   const si = shot % ns;
   const blocks = d.blocks.filter((b, k, a) => !(b.isH && (!a[k + 1] || a[k + 1]!.isH)));
-  const word = d.title.split(/[\s–\-:&]+/)[0]!.toUpperCase().slice(0, 12);
+  const word = d.title
+    .split(/[\s–\-:&]+/)[0]!
+    .toUpperCase()
+    .slice(0, 12);
 
   useEffect(() => {
     if (ns < 2) return;
@@ -100,13 +124,39 @@ export function DetailPage({
             </Link>
             <span className="pp-sp" />
             <Link className="pp-btn pp-hide" href={`/#${L.section}`}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="m15 18-6-6 6-6" />
               </svg>
               <span>{L.all}</span>
             </Link>
-            <button type="button" className="pp-ib" onClick={() => writePref('local', THEME_KEY, dark ? 'light' : 'dark')} aria-label="Switch theme" aria-pressed={dark}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <button
+              type="button"
+              className="pp-ib"
+              onClick={() => writePref('local', THEME_KEY, dark ? 'light' : 'dark')}
+              aria-label="Switch theme"
+              aria-pressed={dark}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
               </svg>
             </button>
@@ -137,15 +187,41 @@ export function DetailPage({
             </p>
             <div className="pp-acts">
               {d.links.map((l) => (
-                <a key={l.href} className={l.cls.includes('pri') ? 'pp-btn pri' : 'pp-btn'} href={l.href} target="_blank" rel="noopener noreferrer">
+                <a
+                  key={l.href}
+                  className={l.cls.includes('pri') ? 'pp-btn pri' : 'pp-btn'}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {l.label}{' '}
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="M7 17 17 7M8 7h9v9" />
                   </svg>
                 </a>
               ))}
               <button type="button" className="pp-btn" onClick={share}>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
                   <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
                 </svg>
@@ -153,7 +229,11 @@ export function DetailPage({
               </button>
             </div>
           </section>
-          <div className="pp-show" onMouseEnter={() => (hold.current = true)} onMouseLeave={() => (hold.current = false)}>
+          <div
+            className="pp-show"
+            onMouseEnter={() => (hold.current = true)}
+            onMouseLeave={() => (hold.current = false)}
+          >
             <div className="pp-bar">
               <i />
               <i />
@@ -168,7 +248,12 @@ export function DetailPage({
                   <div key={k} className="pp-slide">
                     {d.shots[k] ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img className="pp-img" src={d.shots[k]} alt={`${d.title}, image ${k + 1}`} loading={k ? 'lazy' : 'eager'} />
+                      <img
+                        className="pp-img"
+                        src={d.shots[k]}
+                        alt={`${d.title}, image ${k + 1}`}
+                        loading={k ? 'lazy' : 'eager'}
+                      />
                     ) : (
                       <>
                         <b>{word}</b>
@@ -184,19 +269,55 @@ export function DetailPage({
             </span>
             {ns > 1 && (
               <>
-                <button type="button" className="pp-nav l" onClick={() => setShot(si - 1 + ns)} aria-label="Previous screenshot">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <button
+                  type="button"
+                  className="pp-nav l"
+                  onClick={() => setShot(si - 1 + ns)}
+                  aria-label="Previous screenshot"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="m15 18-6-6 6-6" />
                   </svg>
                 </button>
-                <button type="button" className="pp-nav r" onClick={() => setShot(si + 1)} aria-label="Next screenshot">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <button
+                  type="button"
+                  className="pp-nav r"
+                  onClick={() => setShot(si + 1)}
+                  aria-label="Next screenshot"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="m9 18 6-6-6-6" />
                   </svg>
                 </button>
                 <div className="pp-dots">
                   {Array.from({ length: ns }, (_, k) => (
-                    <button key={k} type="button" className={k === si ? 'on' : ''} onClick={() => setShot(k)} aria-label={`Screenshot ${k + 1}`}>
+                    <button
+                      key={k}
+                      type="button"
+                      className={k === si ? 'on' : ''}
+                      onClick={() => setShot(k)}
+                      aria-label={`Screenshot ${k + 1}`}
+                    >
                       <i />
                     </button>
                   ))}
@@ -207,7 +328,13 @@ export function DetailPage({
           {ns > 1 && (
             <div className="pp-thumbs">
               {Array.from({ length: ns }, (_, k) => (
-                <button key={k} type="button" className={'pp-th' + (k === si ? ' on' : '')} onClick={() => setShot(k)} aria-label={`Screenshot ${k + 1}`}>
+                <button
+                  key={k}
+                  type="button"
+                  className={'pp-th' + (k === si ? ' on' : '')}
+                  onClick={() => setShot(k)}
+                  aria-label={`Screenshot ${k + 1}`}
+                >
                   {k + 1}
                 </button>
               ))}
@@ -273,7 +400,17 @@ export function DetailPage({
             <nav className="pp-pn" aria-label={`More ${L.one.toLowerCase()}`}>
               {prev && (
                 <Link className="pp-pnb" href={prev.href}>
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="m15 18-6-6 6-6" />
                   </svg>
                   <span>
@@ -288,7 +425,17 @@ export function DetailPage({
                     <small>Next</small>
                     <b>{next.title}</b>
                   </span>
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
                     <path d="m9 18 6-6-6-6" />
                   </svg>
                 </Link>

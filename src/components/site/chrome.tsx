@@ -39,14 +39,39 @@ export function Header({
           </span>
         )}
         <div className="tswitch" role="group" aria-label="Theme">
-          <button type="button" aria-label="Light mode" aria-pressed={dark ? 'false' : 'true'} onClick={() => setDark(false)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <button
+            type="button"
+            aria-label="Light mode"
+            aria-pressed={dark ? 'false' : 'true'}
+            onClick={() => setDark(false)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
               <circle cx="12" cy="12" r="4.5" />
               <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
             </svg>
           </button>
-          <button type="button" aria-label="Dark mode" aria-pressed={dark ? 'true' : 'false'} onClick={() => setDark(true)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <button
+            type="button"
+            aria-label="Dark mode"
+            aria-pressed={dark ? 'true' : 'false'}
+            onClick={() => setDark(true)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
             </svg>
           </button>
@@ -60,7 +85,13 @@ export function Header({
       </div>
       <nav className="wrap top2" aria-label="Main">
         {nav.map((n, i) => (
-          <a key={n.id} className={i === active ? 'on' : ''} href={`#${n.id}`} aria-current={i === active ? 'true' : undefined} onClick={(e) => onNav(i, e)}>
+          <a
+            key={n.id}
+            className={i === active ? 'on' : ''}
+            href={`#${n.id}`}
+            aria-current={i === active ? 'true' : undefined}
+            onClick={(e) => onNav(i, e)}
+          >
             {n.label}
           </a>
         ))}
@@ -70,14 +101,35 @@ export function Header({
 }
 
 /* ---------------- right-side wheel ---------------- */
-export function Wheel({ nav, active, onNav }: { nav: NavItem[]; active: number; onNav: (i: number, e: React.MouseEvent) => void }) {
+export function Wheel({
+  nav,
+  active,
+  onNav,
+}: {
+  nav: NavItem[];
+  active: number;
+  onNav: (i: number, e: React.MouseEvent) => void;
+}) {
   const [open, setOpen] = useState(false);
   const total = String(nav.length).padStart(2, '0');
   return (
-    <nav className={open ? 'wheel open' : 'wheel'} aria-label="Sections" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}>
+    <nav
+      className={open ? 'wheel open' : 'wheel'}
+      aria-label="Sections"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={() => setOpen(false)}
+    >
       <div className="glow" />
       <svg className="arc" viewBox="0 0 400 820" aria-hidden="true">
-        <path d="M400 30 A 380 380 0 0 0 400 790" fill="none" stroke="#BFC9D1" strokeWidth="2" strokeDasharray="3 9" />
+        <path
+          d="M400 30 A 380 380 0 0 0 400 790"
+          fill="none"
+          stroke="#BFC9D1"
+          strokeWidth="2"
+          strokeDasharray="3 9"
+        />
       </svg>
       {nav.map((n, i) => {
         const k = i - active;
@@ -89,10 +141,18 @@ export function Wheel({ nav, active, onNav }: { nav: NavItem[]; active: number; 
         const op = vis ? Math.max(0.12, 1 - Math.abs(k) * 0.19) : 0;
         const sc = Math.max(0.62, 1 - Math.abs(k) * 0.09);
         const style = css(
-          `right:${x.toFixed(0)}px;top:calc(50% + ${y.toFixed(0)}px);transform:translateY(-50%) scale(${sc.toFixed(2)});` + (open ? `opacity:${op.toFixed(2)}` : ''),
+          `right:${x.toFixed(0)}px;top:calc(50% + ${y.toFixed(0)}px);transform:translateY(-50%) scale(${sc.toFixed(2)});` +
+            (open ? `opacity:${op.toFixed(2)}` : ''),
         );
         return (
-          <a key={n.id} className={k === 0 ? 'wi on' : 'wi'} href={`#${n.id}`} style={style} tabIndex={open ? 0 : -1} onClick={(e) => onNav(i, e)}>
+          <a
+            key={n.id}
+            className={k === 0 ? 'wi on' : 'wi'}
+            href={`#${n.id}`}
+            style={style}
+            tabIndex={open ? 0 : -1}
+            onClick={(e) => onNav(i, e)}
+          >
             {n.label}
           </a>
         );
@@ -175,7 +235,11 @@ export function useDoodles(dark: boolean) {
         })}
       </div>
       {burst && (
-        <div className={burst.flip ? 'burst a' : 'burst b'} style={{ left: burst.x, top: burst.y }} aria-hidden="true">
+        <div
+          className={burst.flip ? 'burst a' : 'burst b'}
+          style={{ left: burst.x, top: burst.y }}
+          aria-hidden="true"
+        >
           <i className="r1" />
           <i className="r2" />
           {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
@@ -189,7 +253,17 @@ export function useDoodles(dark: boolean) {
 }
 
 /* ---------------- detail popup ---------------- */
-export function DetailModal({ list, index, onClose, onGo }: { list: Detail[]; index: number; onClose: () => void; onGo: (i: number) => void }) {
+export function DetailModal({
+  list,
+  index,
+  onClose,
+  onGo,
+}: {
+  list: Detail[];
+  index: number;
+  onClose: () => void;
+  onGo: (i: number) => void;
+}) {
   const d = list[index]!;
   const nShot = Math.max(1, d.shots.length);
   // The slide index resets whenever another item is shown (derived, no effect needed).
@@ -285,10 +359,17 @@ export function DetailModal({ list, index, onClose, onGo }: { list: Detail[]; in
                       </div>
                       <div className="md-ph">
                         <b>{d.word}</b>
-                        {!d.shots[k] && <small>{d.kind === 'blog' ? 'Article' : 'Screenshot coming soon'}</small>}
+                        {!d.shots[k] && (
+                          <small>{d.kind === 'blog' ? 'Article' : 'Screenshot coming soon'}</small>
+                        )}
                       </div>
                       {d.shots[k] && (
-                        <div className="md-img" role="img" aria-label={`${d.title}, image ${k + 1}`} style={{ backgroundImage: `url("${encodeURI(d.shots[k])}")` }} />
+                        <div
+                          className="md-img"
+                          role="img"
+                          aria-label={`${d.title}, image ${k + 1}`}
+                          style={{ backgroundImage: `url("${encodeURI(d.shots[k])}")` }}
+                        />
                       )}
                     </div>
                   </div>
@@ -339,7 +420,17 @@ export function DetailModal({ list, index, onClose, onGo }: { list: Detail[]; in
                 {d.links.map((l) => (
                   <a key={l.href} className={l.cls} href={l.href} target="_blank" rel="noopener noreferrer">
                     {l.label}{' '}
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
                       <path d="M7 17 17 7M8 7h9v9" />
                     </svg>
                   </a>
@@ -379,14 +470,38 @@ export function DetailModal({ list, index, onClose, onGo }: { list: Detail[]; in
           </div>
         </div>
         <button ref={closeBtn} className="md-x" type="button" aria-label="Close" onClick={onClose}>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
         {list.length > 1 && (
           <div className="md-foot">
-            <button className="md-nav md-prev" type="button" onClick={() => onGo((index - 1 + list.length) % list.length)}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <button
+              className="md-nav md-prev"
+              type="button"
+              onClick={() => onGo((index - 1 + list.length) % list.length)}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="m15 18-6-6 6-6" />
               </svg>
               Previous
@@ -396,7 +511,17 @@ export function DetailModal({ list, index, onClose, onGo }: { list: Detail[]; in
             </span>
             <button className="md-nav md-next" type="button" onClick={() => onGo((index + 1) % list.length)}>
               Next
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="m9 18 6-6-6-6" />
               </svg>
             </button>
@@ -413,7 +538,15 @@ export function DetailModal({ list, index, onClose, onGo }: { list: Detail[]; in
  * lifts straight onto the page (the design's "Welcome in" demo screen is canvas-only). Shown once
  * per browser session, skipped for reduced motion, and dismissible with a click or any key.
  */
-export function Loader({ f, name, onDone }: { f: SiteContent['sections']['loader']['fields']; name: string; onDone: () => void }) {
+export function Loader({
+  f,
+  name,
+  onDone,
+}: {
+  f: SiteContent['sections']['loader']['fields'];
+  name: string;
+  onDone: () => void;
+}) {
   const [pct, setPct] = useState(0);
   const [lifted, setLifted] = useState(false);
   // The component is re-mounted (new key) for each run, so state starts fresh.
@@ -449,7 +582,11 @@ export function Loader({ f, name, onDone }: { f: SiteContent['sections']['loader
   const idx = Math.min(steps.length - 1, Math.floor(pct / (100 / steps.length)));
   return (
     <div className="ld-overlay" onClick={() => setLifted(true)}>
-      <div className={lifted ? 'L lifted' : 'L'} role="status" aria-label={`Loading portfolio, ${pct} percent`}>
+      <div
+        className={lifted ? 'L lifted' : 'L'}
+        role="status"
+        aria-label={`Loading portfolio, ${pct} percent`}
+      >
         <div className="cur t" />
         <div className="cur b" />
         <div className="front" style={{ position: 'absolute', inset: 0, zIndex: 6 }}>
@@ -468,12 +605,46 @@ export function Loader({ f, name, onDone }: { f: SiteContent['sections']['loader
                   <rect rx="5" ry="5" width="30" height="30" />
                 </clipPath>
               </defs>
-              <circle className="pencil__stroke" r="70" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="439.82 439.82" strokeDashoffset="439.82" strokeLinecap="round" transform="rotate(-113,100,100)" />
+              <circle
+                className="pencil__stroke"
+                r="70"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeDasharray="439.82 439.82"
+                strokeDashoffset="439.82"
+                strokeLinecap="round"
+                transform="rotate(-113,100,100)"
+              />
               <g className="pencil__rotate" transform="translate(100,100)">
                 <g fill="none">
-                  <circle className="pencil__body1" r="64" stroke="#4C6070" strokeWidth="30" strokeDasharray="402.12 402.12" strokeDashoffset="402" transform="rotate(-90)" />
-                  <circle className="pencil__body2" r="74" stroke="#5E7586" strokeWidth="10" strokeDasharray="464.96 464.96" strokeDashoffset="465" transform="rotate(-90)" />
-                  <circle className="pencil__body3" r="54" stroke="#3A4C5A" strokeWidth="10" strokeDasharray="339.29 339.29" strokeDashoffset="339" transform="rotate(-90)" />
+                  <circle
+                    className="pencil__body1"
+                    r="64"
+                    stroke="#4C6070"
+                    strokeWidth="30"
+                    strokeDasharray="402.12 402.12"
+                    strokeDashoffset="402"
+                    transform="rotate(-90)"
+                  />
+                  <circle
+                    className="pencil__body2"
+                    r="74"
+                    stroke="#5E7586"
+                    strokeWidth="10"
+                    strokeDasharray="464.96 464.96"
+                    strokeDashoffset="465"
+                    transform="rotate(-90)"
+                  />
+                  <circle
+                    className="pencil__body3"
+                    r="54"
+                    stroke="#3A4C5A"
+                    strokeWidth="10"
+                    strokeDasharray="339.29 339.29"
+                    strokeDashoffset="339"
+                    transform="rotate(-90)"
+                  />
                 </g>
                 <g className="pencil__eraser" transform="rotate(-90) translate(49,0)">
                   <g className="pencil__eraser-skew">

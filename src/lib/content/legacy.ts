@@ -21,7 +21,10 @@ import {
 import { slugify } from './slug';
 
 const str = z.preprocess((v) => (typeof v === 'string' ? v : v == null ? '' : String(v)), z.string());
-const strArr = z.preprocess((v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []), z.array(z.string()));
+const strArr = z.preprocess(
+  (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []),
+  z.array(z.string()),
+);
 const bool = z.preprocess((v) => v === true, z.boolean());
 const loose = <T extends z.ZodRawShape>(shape: T) => z.looseObject(shape);
 
@@ -96,10 +99,22 @@ const legacySchema = loose({
     )
     .optional(),
   blogs: z
-    .array(loose({ title: str, category: str, date: str, readTime: str, snippet: str, content: str, tags: strArr }))
+    .array(
+      loose({
+        title: str,
+        category: str,
+        date: str,
+        readTime: str,
+        snippet: str,
+        content: str,
+        tags: strArr,
+      }),
+    )
     .optional(),
   skills: z.array(loose({ category: str, skills: strArr })).optional(),
-  resumes: z.array(loose({ title: str, filename: str, summary: str, pdfUrl: str, skills: strArr })).optional(),
+  resumes: z
+    .array(loose({ title: str, filename: str, summary: str, pdfUrl: str, skills: strArr }))
+    .optional(),
   about: loose({ avatarUrl: str }).optional(),
   metadata: loose({ timestamp: str }).optional(),
 });
@@ -145,7 +160,8 @@ export function makeIdFactory(taken: Iterable<string> = []) {
 
 /** Resume PDFs in the backup are embedded data URLs; they are migrated to /resume/<file>. */
 export const LEGACY_RESUME_FILES: Record<string, string> = {
-  'Dubbaka Sathwik Full Stack Developer Intern Resume.pdf': '/resume/Dubbaka_Sathwik_Full_Stack_Developer_Intern_Resume.pdf',
+  'Dubbaka Sathwik Full Stack Developer Intern Resume.pdf':
+    '/resume/Dubbaka_Sathwik_Full_Stack_Developer_Intern_Resume.pdf',
   'DubbakaSathwik_CV.pdf': '/resume/DubbakaSathwik_CV.pdf',
 };
 
@@ -225,7 +241,8 @@ export function fromLegacyBackup(raw: unknown, base: SiteContent): SiteContent {
       content: b.content,
       tags: b.tags,
     }));
-  if (j.skills) s.skills.items = j.skills.map((g) => ({ id: id('s', g.category), cat: g.category, items: g.skills }));
+  if (j.skills)
+    s.skills.items = j.skills.map((g) => ({ id: id('s', g.category), cat: g.category, items: g.skills }));
   if (j.resumes)
     s.resume.items = j.resumes.map((r) => ({
       id: id('r', r.title),

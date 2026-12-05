@@ -12,7 +12,13 @@ export const revalidate = 3600;
 export const dynamicParams = true;
 
 type Params = { kind: string; slug: string };
-const KIND_TO_DETAIL: Record<DetailKind, Detail['kind']> = { projects: 'proj', events: 'ev', creative: 'cre', achievements: 'cert', blog: 'blog' };
+const KIND_TO_DETAIL: Record<DetailKind, Detail['kind']> = {
+  projects: 'proj',
+  events: 'ev',
+  creative: 'cre',
+  achievements: 'cert',
+  blog: 'blog',
+};
 
 async function resolve(p: Params) {
   if (!isDetailKind(p.kind)) return null;
@@ -43,7 +49,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: e.seoTitle,
     description: e.desc,
     alternates: { canonical: path },
-    openGraph: { type: r.kind === 'blog' ? 'article' : 'website', title: e.seoTitle, description: e.desc, url: path, ...(e.image ? { images: [{ url: e.image, alt: e.alt }] } : {}) },
+    openGraph: {
+      type: r.kind === 'blog' ? 'article' : 'website',
+      title: e.seoTitle,
+      description: e.desc,
+      url: path,
+      ...(e.image ? { images: [{ url: e.image, alt: e.alt }] } : {}),
+    },
     twitter: { card: e.image ? 'summary_large_image' : 'summary', title: e.seoTitle, description: e.desc },
   };
 }
@@ -55,12 +67,19 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const { content, list, i, entry } = r;
   const d = list[i]!;
   const nb = (x: Detail | undefined) =>
-    x && x.href && x.id !== d.id ? { title: x.title, href: x.href, meta: x.meta, kicker: x.kicker, lead: x.lead } : null;
+    x && x.href && x.id !== d.id
+      ? { title: x.title, href: x.href, meta: x.meta, kicker: x.kicker, lead: x.lead }
+      : null;
   const n = list.length;
-  const more = [1, 2, 3].map((k) => nb(list[(i + k) % n])).filter((x): x is NonNullable<typeof x> => Boolean(x));
+  const more = [1, 2, 3]
+    .map((k) => nb(list[(i + k) % n]))
+    .filter((x): x is NonNullable<typeof x> => Boolean(x));
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(itemJsonLd(content, entry)) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: ldJson(itemJsonLd(content, entry)) }}
+      />
       <DetailPage
         d={d}
         slug={entry.slug}

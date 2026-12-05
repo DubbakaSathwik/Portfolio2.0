@@ -6,3 +6,4 @@ coverage/
 package-lock.json
 src/content/seed.json
 *.md
+src/bot/engine.js

@@ -21,10 +21,18 @@ let n = 0;
 export async function tokenFor(opts: { admin?: boolean; claims?: Record<string, unknown> } = {}) {
   const email = `user${Date.now()}-${n++}@example.test`;
   const password = 'Test-password-123';
-  const { localId } = await call<{ localId: string }>('accounts:signUp', { email, password, returnSecureToken: true });
+  const { localId } = await call<{ localId: string }>('accounts:signUp', {
+    email,
+    password,
+    returnSecureToken: true,
+  });
   const claims = { ...(opts.claims ?? {}), ...(opts.admin ? { admin: true } : {}) };
   if (Object.keys(claims).length) await adminAuth().setCustomUserClaims(localId, claims);
-  const { idToken } = await call<{ idToken: string }>('accounts:signInWithPassword', { email, password, returnSecureToken: true });
+  const { idToken } = await call<{ idToken: string }>('accounts:signInWithPassword', {
+    email,
+    password,
+    returnSecureToken: true,
+  });
   return { token: idToken, uid: localId, email };
 }
 

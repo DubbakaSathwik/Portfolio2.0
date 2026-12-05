@@ -47,27 +47,34 @@ export function buildPrompt(r: AiRequest): string {
 
 export async function suggest(r: AiRequest): Promise<string[]> {
   const e = env();
-  if (!e.GEMINI_API_KEY) throw new ApiError('NOT_CONFIGURED', 'AI is not connected yet. Add a Gemini API key in the site settings.');
+  if (!e.GEMINI_API_KEY)
+    throw new ApiError(
+      'NOT_CONFIGURED',
+      'AI is not connected yet. Add a Gemini API key in the site settings.',
+    );
   let res: Response;
   try {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${e.GEMINI_MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': e.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: buildPrompt(r) }] }],
-        generationConfig: {
-          temperature: 0.8,
-          maxOutputTokens: 2_048,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: { options: { type: 'ARRAY', items: { type: 'STRING' } } },
-            required: ['options'],
+    res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${e.GEMINI_MODEL}:generateContent`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': e.GEMINI_API_KEY },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: buildPrompt(r) }] }],
+          generationConfig: {
+            temperature: 0.8,
+            maxOutputTokens: 2_048,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: { options: { type: 'ARRAY', items: { type: 'STRING' } } },
+              required: ['options'],
+            },
           },
-        },
-      }),
-      signal: AbortSignal.timeout(25_000),
-    });
+        }),
+        signal: AbortSignal.timeout(25_000),
+      },
+    );
   } catch (err) {
     log.error('ai.unreachable', err);
     throw new ApiError('UPSTREAM_FAILED', 'The AI service did not respond. Try again in a moment.');
@@ -76,10 +83,14 @@ export async function suggest(r: AiRequest): Promise<string[]> {
     log.warn('ai.rejected', { status: res.status });
     throw new ApiError(
       'UPSTREAM_FAILED',
-      res.status === 429 ? 'The AI quota is used up for now. Try again later.' : 'The AI service returned an error.',
+      res.status === 429
+        ? 'The AI quota is used up for now. Try again later.'
+        : 'The AI service returned an error.',
     );
   }
-  const body = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+  const body = (await res.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
   const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
   try {
     return outSchema.parse(JSON.parse(text)).options.map((o) => o.trim());

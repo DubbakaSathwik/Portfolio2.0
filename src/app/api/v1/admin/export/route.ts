@@ -35,9 +35,20 @@ export const GET = adminRoute('content.export', {}, async (req, admin) => {
               ? buildSitemap(c)
               : buildLlms(c);
   const [type, ext] = TYPES[format];
-  const name = format === 'robots' ? 'robots.txt' : format === 'sitemap' ? 'sitemap.xml' : format === 'llms' ? 'llms.txt' : `portfolio-${new Date().toISOString().slice(0, 10)}.${ext}`;
+  const name =
+    format === 'robots'
+      ? 'robots.txt'
+      : format === 'sitemap'
+        ? 'sitemap.xml'
+        : format === 'llms'
+          ? 'llms.txt'
+          : `portfolio-${new Date().toISOString().slice(0, 10)}.${ext}`;
   await activity.record(admin, 'content.export', format);
   return new Response(body, {
-    headers: { 'content-type': `${type}; charset=utf-8`, 'content-disposition': `attachment; filename="${name}"`, 'cache-control': 'no-store' },
+    headers: {
+      'content-type': `${type}; charset=utf-8`,
+      'content-disposition': `attachment; filename="${name}"`,
+      'cache-control': 'no-store',
+    },
   });
 });

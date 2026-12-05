@@ -14,7 +14,11 @@ export type Migration = { id: string; description: string; up: (db: Db) => Promi
 
 async function ensureCollection(db: Db, name: string, validator: object): Promise<'created' | 'updated'> {
   const exists = (await db.listCollections({ name }, { nameOnly: true }).toArray()).length > 0;
-  const opts = { validator: { $jsonSchema: validator }, validationLevel: 'strict' as const, validationAction: 'error' as const };
+  const opts = {
+    validator: { $jsonSchema: validator },
+    validationLevel: 'strict' as const,
+    validationAction: 'error' as const,
+  };
   if (!exists) {
     await db.createCollection(name, opts);
     return 'created';
@@ -29,7 +33,8 @@ export const MIGRATIONS: Migration[] = [
     description: 'Create collections with $jsonSchema validators and indexes',
     async up(db) {
       const out: string[] = [];
-      for (const [name, v] of Object.entries(VALIDATORS)) out.push(`${name}:${await ensureCollection(db, name, v)}`);
+      for (const [name, v] of Object.entries(VALIDATORS))
+        out.push(`${name}:${await ensureCollection(db, name, v)}`);
       for (const [name, specs] of Object.entries(INDEXES)) {
         for (const s of specs) {
           await db.collection(name).createIndex(s.key, {
@@ -54,7 +59,15 @@ export const MIGRATIONS: Migration[] = [
       for (const id of ['draft', 'published'] as const) {
         const r = await c.updateOne(
           { _id: id },
-          { $setOnInsert: { version: 1, data, updatedAt: now, updatedBy: 'system:migration', ...(id === 'published' ? { publishedAt: now } : {}) } },
+          {
+            $setOnInsert: {
+              version: 1,
+              data,
+              updatedAt: now,
+              updatedBy: 'system:migration',
+              ...(id === 'published' ? { publishedAt: now } : {}),
+            },
+          },
           { upsert: true },
         );
         res.push(`${id}:${r.upsertedCount ? 'inserted' : 'kept'}`);
@@ -64,7 +77,8 @@ export const MIGRATIONS: Migration[] = [
   },
   {
     id: '0003_design_fields_and_message_phone',
-    description: 'Backfill new design fields in content and restore points; allow an optional phone on messages',
+    description:
+      'Backfill new design fields in content and restore points; allow an optional phone on messages',
     async up(db) {
       await ensureCollection(db, 'messages', VALIDATORS.messages!);
       let changed = 0;
@@ -86,9 +100,12 @@ export const MIGRATIONS: Migration[] = [
 export async function runMigrations(db: Db, opts: { dryRun?: boolean; log?: (m: string) => void } = {}) {
   const log = opts.log ?? (() => {});
   const ids = MIGRATIONS.map((m) => m.id);
-  if (new Set(ids).size !== ids.length || [...ids].sort().join() !== ids.join()) throw new Error('Migrations must be unique and ordered');
+  if (new Set(ids).size !== ids.length || [...ids].sort().join() !== ids.join())
+    throw new Error('Migrations must be unique and ordered');
   // The tracking collection itself is created by 0001; reading it before is fine (empty result).
-  const applied = new Set((await db.collection<{ _id: string }>('_migrations').find({}).toArray()).map((d) => d._id));
+  const applied = new Set(
+    (await db.collection<{ _id: string }>('_migrations').find({}).toArray()).map((d) => d._id),
+  );
   const pending = MIGRATIONS.filter((m) => !applied.has(m.id));
   if (opts.dryRun) {
     for (const m of pending) log(`would apply ${m.id}: ${m.description}`);
@@ -97,11 +114,9 @@ export async function runMigrations(db: Db, opts: { dryRun?: boolean; log?: (m: 
   const done: string[] = [];
   for (const m of pending) {
     const detail = await m.up(db);
-    await db.collection<{ _id: string; appliedAt: Date }>('_migrations').updateOne(
-      { _id: m.id },
-      { $setOnInsert: { appliedAt: new Date() } },
-      { upsert: true },
-    );
+    await db
+      .collection<{ _id: string; appliedAt: Date }>('_migrations')
+      .updateOne({ _id: m.id }, { $setOnInsert: { appliedAt: new Date() } }, { upsert: true });
     log(`applied ${m.id} (${detail})`);
     done.push(m.id);
   }

@@ -65,7 +65,7 @@ const BLOG_ART = [
   ['#2F4A3A', '#D9EAC9'],
   ['#25343F', '#BFC9D1'],
 ] as const;
-const pick = <T,>(arr: readonly T[], i: number): T => arr[((i % arr.length) + arr.length) % arr.length]!;
+const pick = <T>(arr: readonly T[], i: number): T => arr[((i % arr.length) + arr.length) % arr.length]!;
 
 /** Short uppercase word for poster-style art: the first meaningful word of the title. */
 export function artWord(title: string, max = 7): string {
@@ -161,7 +161,14 @@ export type BlogCard = {
   fg: string;
   href: string;
 };
-export type ResumeView = { id: string; title: string; note: string; summary: string; file: string; fileName: string };
+export type ResumeView = {
+  id: string;
+  title: string;
+  note: string;
+  summary: string;
+  file: string;
+  fileName: string;
+};
 export type Detail = {
   kind: 'proj' | 'cre' | 'jour' | 'ev' | 'cert' | 'blog';
   id: string;
@@ -315,13 +322,17 @@ export function buildView(c: SiteContent) {
       meta: asList([p.year, p.status]).join(' · '),
       lead: parseRich(p.summary),
       blocks: blocksOf(p.long, 'Overview'),
-      facts: asList([p.cat && 'Category', p.year && 'Year', p.status && 'Status'])
-        .map((k) => ({ k, v: k === 'Category' ? p.cat : k === 'Year' ? p.year : p.status })),
+      facts: asList([p.cat && 'Category', p.year && 'Year', p.status && 'Status']).map((k) => ({
+        k,
+        v: k === 'Category' ? p.cat : k === 'Year' ? p.year : p.status,
+      })),
       chipsTitle: 'Tech stack',
       chips: p.tech,
       links: [
         ...(p.demo ? [{ label: 'Live demo', href: p.demo, cls: 'md-btn pri' }] : []),
-        ...(p.github ? [{ label: 'View on GitHub', href: p.github, cls: p.demo ? 'md-btn' : 'md-btn pri' }] : []),
+        ...(p.github
+          ? [{ label: 'View on GitHub', href: p.github, cls: p.demo ? 'md-btn' : 'md-btn pri' }]
+          : []),
       ],
       shots: p.shots,
       word: artWord(p.title, 12),
@@ -451,7 +462,8 @@ export function buildView(c: SiteContent) {
     { n: S.journey.items.length, label: 'Journey milestones', id: 'journey' },
   ];
   const links = S.contact.fields.links;
-  const linkTo = (label: string) => links.find((l) => l.label.toLowerCase().startsWith(label.toLowerCase()))?.url ?? '';
+  const linkTo = (label: string) =>
+    links.find((l) => l.label.toLowerCase().startsWith(label.toLowerCase()))?.url ?? '';
   const github = linkTo('GitHub');
   const ghUser = github.match(/github\.com\/([\w.-]+)/i)?.[1] ?? 'github';
   const ghRepos = S.projects.items.map((p, i) => ({

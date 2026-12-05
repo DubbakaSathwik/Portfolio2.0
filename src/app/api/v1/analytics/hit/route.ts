@@ -19,4 +19,6 @@ export const POST = route('analytics.hit', async (req) => {
   return new Response(null, { status: 204 });
 });
 
-export const GET = route('analytics.hit', async () => json({ error: { code: 'BAD_REQUEST', message: 'Use POST.' } }, { status: 405 }));
+export const GET = route('analytics.hit', async () =>
+  json({ error: { code: 'BAD_REQUEST', message: 'Use POST.' } }, { status: 405 }),
+);

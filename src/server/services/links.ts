@@ -28,7 +28,16 @@ export function isPrivateAddress(ip: string): boolean {
   }
   const v = ip.toLowerCase();
   if (v.startsWith('::ffff:')) return isPrivateAddress(v.slice(7));
-  return v === '::' || v === '::1' || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe8') || v.startsWith('fe9') || v.startsWith('fea') || v.startsWith('feb');
+  return (
+    v === '::' ||
+    v === '::1' ||
+    v.startsWith('fc') ||
+    v.startsWith('fd') ||
+    v.startsWith('fe8') ||
+    v.startsWith('fe9') ||
+    v.startsWith('fea') ||
+    v.startsWith('feb')
+  );
 }
 
 async function publicHost(u: URL): Promise<boolean> {
@@ -48,7 +57,8 @@ export async function checkLink(raw: string): Promise<LinkResult> {
     return { url: raw, ok: false, status: null, note: 'Not a valid link' };
   }
   for (let hop = 0; hop <= 3; hop++) {
-    if (!(await publicHost(url))) return { url: raw, ok: false, status: null, note: 'Host not allowed or not found' };
+    if (!(await publicHost(url)))
+      return { url: raw, ok: false, status: null, note: 'Host not allowed or not found' };
     try {
       let r = await fetch(url, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(8_000) });
       if (r.status === 405 || r.status === 403 || r.status === 501)
@@ -58,7 +68,12 @@ export async function checkLink(raw: string): Promise<LinkResult> {
         continue;
       }
       await r.body?.cancel().catch(() => {});
-      return { url: raw, ok: r.status < 400, status: r.status, note: r.status < 400 ? 'OK' : `HTTP ${r.status}` };
+      return {
+        url: raw,
+        ok: r.status < 400,
+        status: r.status,
+        note: r.status < 400 ? 'OK' : `HTTP ${r.status}`,
+      };
     } catch {
       return { url: raw, ok: false, status: null, note: 'No response (timeout or connection error)' };
     }
@@ -69,6 +84,7 @@ export async function checkLink(raw: string): Promise<LinkResult> {
 export async function checkLinks(urls: string[]): Promise<LinkResult[]> {
   const unique = [...new Set(urls)].slice(0, 60);
   const out: LinkResult[] = [];
-  for (let i = 0; i < unique.length; i += 6) out.push(...(await Promise.all(unique.slice(i, i + 6).map(checkLink))));
+  for (let i = 0; i < unique.length; i += 6)
+    out.push(...(await Promise.all(unique.slice(i, i + 6).map(checkLink))));
   return out;
 }

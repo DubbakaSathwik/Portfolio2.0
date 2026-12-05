@@ -8,7 +8,9 @@ export const dynamic = 'force-dynamic';
 
 const schema = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('preview'), data: z.unknown() }).strict(),
-  z.object({ mode: z.enum(['replace', 'merge']), version: z.number().int().min(1), data: z.unknown() }).strict(),
+  z
+    .object({ mode: z.enum(['replace', 'merge']), version: z.number().int().min(1), data: z.unknown() })
+    .strict(),
 ]);
 
 /** REQ-110: preview first, then apply into the draft (a restore point is taken automatically). */

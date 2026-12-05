@@ -10,14 +10,24 @@ import { C, col, type ContentDoc } from './collections';
  */
 
 /** PUBLIC: the published content, or null if nothing has been published yet. */
-export async function getPublished(): Promise<{ data: SiteContent; version: number; publishedAt?: Date } | null> {
+export async function getPublished(): Promise<{
+  data: SiteContent;
+  version: number;
+  publishedAt?: Date;
+} | null> {
   const c = await col<ContentDoc>(C.content);
   const doc = await c.findOne({ _id: 'published' }, { projection: { data: 1, version: 1, publishedAt: 1 } });
   if (!doc) return null;
-  return { data: doc.data, version: doc.version, ...(doc.publishedAt ? { publishedAt: doc.publishedAt } : {}) };
+  return {
+    data: doc.data,
+    version: doc.version,
+    ...(doc.publishedAt ? { publishedAt: doc.publishedAt } : {}),
+  };
 }
 
-export async function getDraft(_admin: AdminContext): Promise<{ data: SiteContent; version: number; updatedAt: Date } | null> {
+export async function getDraft(
+  _admin: AdminContext,
+): Promise<{ data: SiteContent; version: number; updatedAt: Date } | null> {
   const c = await col<ContentDoc>(C.content);
   const doc = await c.findOne({ _id: 'draft' });
   return doc ? { data: doc.data, version: doc.version, updatedAt: doc.updatedAt } : null;
@@ -27,7 +37,11 @@ export async function getDraft(_admin: AdminContext): Promise<{ data: SiteConten
  * Saves the draft with optimistic concurrency: the write only succeeds if the stored version is
  * still `expectedVersion` (another tab or device may have saved meanwhile → 409).
  */
-export async function saveDraft(actor: Actor, data: SiteContent, expectedVersion: number): Promise<{ version: number }> {
+export async function saveDraft(
+  actor: Actor,
+  data: SiteContent,
+  expectedVersion: number,
+): Promise<{ version: number }> {
   const valid = siteContentSchema.parse(data);
   const c = await col<ContentDoc>(C.content);
   const res = await c.findOneAndUpdate(
@@ -38,7 +52,10 @@ export async function saveDraft(actor: Actor, data: SiteContent, expectedVersion
   if (!res) {
     const exists = await c.countDocuments({ _id: 'draft' }, { limit: 1 });
     if (!exists) throw new ApiError('NOT_FOUND', 'The draft does not exist yet. Run the migrations.');
-    throw new ApiError('CONFLICT', 'The content was changed somewhere else. Reload to get the latest version.');
+    throw new ApiError(
+      'CONFLICT',
+      'The content was changed somewhere else. Reload to get the latest version.',
+    );
   }
   return { version: res.version };
 }
@@ -47,7 +64,10 @@ export async function saveDraft(actor: Actor, data: SiteContent, expectedVersion
  * Copies the current draft to `published`. The draft's version must still be `draftVersion`
  * (what the user reviewed) so a concurrent edit is never published unseen.
  */
-export async function publishDraft(admin: AdminContext, draftVersion: number): Promise<{ version: number; publishedAt: Date }> {
+export async function publishDraft(
+  admin: AdminContext,
+  draftVersion: number,
+): Promise<{ version: number; publishedAt: Date }> {
   const c = await col<ContentDoc>(C.content);
   const draft = await c.findOne({ _id: 'draft' });
   if (!draft) throw new ApiError('NOT_FOUND', 'There is no draft to publish.');
@@ -57,14 +77,24 @@ export async function publishDraft(admin: AdminContext, draftVersion: number): P
   const publishedAt = new Date();
   await c.updateOne(
     { _id: 'published' },
-    { $set: { data, version: draft.version, updatedAt: publishedAt, updatedBy: actorName(admin), publishedAt } },
+    {
+      $set: {
+        data,
+        version: draft.version,
+        updatedAt: publishedAt,
+        updatedBy: actorName(admin),
+        publishedAt,
+      },
+    },
     { upsert: true },
   );
   return { version: draft.version, publishedAt };
 }
 
 /** Number of top-level differences between draft and published (for the Publish badge). */
-export async function changeSummary(_admin: AdminContext): Promise<{ draftVersion: number; publishedVersion: number | null; changed: string[] }> {
+export async function changeSummary(
+  _admin: AdminContext,
+): Promise<{ draftVersion: number; publishedVersion: number | null; changed: string[] }> {
   const c = await col<ContentDoc>(C.content);
   const [draft, pub] = await Promise.all([c.findOne({ _id: 'draft' }), c.findOne({ _id: 'published' })]);
   if (!draft) throw new ApiError('NOT_FOUND', 'There is no draft yet.');
@@ -81,6 +111,9 @@ export async function changeSummary(_admin: AdminContext): Promise<{ draftVersio
 /** Used by migrations and the weekly backup job. */
 export async function readBoth(): Promise<{ draft: ContentDoc | null; published: ContentDoc | null }> {
   const c = await col<ContentDoc>(C.content);
-  const [draft, published] = await Promise.all([c.findOne({ _id: 'draft' }), c.findOne({ _id: 'published' })]);
+  const [draft, published] = await Promise.all([
+    c.findOne({ _id: 'draft' }),
+    c.findOne({ _id: 'published' }),
+  ]);
   return { draft, published };
 }

@@ -32,13 +32,20 @@ afterEach(() => {
   resetEnvCache();
 });
 
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+const PNG = new Uint8Array([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52,
+]);
 const PDF = new TextEncoder().encode('%PDF-1.5\n%test\n');
 
 describe('media (Netlify Blobs; local folder driver in tests)', () => {
   let key = '';
   it('uploads a PNG, stores metadata and serves it with safe headers', async () => {
-    const r = await call(media.POST, { method: 'POST', headers: { ...H, 'content-type': 'image/png' }, raw: PNG, path: '/api/v1/admin/media?name=../../evil name.png&alt=Screenshot' });
+    const r = await call(media.POST, {
+      method: 'POST',
+      headers: { ...H, 'content-type': 'image/png' },
+      raw: PNG,
+      path: '/api/v1/admin/media?name=../../evil name.png&alt=Screenshot',
+    });
     expect(r.status).toBe(201);
     key = String(r.json.key);
     expect(key).toMatch(/^img\/\d{4}\/\d{2}\/[a-f0-9]{24}\.png$/); // server-generated key, user name not used
@@ -51,12 +58,17 @@ describe('media (Netlify Blobs; local folder driver in tests)', () => {
     expect(s.headers.get('cache-control')).toContain('immutable');
   });
   it('accepts a PDF', async () => {
-    const r = await call(media.POST, { method: 'POST', headers: { ...H, 'content-type': 'application/pdf' }, raw: PDF });
+    const r = await call(media.POST, {
+      method: 'POST',
+      headers: { ...H, 'content-type': 'application/pdf' },
+      raw: PDF,
+    });
     expect(r.status).toBe(201);
     expect(String(r.json.key)).toMatch(/^doc\/.+\.pdf$/);
   });
   it('rejects SVG/HTML, mismatched magic bytes, empty and oversized files', async () => {
-    const up = (type: string, raw: BodyInit) => call(media.POST, { method: 'POST', headers: { ...H, 'content-type': type }, raw });
+    const up = (type: string, raw: BodyInit) =>
+      call(media.POST, { method: 'POST', headers: { ...H, 'content-type': type }, raw });
     expect((await up('image/svg+xml', '<svg onload=alert(1)>')).status).toBe(415);
     expect((await up('text/html', '<script>')).status).toBe(415);
     expect((await up('image/png', PDF)).status).toBe(415); // PDF bytes labelled as PNG
@@ -68,31 +80,72 @@ describe('media (Netlify Blobs; local folder driver in tests)', () => {
     expect((l.json.items as unknown[]).length).toBe(2);
     for (const k of [['..', '..', 'package.json'], ['img', '2026', '01', 'nope.png'], ['img']])
       expect((await call(serve.GET, { params: { key: k } })).status, k.join('/')).toBe(404);
-    expect((await call(mediaKey.DELETE, { method: 'DELETE', headers: H, params: { key: key.split('/') } })).status).toBe(204);
+    expect(
+      (await call(mediaKey.DELETE, { method: 'DELETE', headers: H, params: { key: key.split('/') } })).status,
+    ).toBe(204);
     expect((await call(serve.GET, { params: { key: key.split('/') } })).status).toBe(404);
-    expect((await call(mediaKey.DELETE, { method: 'DELETE', headers: H, params: { key: key.split('/') } })).status).toBe(404);
+    expect(
+      (await call(mediaKey.DELETE, { method: 'DELETE', headers: H, params: { key: key.split('/') } })).status,
+    ).toBe(404);
   });
 });
 
 describe('notes', () => {
   it('creates, updates, lists (pinned first) and deletes notes', async () => {
-    const base = { type: 'Reminder', title: 'Submit sitemap', body: 'In Search Console', tags: ['SEO'], pin: false, done: false, due: '2026-12-08T18:00:00Z' };
+    const base = {
+      type: 'Reminder',
+      title: 'Submit sitemap',
+      body: 'In Search Console',
+      tags: ['SEO'],
+      pin: false,
+      done: false,
+      due: '2026-12-08T18:00:00Z',
+    };
     const a = await call(notes.POST, { method: 'POST', headers: H, body: base });
     expect(a.status).toBe(201);
-    const b = await call(notes.POST, { method: 'POST', headers: H, body: { ...base, type: 'Note', title: 'Pinned', pin: true, due: null } });
+    const b = await call(notes.POST, {
+      method: 'POST',
+      headers: H,
+      body: { ...base, type: 'Note', title: 'Pinned', pin: true, due: null },
+    });
     const list = await call(notes.GET, { headers: H });
     expect((list.json.items as Array<{ title: string }>)[0]!.title).toBe('Pinned');
-    const u = await call(note.PATCH, { method: 'PATCH', headers: H, params: { id: a.json.id }, body: { done: true } });
+    const u = await call(note.PATCH, {
+      method: 'PATCH',
+      headers: H,
+      params: { id: a.json.id },
+      body: { done: true },
+    });
     expect(u.json).toMatchObject({ done: true, title: 'Submit sitemap', due: '2026-12-08T18:00:00.000Z' });
-    expect((await call(note.PATCH, { method: 'PATCH', headers: H, params: { id: a.json.id }, body: { owner: 'x' } })).status).toBe(400);
-    expect((await call(notes.POST, { method: 'POST', headers: H, body: { ...base, type: 'Task' } })).status).toBe(400);
-    expect((await call(note.DELETE, { method: 'DELETE', headers: H, params: { id: b.json.id } })).status).toBe(204);
-    expect((await call(note.DELETE, { method: 'DELETE', headers: H, params: { id: b.json.id } })).status).toBe(404);
+    expect(
+      (
+        await call(note.PATCH, {
+          method: 'PATCH',
+          headers: H,
+          params: { id: a.json.id },
+          body: { owner: 'x' },
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await call(notes.POST, { method: 'POST', headers: H, body: { ...base, type: 'Task' } })).status,
+    ).toBe(400);
+    expect(
+      (await call(note.DELETE, { method: 'DELETE', headers: H, params: { id: b.json.id } })).status,
+    ).toBe(204);
+    expect(
+      (await call(note.DELETE, { method: 'DELETE', headers: H, params: { id: b.json.id } })).status,
+    ).toBe(404);
   });
 });
 
 describe('AI suggestions (Gemini stubbed at the HTTP boundary)', () => {
-  const req = { field: 'Card summary', section: 'Projects › INTELLI-Query', current: 'A BI tool', kind: 'rich' };
+  const req = {
+    field: 'Card summary',
+    section: 'Projects › INTELLI-Query',
+    current: 'A BI tool',
+    kind: 'rich',
+  };
   it('is honest when no key is configured (503 NOT_CONFIGURED)', async () => {
     const r = await call(ai.POST, { method: 'POST', headers: H, body: req });
     expect(r.status).toBe(503);
@@ -104,7 +157,12 @@ describe('AI suggestions (Gemini stubbed at the HTTP boundary)', () => {
     const s = stubFetch([
       {
         match: /generativelanguage\.googleapis\.com/,
-        respond: () => ok({ candidates: [{ content: { parts: [{ text: JSON.stringify({ options: ['One', 'Two', 'Three'] }) }] } }] }),
+        respond: () =>
+          ok({
+            candidates: [
+              { content: { parts: [{ text: JSON.stringify({ options: ['One', 'Two', 'Three'] }) }] } },
+            ],
+          }),
       },
     ]);
     restore = s.restore;
@@ -116,13 +174,20 @@ describe('AI suggestions (Gemini stubbed at the HTTP boundary)', () => {
   it('maps provider errors and unreadable answers to safe 502s', async () => {
     process.env.GEMINI_API_KEY = 'test-gemini-key';
     resetEnvCache();
-    const s = stubFetch([{ match: /generativelanguage/, respond: () => new Response('quota', { status: 429 }) }]);
+    const s = stubFetch([
+      { match: /generativelanguage/, respond: () => new Response('quota', { status: 429 }) },
+    ]);
     restore = s.restore;
     const r = await call(ai.POST, { method: 'POST', headers: H, body: req });
     expect(r.status).toBe(502);
     expect(r.json.error?.message).toMatch(/quota/i);
     s.restore();
-    const s2 = stubFetch([{ match: /generativelanguage/, respond: () => ok({ candidates: [{ content: { parts: [{ text: 'not json' }] } }] }) }]);
+    const s2 = stubFetch([
+      {
+        match: /generativelanguage/,
+        respond: () => ok({ candidates: [{ content: { parts: [{ text: 'not json' }] } }] }),
+      },
+    ]);
     restore = s2.restore;
     expect((await call(ai.POST, { method: 'POST', headers: H, body: req })).status).toBe(502);
   });
@@ -137,14 +202,27 @@ describe('backups', () => {
     expect(items.at(-1)).toMatch(/^weekly\/\d{4}-\d{2}-\d{2}\.json$/);
     const d = await call(backups.GET, { headers: H, path: `/api/v1/admin/backups?key=${items.at(-1)}` });
     expect(JSON.parse(d.text)).toMatchObject({ app: 'dubbakasathwik-portfolio-cms', version: 2 });
-    expect((await call(backups.GET, { headers: H, path: '/api/v1/admin/backups?key=../../.env' })).status).toBe(404);
+    expect(
+      (await call(backups.GET, { headers: H, path: '/api/v1/admin/backups?key=../../.env' })).status,
+    ).toBe(404);
   });
   it('the scheduled endpoint requires CRON_SECRET (constant-time compare)', async () => {
     expect((await call(internal.POST, { method: 'POST' })).status).toBe(401);
     process.env.CRON_SECRET = 'c'.repeat(40);
-    expect((await call(internal.POST, { method: 'POST', headers: { authorization: `Bearer ${'d'.repeat(40)}` } })).status).toBe(401);
-    expect((await call(internal.POST, { method: 'POST', headers: { authorization: `Bearer ${'c'.repeat(40)}` } })).status).toBe(201);
-    const acts = await (await testDb()).collection('activity').find({ action: 'backup.weekly', actor: 'system:weekly-backup' }).toArray();
+    expect(
+      (await call(internal.POST, { method: 'POST', headers: { authorization: `Bearer ${'d'.repeat(40)}` } }))
+        .status,
+    ).toBe(401);
+    expect(
+      (await call(internal.POST, { method: 'POST', headers: { authorization: `Bearer ${'c'.repeat(40)}` } }))
+        .status,
+    ).toBe(201);
+    const acts = await (
+      await testDb()
+    )
+      .collection('activity')
+      .find({ action: 'backup.weekly', actor: 'system:weekly-backup' })
+      .toArray();
     expect(acts.length).toBe(1);
   });
 });
@@ -153,17 +231,30 @@ describe('maintenance', () => {
   it('health reports services without exposing secret values', async () => {
     const r = await call(adminHealth.GET, { headers: H });
     expect(r.status).toBe(200);
-    expect(r.json).toMatchObject({ database: 'up', storage: 'ok', integrations: { email: false, telegram: false, ai: false, turnstile: true, storage: 'fs' } });
+    expect(r.json).toMatchObject({
+      database: 'up',
+      storage: 'ok',
+      integrations: { email: false, telegram: false, ai: false, turnstile: true, storage: 'fs' },
+    });
     expect(r.text).not.toMatch(/mongodb:\/\/|1x0000|test-ip-hash/);
   });
   it('link checker refuses private and local addresses without fetching them', async () => {
-    const r = await call(links.POST, { method: 'POST', headers: H, body: { urls: ['http://127.0.0.1:9099/', 'http://169.254.169.254/latest/meta-data', 'http://localhost/'] } });
+    const r = await call(links.POST, {
+      method: 'POST',
+      headers: H,
+      body: {
+        urls: ['http://127.0.0.1:9099/', 'http://169.254.169.254/latest/meta-data', 'http://localhost/'],
+      },
+    });
     expect(r.status).toBe(200);
     for (const x of r.json.results as Array<{ ok: boolean; note: string }>) {
       expect(x.ok).toBe(false);
       expect(x.note).toMatch(/not allowed/);
     }
-    expect((await call(links.POST, { method: 'POST', headers: H, body: { urls: ['javascript:alert(1)'] } })).status).toBe(400);
+    expect(
+      (await call(links.POST, { method: 'POST', headers: H, body: { urls: ['javascript:alert(1)'] } }))
+        .status,
+    ).toBe(400);
   });
 });
 
@@ -179,9 +270,18 @@ describe('architecture rule: only repositories touch MongoDB', () => {
     };
     walk('src');
     const offenders = files.filter((f) => {
-      if (f.startsWith('src/server/repositories/') || f.startsWith('src/server/migrations/') || f === 'src/server/db/mongo.ts') return false;
+      if (
+        f.startsWith('src/server/repositories/') ||
+        f.startsWith('src/server/migrations/') ||
+        f === 'src/server/db/mongo.ts'
+      )
+        return false;
       const s = readFileSync(f, 'utf8');
-      return /from ['"](mongodb|@\/server\/db\/mongo|\.\.?\/(\.\.\/)*db\/mongo|@\/server\/repositories\/collections|\.\.?\/repositories\/collections)['"]/.test(s) && !/import type/.test(s.match(/.*(mongodb|collections).*/)?.[0] ?? '');
+      return (
+        /from ['"](mongodb|@\/server\/db\/mongo|\.\.?\/(\.\.\/)*db\/mongo|@\/server\/repositories\/collections|\.\.?\/repositories\/collections)['"]/.test(
+          s,
+        ) && !/import type/.test(s.match(/.*(mongodb|collections).*/)?.[0] ?? '')
+      );
     });
     expect(offenders).toEqual([]);
   });

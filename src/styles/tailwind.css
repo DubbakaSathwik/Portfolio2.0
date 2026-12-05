@@ -5,15 +5,15 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 @theme {
-  --color-field: #EAEFEF;
-  --color-surface: #F7F9F9;
-  --color-rail: #BFC9D1;
-  --color-ink: #25343F;
-  --color-ink-2: #4C5D6A;
-  --color-muted: #66778A;
-  --color-accent: #FF9B51;
-  --color-accent-deep: #B85A17;
-  --color-screen: #1B2731;
+  --color-field: #eaefef;
+  --color-surface: #f7f9f9;
+  --color-rail: #bfc9d1;
+  --color-ink: #25343f;
+  --color-ink-2: #4c5d6a;
+  --color-muted: #66778a;
+  --color-accent: #ff9b51;
+  --color-accent-deep: #b85a17;
+  --color-screen: #1b2731;
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;

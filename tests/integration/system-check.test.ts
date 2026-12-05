@@ -13,11 +13,24 @@ beforeAll(async () => {
 });
 afterEach(() => {
   restore();
-  for (const k of ['RESEND_API_KEY', 'MAIL_FROM', 'MAIL_TO', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'GEMINI_API_KEY', 'CRON_SECRET', 'NEXT_PUBLIC_TURNSTILE_SITE_KEY']) delete process.env[k];
+  for (const k of [
+    'RESEND_API_KEY',
+    'MAIL_FROM',
+    'MAIL_TO',
+    'TELEGRAM_BOT_TOKEN',
+    'TELEGRAM_CHAT_ID',
+    'GEMINI_API_KEY',
+    'CRON_SECRET',
+    'NEXT_PUBLIC_TURNSTILE_SITE_KEY',
+  ])
+    delete process.env[k];
   resetEnvCache();
 });
 
-type Res = { summary: Record<string, number>; results: Array<{ id: string; status: string; detail: string; fix: string[] }> };
+type Res = {
+  summary: Record<string, number>;
+  results: Array<{ id: string; status: string; detail: string; fix: string[] }>;
+};
 const byId = (r: Res, id: string) => r.results.find((x) => x.id === id)!;
 // Static files are HEAD-checked against SITE_URL; answer 200 for them in tests.
 const SITE = { match: /^http:\/\/localhost:3000\//, respond: () => new Response(null, { status: 200 }) };
@@ -28,7 +41,13 @@ describe('system check', () => {
   });
 
   it('runs every check and explains unconfigured services without exposing secrets', async () => {
-    const s = stubFetch([SITE, { match: /challenges\.cloudflare\.com/, respond: () => ok({ success: false, 'error-codes': ['invalid-input-response'] }) }]);
+    const s = stubFetch([
+      SITE,
+      {
+        match: /challenges\.cloudflare\.com/,
+        respond: () => ok({ success: false, 'error-codes': ['invalid-input-response'] }),
+      },
+    ]);
     restore = s.restore;
     const r = await call(sc.POST, { method: 'POST', headers: H, body: {} });
     expect(r.status).toBe(200);
@@ -50,7 +69,15 @@ describe('system check', () => {
   });
 
   it('detects a rejected key, a wrong model and a broken Telegram chat', async () => {
-    Object.assign(process.env, { RESEND_API_KEY: 're_bad', MAIL_FROM: 'P <hi@dubbakasathwik.in>', MAIL_TO: 'o@example.com', TELEGRAM_BOT_TOKEN: '1:abc', TELEGRAM_CHAT_ID: '42', GEMINI_API_KEY: 'g', CRON_SECRET: 'c'.repeat(40) });
+    Object.assign(process.env, {
+      RESEND_API_KEY: 're_bad',
+      MAIL_FROM: 'P <hi@dubbakasathwik.in>',
+      MAIL_TO: 'o@example.com',
+      TELEGRAM_BOT_TOKEN: '1:abc',
+      TELEGRAM_CHAT_ID: '42',
+      GEMINI_API_KEY: 'g',
+      CRON_SECRET: 'c'.repeat(40),
+    });
     resetEnvCache();
     const s = stubFetch([
       SITE,
@@ -60,7 +87,13 @@ describe('system check', () => {
       { match: /generativelanguage/, respond: () => new Response('{}', { status: 404 }) },
     ]);
     restore = s.restore;
-    const res = (await call(sc.POST, { method: 'POST', headers: H, body: { checks: ['email', 'telegram', 'gemini', 'cron'] } })).json as unknown as Res;
+    const res = (
+      await call(sc.POST, {
+        method: 'POST',
+        headers: H,
+        body: { checks: ['email', 'telegram', 'gemini', 'cron'] },
+      })
+    ).json as unknown as Res;
     expect(res.results).toHaveLength(4);
     expect(byId(res, 'email')).toMatchObject({ status: 'fail' });
     expect(byId(res, 'telegram').detail).toMatch(/@wilder_bot/);
@@ -72,14 +105,22 @@ describe('system check', () => {
   });
 
   it('flags content references to missing files', async () => {
-    const s = stubFetch([{ match: /^http:\/\/localhost:3000\//, respond: (url) => new Response(null, { status: url.includes('static_asset_projects_0') ? 404 : 200 }) }]);
+    const s = stubFetch([
+      {
+        match: /^http:\/\/localhost:3000\//,
+        respond: (url) => new Response(null, { status: url.includes('static_asset_projects_0') ? 404 : 200 }),
+      },
+    ]);
     restore = s.restore;
-    const res = (await call(sc.POST, { method: 'POST', headers: H, body: { checks: ['media-refs'] } })).json as unknown as Res;
+    const res = (await call(sc.POST, { method: 'POST', headers: H, body: { checks: ['media-refs'] } }))
+      .json as unknown as Res;
     expect(byId(res, 'media-refs').status).toBe('fail');
     expect(byId(res, 'media-refs').detail).toMatch(/INTELLI-Query/);
   });
 
   it('rejects unknown check ids', async () => {
-    expect((await call(sc.POST, { method: 'POST', headers: H, body: { checks: ['nope'] } })).status).toBe(400);
+    expect((await call(sc.POST, { method: 'POST', headers: H, body: { checks: ['nope'] } })).status).toBe(
+      400,
+    );
   });
 });

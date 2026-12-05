@@ -10,7 +10,11 @@ import type { DeliveryState } from '@/lib/records';
  */
 
 /** Email via Resend (https://resend.com/docs/api-reference/emails/send-email). Plain text only. */
-export async function sendEmail(msg: { subject: string; text: string; replyTo?: string }): Promise<DeliveryState> {
+export async function sendEmail(msg: {
+  subject: string;
+  text: string;
+  replyTo?: string;
+}): Promise<DeliveryState> {
   const e = env();
   if (!e.RESEND_API_KEY || !e.MAIL_FROM || !e.MAIL_TO) return 'skipped';
   try {
@@ -46,7 +50,11 @@ export async function sendTelegram(text: string): Promise<DeliveryState> {
     const r = await fetch(`https://api.telegram.org/bot${e.TELEGRAM_BOT_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: e.TELEGRAM_CHAT_ID, text: text.slice(0, 4000), disable_web_page_preview: true }),
+      body: JSON.stringify({
+        chat_id: e.TELEGRAM_CHAT_ID,
+        text: text.slice(0, 4000),
+        disable_web_page_preview: true,
+      }),
       signal: AbortSignal.timeout(8_000),
     });
     if (r.ok) return 'sent';

@@ -23,7 +23,9 @@ if (process.env.FIREBASE_AUTH_EMULATOR_HOST) {
 } else if (raw) {
   const json = raw.trim().startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
   const sa = JSON.parse(json) as { project_id: string; client_email: string; private_key: string };
-  initializeApp({ credential: cert({ projectId: sa.project_id, clientEmail: sa.client_email, privateKey: sa.private_key }) });
+  initializeApp({
+    credential: cert({ projectId: sa.project_id, clientEmail: sa.client_email, privateKey: sa.private_key }),
+  });
 } else {
   console.error('Set FIREBASE_SERVICE_ACCOUNT (or FIREBASE_AUTH_EMULATOR_HOST for local testing).');
   process.exit(1);
@@ -39,4 +41,6 @@ if (revoke) delete claims.admin;
 else claims.admin = true;
 await auth.setCustomUserClaims(user.uid, claims);
 if (revoke) await auth.revokeRefreshTokens(user.uid);
-console.info(`${revoke ? 'Revoked' : 'Granted'} admin for uid ${user.uid}. Sign out and in again to refresh the token.`);
+console.info(
+  `${revoke ? 'Revoked' : 'Granted'} admin for uid ${user.uid}. Sign out and in again to refresh the token.`,
+);

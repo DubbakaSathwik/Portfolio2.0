@@ -7,7 +7,9 @@ import { activity, snapshots } from '@/server/repositories/records';
 
 export const dynamic = 'force-dynamic';
 
-export const GET = adminRoute('snapshots.list', {}, async (_req, admin) => json({ items: await snapshots.list(admin) }));
+export const GET = adminRoute('snapshots.list', {}, async (_req, admin) =>
+  json({ items: await snapshots.list(admin) }),
+);
 
 const schema = z.object({ reason: z.string().trim().min(1).max(120) }).strict();
 

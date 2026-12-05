@@ -2,7 +2,11 @@ import { chromium } from 'playwright';
 const O = '/tmp/claude-0/s/423915668165/scratchpad/shots';
 const b = await chromium.launch();
 const errs = [];
-for (const [name, url, vp] of [['pp-desktop', '/projects/intelli-query', { width: 1440, height: 900 }], ['nf-desktop', '/nope/here', { width: 1440, height: 900 }], ['pp-mobile', '/projects/intelli-query', { width: 390, height: 844 }]]) {
+for (const [name, url, vp] of [
+  ['pp-desktop', '/projects/intelli-query', { width: 1440, height: 900 }],
+  ['nf-desktop', '/nope/here', { width: 1440, height: 900 }],
+  ['pp-mobile', '/projects/intelli-query', { width: 390, height: 844 }],
+]) {
   const p = await b.newPage({ viewport: vp });
   p.on('pageerror', (e) => errs.push(name + ': ' + e));
   p.on('console', (m) => m.type() === 'error' && errs.push(name + ': ' + m.text()));

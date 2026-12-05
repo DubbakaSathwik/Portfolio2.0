@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import seed from '@/content/seed.json';
 import { siteContentSchema } from '@/lib/content/schema';
 import { csvExport, mdExport } from '@/lib/content/export';
-import { buildLlms, buildRobots, buildSitemap, detailEntries, itemJsonLd, ldJson, personJsonLd } from '@/lib/seo';
+import {
+  buildLlms,
+  buildRobots,
+  buildSitemap,
+  detailEntries,
+  itemJsonLd,
+  ldJson,
+  personJsonLd,
+} from '@/lib/seo';
 import { isPrivateAddress } from '@/server/services/links';
 import { buildPrompt } from '@/server/services/ai';
 
@@ -63,7 +71,9 @@ describe('exports', () => {
     c.sections.blog.items[0]!.title = '=HYPERLINK("http://evil")';
     const csv = csvExport(c);
     const items = Object.values(c.sections).reduce((n, s) => n + s.items.length, 0);
-    expect(csv.trim().split('\r\n')).toHaveLength(items - c.sections.hero.items.length + c.sections.hero.items.length + 1 - 0);
+    expect(csv.trim().split('\r\n')).toHaveLength(
+      items - c.sections.hero.items.length + c.sections.hero.items.length + 1 - 0,
+    );
     expect(csv).toContain(`"'=HYPERLINK(""http://evil"")"`);
   });
   it('Markdown export contains visible sections only', () => {
@@ -77,7 +87,19 @@ describe('exports', () => {
 
 describe('link checker SSRF guard', () => {
   it('flags private, loopback, link-local and metadata addresses', () => {
-    for (const ip of ['127.0.0.1', '10.1.2.3', '172.16.0.1', '192.168.1.1', '169.254.169.254', '0.0.0.0', '100.64.0.1', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1'])
+    for (const ip of [
+      '127.0.0.1',
+      '10.1.2.3',
+      '172.16.0.1',
+      '192.168.1.1',
+      '169.254.169.254',
+      '0.0.0.0',
+      '100.64.0.1',
+      '::1',
+      'fd00::1',
+      'fe80::1',
+      '::ffff:127.0.0.1',
+    ])
       expect(isPrivateAddress(ip), ip).toBe(true);
     for (const ip of ['8.8.8.8', '1.1.1.1', '2606:4700::1111']) expect(isPrivateAddress(ip), ip).toBe(false);
   });
@@ -85,7 +107,15 @@ describe('link checker SSRF guard', () => {
 
 describe('AI prompt', () => {
   it('asks for 3 options, forbids invented facts and includes the owner instruction', () => {
-    const p = buildPrompt({ field: 'Card summary', section: 'Projects › X', current: 'Old', context: '', instruction: 'shorter', tone: 'Concise', kind: 'rich' });
+    const p = buildPrompt({
+      field: 'Card summary',
+      section: 'Projects › X',
+      current: 'Old',
+      context: '',
+      instruction: 'shorter',
+      tone: 'Concise',
+      kind: 'rich',
+    });
     expect(p).toContain('exactly 3');
     expect(p).toContain('do not invent facts');
     expect(p).toContain('[RESULT]');

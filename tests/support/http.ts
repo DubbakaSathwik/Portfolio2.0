@@ -21,7 +21,11 @@ export async function call(
     headers['content-type'] ??= 'application/json';
   }
   headers['x-forwarded-for'] ??= '203.0.113.7';
-  const req = new Request(`http://localhost:3000${opts.path ?? '/'}`, { method: opts.method ?? 'GET', headers, body });
+  const req = new Request(`http://localhost:3000${opts.path ?? '/'}`, {
+    method: opts.method ?? 'GET',
+    headers,
+    body,
+  });
   const res = await (handler as Handler)(req, { params: Promise.resolve(opts.params ?? {}) });
   const text = await res.text();
   let json: unknown = null;
@@ -30,7 +34,14 @@ export async function call(
   } catch {
     /* not JSON */
   }
-  return { status: res.status, headers: res.headers, json: json as Record<string, unknown> & { error?: { code: string; message: string; fields?: Record<string, string> } }, text };
+  return {
+    status: res.status,
+    headers: res.headers,
+    json: json as Record<string, unknown> & {
+      error?: { code: string; message: string; fields?: Record<string, string> };
+    },
+    text,
+  };
 }
 
 type Stub = { match: RegExp; respond: (url: string, init?: RequestInit) => Response | Promise<Response> };
@@ -48,10 +59,19 @@ export function stubFetch(stubs: Stub[]) {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     const s = stubs.find((x) => x.match.test(url));
     if (!s) return original(input, init);
-    calls.push({ url, body: typeof init?.body === 'string' ? init.body : init?.body instanceof URLSearchParams ? init.body.toString() : '' });
+    calls.push({
+      url,
+      body:
+        typeof init?.body === 'string'
+          ? init.body
+          : init?.body instanceof URLSearchParams
+            ? init.body.toString()
+            : '',
+    });
     return s.respond(url, init);
   });
   return { calls, restore: () => spy.mockRestore() };
 }
 
-export const ok = (body: unknown = {}) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+export const ok = (body: unknown = {}) =>
+  new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });

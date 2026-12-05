@@ -35,14 +35,19 @@ export function writePref(store: 'local' | 'session', key: string, value: string
 
 /** 'dark' | 'light' | null (no saved choice → site default). */
 export function useStoredTheme(): string | null {
-  return useSyncExternalStore(subscribe, () => read('local', THEME_KEY), () => null);
+  return useSyncExternalStore(
+    subscribe,
+    () => read('local', THEME_KEY),
+    () => null,
+  );
 }
 
 /** True when the loader should not run: already seen this session, or reduced motion. */
 export function useLoaderSkipped(): boolean {
   return useSyncExternalStore(
     subscribe,
-    () => Boolean(read('session', LOADER_KEY)) || window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () =>
+      Boolean(read('session', LOADER_KEY)) || window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     () => false,
   );
 }

@@ -36,8 +36,14 @@ function fsStore(name: StoreName): ObjectStore {
     async get(key) {
       assertKey(key);
       try {
-        const [data, meta] = await Promise.all([readFile(file(key)), readFile(`${file(key)}.meta.json`, 'utf8')]);
-        return { data: new Uint8Array(data), contentType: (JSON.parse(meta) as { contentType: string }).contentType };
+        const [data, meta] = await Promise.all([
+          readFile(file(key)),
+          readFile(`${file(key)}.meta.json`, 'utf8'),
+        ]);
+        return {
+          data: new Uint8Array(data),
+          contentType: (JSON.parse(meta) as { contentType: string }).contentType,
+        };
       } catch {
         return null;
       }
@@ -80,7 +86,8 @@ async function blobsStore(name: StoreName): Promise<ObjectStore> {
       assertKey(key);
       const r = await store.getWithMetadata(key, { type: 'arrayBuffer' });
       if (!r) return null;
-      const contentType = typeof r.metadata?.contentType === 'string' ? r.metadata.contentType : 'application/octet-stream';
+      const contentType =
+        typeof r.metadata?.contentType === 'string' ? r.metadata.contentType : 'application/octet-stream';
       return { data: new Uint8Array(r.data), contentType };
     },
     async delete(key) {

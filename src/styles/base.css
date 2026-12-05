@@ -1,4 +1,14 @@
 /* Global base shared by every screen (the design CSS is scoped per screen). */
-html, body { margin: 0; padding: 0; }
-body { background: #EAEFEF; -webkit-text-size-adjust: 100%; }
-html:has(.scr-main .pg.dark), html:has(.scr-main .pg.dark) body { background: #25343F; }
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: #eaefef;
+  -webkit-text-size-adjust: 100%;
+}
+html:has(.scr-main .pg.dark),
+html:has(.scr-main .pg.dark) body {
+  background: #25343f;
+}

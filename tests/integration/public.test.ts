@@ -19,19 +19,33 @@ let restore = () => {};
 afterEach(() => {
   restore();
   restore = () => {};
-  for (const k of ['RESEND_API_KEY', 'MAIL_FROM', 'MAIL_TO', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID']) delete process.env[k];
+  for (const k of ['RESEND_API_KEY', 'MAIL_FROM', 'MAIL_TO', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'])
+    delete process.env[k];
   resetEnvCache();
 });
 beforeAll(resetDatabase);
 
 const valid = (ip: string, extra: Record<string, unknown> = {}) => ({
-  body: { name: 'Priya R', email: 'priya@example.com', reason: 'Internship', message: 'Hello! Are you open to a summer internship?', turnstileToken: 'XXXX.DUMMY.TOKEN', ...extra },
+  body: {
+    name: 'Priya R',
+    email: 'priya@example.com',
+    reason: 'Internship',
+    message: 'Hello! Are you open to a summer internship?',
+    turnstileToken: 'XXXX.DUMMY.TOKEN',
+    ...extra,
+  },
   headers: { 'x-forwarded-for': ip, origin: 'http://localhost:3000' },
 });
 
 describe('contact form', () => {
   it('stores the message, sends email + Telegram and records real delivery results', async () => {
-    Object.assign(process.env, { RESEND_API_KEY: 're_test', MAIL_FROM: 'Portfolio <hi@dubbakasathwik.in>', MAIL_TO: 'owner@example.com', TELEGRAM_BOT_TOKEN: '123:abc', TELEGRAM_CHAT_ID: '42' });
+    Object.assign(process.env, {
+      RESEND_API_KEY: 're_test',
+      MAIL_FROM: 'Portfolio <hi@dubbakasathwik.in>',
+      MAIL_TO: 'owner@example.com',
+      TELEGRAM_BOT_TOKEN: '123:abc',
+      TELEGRAM_CHAT_ID: '42',
+    });
     resetEnvCache();
     const s = stubFetch([
       { match: TURNSTILE, respond: () => ok({ success: true }) },
@@ -56,7 +70,10 @@ describe('contact form', () => {
   it('when no channel is configured the message is still saved and delivered=false', async () => {
     const s = stubFetch([{ match: TURNSTILE, respond: () => ok({ success: true }) }]);
     restore = s.restore;
-    const r = await call(contact.POST, { method: 'POST', ...valid('198.51.100.2', { email: 'noconf@example.com' }) });
+    const r = await call(contact.POST, {
+      method: 'POST',
+      ...valid('198.51.100.2', { email: 'noconf@example.com' }),
+    });
     expect(r.status).toBe(201);
     expect(r.json.delivered).toBe(false);
     const doc = await (await testDb()).collection('messages').findOne({ email: 'noconf@example.com' });
@@ -70,27 +87,46 @@ describe('contact form', () => {
     const r = await call(contact.POST, { method: 'POST', ...valid('198.51.100.3') });
     expect(r.status).toBe(403);
     expect(await (await testDb()).collection('messages').countDocuments()).toBe(before);
-    const r2 = await call(contact.POST, { method: 'POST', ...valid('198.51.100.3', { turnstileToken: undefined }) });
+    const r2 = await call(contact.POST, {
+      method: 'POST',
+      ...valid('198.51.100.3', { turnstileToken: undefined }),
+    });
     expect(r2.status).toBe(403);
   });
 
   it('validates fields with friendly messages', async () => {
-    const r = await call(contact.POST, { method: 'POST', ...valid('198.51.100.4', { email: 'nope', message: 'hi', reason: 'Spam' }) });
+    const r = await call(contact.POST, {
+      method: 'POST',
+      ...valid('198.51.100.4', { email: 'nope', message: 'hi', reason: 'Spam' }),
+    });
     expect(r.status).toBe(400);
-    expect(r.json.error?.fields).toMatchObject({ email: 'Please enter a valid email address.', message: 'Please write at least a sentence.' });
-    const inj = await call(contact.POST, { method: 'POST', ...valid('198.51.100.4', { email: { $ne: null } }) });
+    expect(r.json.error?.fields).toMatchObject({
+      email: 'Please enter a valid email address.',
+      message: 'Please write at least a sentence.',
+    });
+    const inj = await call(contact.POST, {
+      method: 'POST',
+      ...valid('198.51.100.4', { email: { $ne: null } }),
+    });
     expect(inj.status).toBe(400);
   });
 
   it('drops honeypot submissions silently', async () => {
     const before = await (await testDb()).collection('messages').countDocuments();
-    const r = await call(contact.POST, { method: 'POST', ...valid('198.51.100.5', { website: 'http://spam' }) });
+    const r = await call(contact.POST, {
+      method: 'POST',
+      ...valid('198.51.100.5', { website: 'http://spam' }),
+    });
     expect(r.status).toBe(202);
     expect(await (await testDb()).collection('messages').countDocuments()).toBe(before);
   });
 
   it('blocks cross-site browser posts', async () => {
-    const r = await call(contact.POST, { method: 'POST', ...valid('198.51.100.6'), headers: { origin: 'https://evil.example' } });
+    const r = await call(contact.POST, {
+      method: 'POST',
+      ...valid('198.51.100.6'),
+      headers: { origin: 'https://evil.example' },
+    });
     expect(r.status).toBe(403);
   });
 
@@ -100,7 +136,10 @@ describe('contact form', () => {
     const statuses: number[] = [];
     let last;
     for (let i = 0; i < 6; i++) {
-      last = await call(contact.POST, { method: 'POST', ...valid('198.51.100.77', { email: `rl${i}@example.com` }) });
+      last = await call(contact.POST, {
+        method: 'POST',
+        ...valid('198.51.100.77', { email: `rl${i}@example.com` }),
+      });
       statuses.push(last.status);
     }
     expect(statuses).toEqual([201, 201, 201, 201, 201, 429]);
@@ -108,7 +147,9 @@ describe('contact form', () => {
     // Another visitor is unaffected.
     expect((await call(contact.POST, { method: 'POST', ...valid('198.51.100.78') })).status).toBe(201);
     // The raw IP is never stored.
-    const keys = (await (await testDb()).collection('rate_limits').find({}).toArray()).map((d) => String(d._id));
+    const keys = (await (await testDb()).collection('rate_limits').find({}).toArray()).map((d) =>
+      String(d._id),
+    );
     expect(keys.join()).not.toContain('198.51.100');
   });
 });
@@ -116,31 +157,72 @@ describe('contact form', () => {
 describe('admin inbox', () => {
   it('lists newest first with counts, changes status and deletes', async () => {
     const H = bearer((await tokenFor({ admin: true })).token);
-    const list = await call(messages.GET, { headers: H, path: '/api/v1/admin/messages?status=Inbox&limit=2' });
+    const list = await call(messages.GET, {
+      headers: H,
+      path: '/api/v1/admin/messages?status=Inbox&limit=2',
+    });
     expect(list.status).toBe(200);
     const items = list.json.items as Array<{ id: string; createdAt: string }>;
     expect(items).toHaveLength(2);
     expect(list.json.next).toBe(items[1]!.id);
     expect(Number(list.json.unread)).toBeGreaterThan(0);
-    const page2 = await call(messages.GET, { headers: H, path: `/api/v1/admin/messages?limit=2&before=${String(list.json.next)}` });
+    const page2 = await call(messages.GET, {
+      headers: H,
+      path: `/api/v1/admin/messages?limit=2&before=${String(list.json.next)}`,
+    });
     expect((page2.json.items as Array<{ id: string }>)[0]!.id).not.toBe(items[0]!.id);
 
-    const p = await call(message.PATCH, { method: 'PATCH', headers: H, params: { id: items[0]!.id }, body: { status: 'Replied' } });
+    const p = await call(message.PATCH, {
+      method: 'PATCH',
+      headers: H,
+      params: { id: items[0]!.id },
+      body: { status: 'Replied' },
+    });
     expect(p.json.status).toBe('Replied');
-    expect((await call(message.PATCH, { method: 'PATCH', headers: H, params: { id: items[0]!.id }, body: { status: 'Spam' } })).status).toBe(400);
-    expect((await call(message.DELETE, { method: 'DELETE', headers: H, params: { id: items[0]!.id } })).status).toBe(204);
-    expect((await call(message.DELETE, { method: 'DELETE', headers: H, params: { id: items[0]!.id } })).status).toBe(404);
-    expect((await call(messages.GET, { headers: H, path: '/api/v1/admin/messages?before=$gt' })).status).toBe(400);
+    expect(
+      (
+        await call(message.PATCH, {
+          method: 'PATCH',
+          headers: H,
+          params: { id: items[0]!.id },
+          body: { status: 'Spam' },
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await call(message.DELETE, { method: 'DELETE', headers: H, params: { id: items[0]!.id } })).status,
+    ).toBe(204);
+    expect(
+      (await call(message.DELETE, { method: 'DELETE', headers: H, params: { id: items[0]!.id } })).status,
+    ).toBe(404);
+    expect((await call(messages.GET, { headers: H, path: '/api/v1/admin/messages?before=$gt' })).status).toBe(
+      400,
+    );
   });
 });
 
 describe('analytics, resume downloads, health', () => {
   it('counts known page paths only, with no cookies or IPs', async () => {
     const h = { origin: 'http://localhost:3000' };
-    expect((await call(hit.POST, { method: 'POST', headers: h, body: { path: '/', unique: true } })).status).toBe(204);
-    expect((await call(hit.POST, { method: 'POST', headers: h, body: { path: '/projects/intelli-query', unique: false } })).status).toBe(204);
-    expect((await call(hit.POST, { method: 'POST', headers: h, body: { path: '/cms', unique: true } })).status).toBe(400);
-    expect((await call(hit.POST, { method: 'POST', headers: h, body: { path: '/<script>', unique: true } })).status).toBe(400);
+    expect(
+      (await call(hit.POST, { method: 'POST', headers: h, body: { path: '/', unique: true } })).status,
+    ).toBe(204);
+    expect(
+      (
+        await call(hit.POST, {
+          method: 'POST',
+          headers: h,
+          body: { path: '/projects/intelli-query', unique: false },
+        })
+      ).status,
+    ).toBe(204);
+    expect(
+      (await call(hit.POST, { method: 'POST', headers: h, body: { path: '/cms', unique: true } })).status,
+    ).toBe(400);
+    expect(
+      (await call(hit.POST, { method: 'POST', headers: h, body: { path: '/<script>', unique: true } }))
+        .status,
+    ).toBe(400);
     const rows = await (await testDb()).collection('analytics_daily').find({ path: '/' }).toArray();
     expect(rows[0]).toMatchObject({ views: 1, uniques: 1 });
     expect(Object.keys(rows[0]!).sort()).toEqual(['_id', 'day', 'downloads', 'path', 'uniques', 'views']);

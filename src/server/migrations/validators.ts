@@ -7,7 +7,10 @@
 const str = (maxLength?: number) => ({ bsonType: 'string', ...(maxLength ? { maxLength } : {}) });
 const date = { bsonType: 'date' };
 const bool = { bsonType: 'bool' };
-const int = (minimum?: number) => ({ bsonType: ['int', 'long'], ...(minimum !== undefined ? { minimum } : {}) });
+const int = (minimum?: number) => ({
+  bsonType: ['int', 'long'],
+  ...(minimum !== undefined ? { minimum } : {}),
+});
 const obj = (required: string[], properties: Record<string, unknown>, additional = false) => ({
   bsonType: 'object',
   required,
@@ -37,22 +40,25 @@ export const VALIDATORS: Record<string, object> = {
     createdAt: date,
     createdBy: str(200),
   }),
-  messages: obj(['_id', 'name', 'email', 'reason', 'body', 'source', 'status', 'delivery', 'createdAt', 'updatedAt'], {
-    _id: { bsonType: 'objectId' },
-    name: str(120),
-    email: str(254),
-    reason: str(60),
-    phone: str(40),
-    body: str(5000),
-    source: { enum: ['form', 'bot'] },
-    status: { enum: ['New', 'Read', 'Replied', 'Archived'] },
-    delivery: obj(['email', 'telegram'], {
-      email: { enum: ['sent', 'failed', 'skipped'] },
-      telegram: { enum: ['sent', 'failed', 'skipped'] },
-    }),
-    createdAt: date,
-    updatedAt: date,
-  }),
+  messages: obj(
+    ['_id', 'name', 'email', 'reason', 'body', 'source', 'status', 'delivery', 'createdAt', 'updatedAt'],
+    {
+      _id: { bsonType: 'objectId' },
+      name: str(120),
+      email: str(254),
+      reason: str(60),
+      phone: str(40),
+      body: str(5000),
+      source: { enum: ['form', 'bot'] },
+      status: { enum: ['New', 'Read', 'Replied', 'Archived'] },
+      delivery: obj(['email', 'telegram'], {
+        email: { enum: ['sent', 'failed', 'skipped'] },
+        telegram: { enum: ['sent', 'failed', 'skipped'] },
+      }),
+      createdAt: date,
+      updatedAt: date,
+    },
+  ),
   notes: obj(['_id', 'type', 'title', 'body', 'tags', 'pin', 'due', 'done', 'createdAt', 'updatedAt'], {
     _id: { bsonType: 'objectId' },
     type: { enum: ['Note', 'Prompt', 'Snippet', 'Reminder'] },
@@ -93,7 +99,12 @@ export const VALIDATORS: Record<string, object> = {
   _migrations: obj(['_id', 'appliedAt'], { _id: str(100), appliedAt: date }),
 };
 
-export type IndexSpec = { key: Record<string, 1 | -1>; name: string; unique?: boolean; expireAfterSeconds?: number };
+export type IndexSpec = {
+  key: Record<string, 1 | -1>;
+  name: string;
+  unique?: boolean;
+  expireAfterSeconds?: number;
+};
 export const INDEXES: Record<string, IndexSpec[]> = {
   snapshots: [{ key: { createdAt: -1 }, name: 'createdAt_desc' }],
   messages: [

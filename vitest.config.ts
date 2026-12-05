@@ -16,7 +16,10 @@ export default defineConfig({
       thresholds: { lines: 85, statements: 82, functions: 85, branches: 68 },
     },
     projects: [
-      { resolve: { alias }, test: { name: 'unit', include: ['tests/unit/**/*.test.ts'], environment: 'node' } },
+      {
+        resolve: { alias },
+        test: { name: 'unit', include: ['tests/unit/**/*.test.ts'], environment: 'node' },
+      },
       {
         resolve: { alias },
         test: {

@@ -21,9 +21,13 @@ const tags = z.array(z.string().trim().min(1).max(80)).max(LIMITS.tags);
 export const linkSchema = z
   .string()
   .max(2_000)
-  .refine((v) => v === '' || /^https?:\/\/[^\s]+$/i.test(v) || /^mailto:[^\s]+$/i.test(v) || /^\/(?!\/)[^\s]*$/.test(v), {
-    message: 'Use a full https:// link, a mailto: link or a path starting with /',
-  });
+  .refine(
+    (v) =>
+      v === '' || /^https?:\/\/[^\s]+$/i.test(v) || /^mailto:[^\s]+$/i.test(v) || /^\/(?!\/)[^\s]*$/.test(v),
+    {
+      message: 'Use a full https:// link, a mailto: link or a path starting with /',
+    },
+  );
 
 /** An image or file reference: a site path (e.g. /uploads/…, /media/…) or an https URL. */
 export const assetSchema = z
@@ -34,7 +38,10 @@ export const assetSchema = z
   });
 
 export const itemIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{1,63}$/);
-export const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80);
+export const slugSchema = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(80);
 
 const itemSeo = z
   .object({
@@ -217,11 +224,18 @@ export const sectionsSchema = z
       photo: z.union([assetSchema, z.literal('')]),
     }),
     skills: section({ ...heading, nextTitle: text(80), next: text(LIMITS.line) }, skillGroup),
-    projects: section({ ...heading, ghKicker: text(80), ghTitle: text(LIMITS.short), ghLead: text(LIMITS.line) }, projectSchema),
+    projects: section(
+      { ...heading, ghKicker: text(80), ghTitle: text(LIMITS.short), ghLead: text(LIMITS.line) },
+      projectSchema,
+    ),
     creative: section(heading, creativeSchema),
     journey: section(heading, journeySchema),
     events: section(
-      { ...heading, leadTitle: text(80), leadership: rows({ title: text(LIMITS.short), org: text(LIMITS.short), desc: text(LIMITS.rich) }, 12) },
+      {
+        ...heading,
+        leadTitle: text(80),
+        leadership: rows({ title: text(LIMITS.short), org: text(LIMITS.short), desc: text(LIMITS.rich) }, 12),
+      },
       eventSchema,
     ),
     certificates: section(heading, certificateSchema),
@@ -277,7 +291,16 @@ export const PAGE_SECTIONS = [
 ] as const;
 export type PageSectionKey = (typeof PAGE_SECTIONS)[number];
 
-export const VEHICLES = ['Random', 'Lift', 'Rope swing', 'Fireman pole', 'Bike', 'Parachute', 'Skateboard', 'Balloons'] as const;
+export const VEHICLES = [
+  'Random',
+  'Lift',
+  'Rope swing',
+  'Fireman pole',
+  'Bike',
+  'Parachute',
+  'Skateboard',
+  'Balloons',
+] as const;
 export const BOT_ACTS = ['code', 'game', 'coffee', 'peek', 'stroll', 'tap', 'vr', 'sleep'] as const;
 export const ACT_FREQ = ['Often', 'Sometimes', 'Rarely'] as const;
 
@@ -334,7 +357,10 @@ export type CrawlerName = (typeof AI_BOTS)[number][0];
 export const seoSchema = z
   .object({
     domain: z.url({ protocol: /^https$/ }).max(200),
-    verify: z.string().max(200).regex(/^[A-Za-z0-9_-]*$/, 'Paste only the verification code'),
+    verify: z
+      .string()
+      .max(200)
+      .regex(/^[A-Za-z0-9_-]*$/, 'Paste only the verification code'),
     ogImage: z.union([assetSchema, z.literal('')]),
     extraRobots: z.string().max(2_000),
     bots: z.record(z.enum(AI_BOTS.map((b) => b[0]) as [CrawlerName, ...CrawlerName[]]), z.boolean()),
@@ -386,12 +412,14 @@ export const siteContentSchema = z
   })
   .strict()
   .superRefine((c, ctx) => {
-    if (new Set(c.order).size !== c.order.length) ctx.addIssue({ code: 'custom', path: ['order'], message: 'Each section must appear once' });
+    if (new Set(c.order).size !== c.order.length)
+      ctx.addIssue({ code: 'custom', path: ['order'], message: 'Each section must appear once' });
     // Item ids must be unique across the whole document; they key media, SEO overrides and links.
     const seen = new Set<string>();
     for (const key of SECTION_KEYS) {
       for (const it of c.sections[key].items as Array<{ id: string }>) {
-        if (seen.has(it.id)) ctx.addIssue({ code: 'custom', path: ['sections', key], message: `Duplicate item id ${it.id}` });
+        if (seen.has(it.id))
+          ctx.addIssue({ code: 'custom', path: ['sections', key], message: `Duplicate item id ${it.id}` });
         seen.add(it.id);
       }
     }

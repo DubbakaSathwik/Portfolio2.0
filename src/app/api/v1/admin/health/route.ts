@@ -23,7 +23,11 @@ export const GET = adminRoute('admin.health', {}, async (_req, admin) => {
     integrations: integrationStatus(),
     messages: counts,
     content: both
-      ? { draftVersion: both.draft?.version ?? null, publishedVersion: both.published?.version ?? null, publishedAt: both.published?.publishedAt?.toISOString() ?? null }
+      ? {
+          draftVersion: both.draft?.version ?? null,
+          publishedVersion: both.published?.version ?? null,
+          publishedAt: both.published?.publishedAt?.toISOString() ?? null,
+        }
       : null,
   });
 });

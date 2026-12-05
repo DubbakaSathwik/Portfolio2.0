@@ -27,7 +27,9 @@ describe('rich text', () => {
     expect(parseRich('{ BOLD }z{bold}')).toEqual([{ t: 'z', c: 'bd' }]);
   });
   it('keeps HTML as literal text (rendered as text nodes, never markup)', () => {
-    expect(parseRich('<img src=x onerror=alert(1)>')).toEqual([{ t: '<img src=x onerror=alert(1)>', c: 'tx' }]);
+    expect(parseRich('<img src=x onerror=alert(1)>')).toEqual([
+      { t: '<img src=x onerror=alert(1)>', c: 'tx' },
+    ]);
   });
   it('strips markers for plain text and clips at a word boundary', () => {
     expect(plainText('{bold}Hi{bold} there')).toBe('Hi there');
@@ -67,7 +69,8 @@ describe('slugs', () => {
 
 describe('links', () => {
   it('accepts https, mailto and site paths; rejects other schemes', () => {
-    for (const ok of ['', 'https://a.dev/x', 'http://a.dev', 'mailto:a@b.c', '/resume/cv.pdf']) expect(linkSchema.safeParse(ok).success, ok).toBe(true);
+    for (const ok of ['', 'https://a.dev/x', 'http://a.dev', 'mailto:a@b.c', '/resume/cv.pdf'])
+      expect(linkSchema.safeParse(ok).success, ok).toBe(true);
     for (const bad of ['javascript:alert(1)', 'data:text/html,x', '//evil.com', 'ftp://a', 'https://a b'])
       expect(linkSchema.safeParse(bad).success, bad).toBe(false);
   });
@@ -125,7 +128,9 @@ describe('seed', () => {
     expect(content.sections.hero.fields.tagline).toBe('Developer by Curiosity. Creator by Passion.');
   });
   it('committed seed.json is valid and has unique item ids', () => {
-    const ids = Object.values(SEED.sections).flatMap((s) => (s.items as Array<{ id: string }>).map((i) => i.id));
+    const ids = Object.values(SEED.sections).flatMap((s) =>
+      (s.items as Array<{ id: string }>).map((i) => i.id),
+    );
     expect(new Set(ids).size).toBe(ids.length);
   });
   it('rejects duplicate ids, bad order and unknown keys', () => {

@@ -30,13 +30,20 @@ function firebaseApp(): App {
     process.env.FIREBASE_AUTH_EMULATOR_HOST = e.FIREBASE_AUTH_EMULATOR_HOST;
     return initializeApp({ projectId: e.FIREBASE_PROJECT_ID }, 'portfolio-admin');
   }
-  if (!e.FIREBASE_SERVICE_ACCOUNT) throw new ApiError('NOT_CONFIGURED', 'Sign-in is not configured on the server.');
+  if (!e.FIREBASE_SERVICE_ACCOUNT)
+    throw new ApiError('NOT_CONFIGURED', 'Sign-in is not configured on the server.');
   const raw = e.FIREBASE_SERVICE_ACCOUNT.trim().startsWith('{')
     ? e.FIREBASE_SERVICE_ACCOUNT
     : Buffer.from(e.FIREBASE_SERVICE_ACCOUNT, 'base64').toString('utf8');
   const sa = JSON.parse(raw) as { project_id: string; client_email: string; private_key: string };
   return initializeApp(
-    { credential: cert({ projectId: sa.project_id, clientEmail: sa.client_email, privateKey: sa.private_key }) },
+    {
+      credential: cert({
+        projectId: sa.project_id,
+        clientEmail: sa.client_email,
+        privateKey: sa.private_key,
+      }),
+    },
     'portfolio-admin',
   );
 }
@@ -54,7 +61,10 @@ function bearer(req: Request): string {
  * Verifies the Firebase ID token and the `admin` claim.
  * @param opts.checkRevoked also confirms the token was not revoked (publish, delete, import, restore).
  */
-export async function requireAdmin(req: Request, opts: { checkRevoked?: boolean } = {}): Promise<AdminContext> {
+export async function requireAdmin(
+  req: Request,
+  opts: { checkRevoked?: boolean } = {},
+): Promise<AdminContext> {
   const token = bearer(req);
   let decoded: DecodedIdToken;
   try {
