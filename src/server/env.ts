@@ -36,11 +36,14 @@ const schema = z
       .regex(/^[a-z0-9.-]+$/)
       .default('gemini-3.8-flash'),
     /**
-     * Human check (REQ-014): Firebase App Check with reCAPTCHA v3. The reCAPTCHA *secret* is
-     * registered in the Firebase console, not here; the server verifies tokens with the service
-     * account. The site key is public (it is built into the page).
+     * Human check (REQ-014): Firebase App Check with reCAPTCHA (Fraud Defense / Enterprise by
+     * default, or classic v3). Nothing secret is needed here: the provider is registered in the
+     * Firebase console and the server verifies tokens with the service account. The site key is
+     * public (it is built into the page).
      */
     NEXT_PUBLIC_RECAPTCHA_SITE_KEY: opt,
+    /** App Check provider: 'enterprise' (Fraud Defense, default: what Google issues now) or 'v3' (classic). */
+    NEXT_PUBLIC_RECAPTCHA_PROVIDER: z.enum(['enterprise', 'v3']).default('enterprise'),
     /** Development only: App Check debug mode for localhost (true, or a registered debug token). */
     NEXT_PUBLIC_APPCHECK_DEBUG: opt,
   })

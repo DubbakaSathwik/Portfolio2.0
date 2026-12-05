@@ -6,7 +6,8 @@ import { ApiError } from '../http/errors';
 import { log } from '../log';
 
 /**
- * Human check for public forms (REQ-014): Firebase App Check with the reCAPTCHA v3 provider.
+ * Human check for public forms (REQ-014): Firebase App Check with reCAPTCHA (Fraud Defense by
+ * default, or classic v3).
  * The browser gets a LIMITED-USE token right before sending; the server verifies it with the
  * Admin SDK and consumes it, so a token can never be replayed.
  *
