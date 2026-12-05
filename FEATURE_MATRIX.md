@@ -1,6 +1,6 @@
 # Feature matrix
 
-**Status (end of Phase 2, 2026-12-05).** ☑ = built and verified in a browser and/or by tests on a real database. ⚠ = built, but it depends on a live third-party service or Netlify behaviour that has not been called yet (no credentials).
+**Status (end of Phase 4, 2026-12-05).** ☑ = built and verified in a browser and/or by tests on a real database. ⚠ = built, but it depends on a live third-party service or Netlify behaviour that has not been called yet (no credentials).
 
 **Status values:** ☐ not started · ◐ in progress · ☑ implemented, verified · ⚠ implemented, not fully verified · ⛔ blocked.
 
@@ -41,7 +41,8 @@
 | F-34 Link checker | 117 | `CmsHealth` | POST `/admin/links/check` | none | A + rate limit | unit: SSRF guard | ☑ |
 | F-35 CMS phone layout | 118 | tab bar, sheets | none | none | A | visual 390 | ☑ (visual 390) |
 | F-40 Migrations | 206 | none | none | runner, `_migrations` | n/a | integration: run twice | ☑ |
-| F-41 Weekly backup | 207 | none | scheduled function | `backupService` | n/a | integration (Blobs local store) | ⚠ job ☑, Netlify schedule unverified |
-| F-42 CI/CD | 208 | none | none | none | n/a | actionlint; real GitHub run | ☐ |
+| F-41 Weekly backup | 207 | none | scheduled function | `backupService` | n/a | integration (Blobs local store) | ⚠ job ☑, Netlify schedule unverified (first deploy) |
+| F-42 CI/CD | 208 | none | none | none | n/a | actionlint; real GitHub run | ☑ (GitHub Actions green on run 47482591738; deploy job skipped off `main` by design) |
 | F-36 System check (owner request) | 119 | `SystemPage` | POST `/admin/system-check` | health repo, all services | A + rate limit | integration (17 checks); browser run | ☑ (each live service reports "not set up" until its key is added) |
 | F-37 Content-Security-Policy | 205 | `next.config.ts`, `lib/security/csp.ts` | all responses | none | n/a | unit; 0 violations in browser runs | ☑ |
+| F-38 Accessibility | 018 | all | none | none | P / A | axe-core WCAG 2.1 AA e2e (5 pages, light + dark) | ☑ |

@@ -17,15 +17,16 @@ A0 Next.js Route Handlers on Netlify · B1 Netlify · C1 Atlas free (existing cl
 | 0: Discovery and architecture | ☑ complete (2026-12-05) |
 | 1: Backend | ☑ complete (2026-12-05): `docs/handoffs/PHASE-1.md` |
 | 2: Frontend (site + CMS UI) | ☑ complete (2026-12-05): `docs/handoffs/PHASE-2.md` |
-| 3: Integration | ◐ complete except live-service checks (blocked: keys), awaiting owner review: see `docs/handoffs/PHASE-3.md` |
-| 4: Test, security, CI/CD, handoff | ☐ not started |
+| 3: Integration | ◐ complete except live-service checks (blocked: keys): `docs/handoffs/PHASE-3.md` |
+| 4: Test, security, CI/CD, handoff | ☑ complete (2026-12-05): `docs/handoffs/PHASE-4.md`. **Ready to deploy; not deployed.** |
 
-## Latest verification (2026-12-05, end of Phase 3)
+## Latest verification (2026-12-05, end of Phase 4)
 - `tsc` 0 errors · ESLint 0 problems · Prettier clean.
 - Vitest **99/99** (33 unit + 66 integration on real MongoDB 7 and the Auth emulator); coverage 89 % lines.
-- Playwright **18/18** (desktop + phone) on a production build; smoke test 12/12 (`npm run smoke`).
+- Playwright **23/23** (18 functional + 5 accessibility) on a production build; smoke test 12/12 (`npm run smoke`).
 - `npm run build` OK · `npm audit` 0 vulnerabilities · 0 console errors / CSP violations in browser runs.
-- CI on GitHub: **not yet run** (workflows come in Phase 4).
+- CI on GitHub: ✅ green (run 47482591738); deploy skipped off `main` by design.
+- Accessibility: axe-core WCAG 2.1 AA, 0 violations on 5 scanned pages.
 
 ## Migration status
 - `portfolio2_dev` (local Docker): 0001–0003 applied.
@@ -42,7 +43,7 @@ A0 Next.js Route Handlers on Netlify · B1 Netlify · C1 Atlas free (existing cl
 | New Netlify site + `NETLIFY_AUTH_TOKEN`/`NETLIFY_SITE_ID` GitHub secrets | Phase 4 deploy job |
 
 ## Next action
-On the owner's go: **Phase 4**. CI/CD workflows, `netlify.toml`, security scans, accessibility pass, final docs. Live-service checks happen as soon as keys are set on Netlify: CMS System check + `npm run smoke -- <url>`.
+**Owner:** follow `DEPLOYMENT.md` (keys, Netlify site, GitHub secrets), then merge to `main` through a pull request. CI deploys and smoke-tests the site. Then run the CMS System check and publish.
 
 ## Last verified checkpoint
-Commit "Phase 3: …" (latest) on `claude/focused-darwin-ij96ct` (see `git log`).
+Commit "Phase 4 complete: …" (latest) on `claude/focused-darwin-ij96ct` (see `git log`).

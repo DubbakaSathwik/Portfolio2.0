@@ -108,3 +108,19 @@ Differences from the design are intentional and listed in `docs/handoffs/PHASE-2
 - `npm run smoke -- http://localhost:3100`: ✅ **12 / 12**.
 - Vitest: ✅ 99 / 99 (unchanged).
 - Not run: anything against live third-party services (no keys).
+
+## Phase 4 results (2026-12-05)
+- **GitHub Actions** (run 47482591738, commit d512a8a): ✅ every job passed on GitHub's runners.
+  - Types/lint/format/audit;
+  - unit + integration on a MongoDB 7 service with the Auth emulator;
+  - e2e + accessibility + smoke on a production build;
+  - gitleaks secret scan.
+  - The deploy job was skipped (not `main`), by design.
+- **Playwright 23/23:** 18 functional, plus 5 axe-core WCAG 2.1 A/AA scans (home light + dark, a detail page, 404, CMS lock + dashboard). All have 0 violations.
+- **Vitest:** 99/99. **npm audit:** 0 vulnerabilities. **actionlint:** clean.
+- **gitleaks:** 1 finding, reviewed as a false positive (a forged test token). The test now builds that token at runtime, and the old commit is listed in `.gitleaksignore`.
+- **Fixed by the accessibility pass:**
+  - nested interactive cards (the card title is now a real button);
+  - card labels not matching their text;
+  - text contrast below 4.5:1 in light mode.
+- **Not run:** CodeQL (it runs on `main`, on pull requests and weekly); live third-party services (no keys).
