@@ -225,8 +225,22 @@ describe('spam check entry (App Check)', () => {
     process.env.NEXT_PUBLIC_FIREBASE_APP_ID = '1:1234567890:web:abc';
     resetEnvCache();
     try {
-      expect(await run()).toMatchObject({ status: 'warn', detail: expect.stringMatching(/emulator/) });
+      expect(await run()).toMatchObject({
+        status: 'warn',
+        detail: expect.stringMatching(/Fraud Defense.*emulator/),
+      });
+      // classic reCAPTCHA v3 setting: same check, v3 wording and steps
+      process.env.NEXT_PUBLIC_RECAPTCHA_PROVIDER = 'v3';
+      resetEnvCache();
+      expect(await run()).toMatchObject({
+        status: 'warn',
+        detail: expect.stringMatching(/reCAPTCHA v3.*emulator/),
+      });
+      delete process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
+      resetEnvCache();
+      expect((await run()).fix.join(' ')).toMatch(/NEXT_PUBLIC_RECAPTCHA_PROVIDER=v3/);
     } finally {
+      delete process.env.NEXT_PUBLIC_RECAPTCHA_PROVIDER;
       delete process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
       resetEnvCache();
     }

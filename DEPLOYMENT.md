@@ -21,7 +21,7 @@ Publishing content from the CMS never needs a deploy.
 ## 3. Other services (each is optional except the spam check; the CMS System check says what is missing)
 | Service | Where | Variables |
 |---|---|---|
-| Spam check: Firebase App Check + reCAPTCHA v3 (**required**) | 1) google.com/recaptcha/admin → create a **reCAPTCHA v3** key for `dubbakasathwik.in`, your Netlify domain and `localhost`. 2) Firebase console → **App Check** → Apps → your web app → **reCAPTCHA v3** → paste the **secret** key → Save. (No need to turn on enforcement: the server checks every message itself.) | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` (the **site** key) |
+| Spam check: Firebase App Check + Fraud Defense (reCAPTCHA Enterprise) (**required**) | 1) Google Cloud console → project `dubbakasathwikportfolio` → **Security → Fraud Defense (reCAPTCHA)** → **Create key**: platform *Website*, domains `dubbakasathwik.in`, your Netlify domain and `localhost`. 2) Firebase console → **App Check** → Apps → your web app → **Fraud Defense (formerly reCAPTCHA Enterprise)** → paste the **site key** → Save. No secret is involved. (Enforcement can stay off: the server checks every message itself.) | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` (the same site key). For a classic reCAPTCHA v3 key instead, also set `NEXT_PUBLIC_RECAPTCHA_PROVIDER=v3` and paste its secret in App Check → reCAPTCHA. |
 | Resend (email copy of contact messages) | resend.com → Domains (verify `dubbakasathwik.in` DNS) → API Keys | `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` |
 | Telegram alerts | Talk to @BotFather → `/newbot` for the token; message your bot, then open `https://api.telegram.org/bot<token>/getUpdates` to find your chat id | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
 | Gemini (Ask AI in the CMS) | aistudio.google.com → Get API key | `GEMINI_API_KEY`, optional `GEMINI_MODEL` |
@@ -67,7 +67,7 @@ The deploy job runs in the `production` environment. Under **Settings → Enviro
 ## 7. Moving dubbakasathwik.in
 When you're happy with the new site:
 1. Netlify → **Domain management → Add a domain**, enter `dubbakasathwik.in`, and follow the DNS steps.
-2. Update `SITE_URL`, the Firebase authorized domains, the reCAPTCHA key's domains and the CMS **SEO → Domain**.
+2. Update `SITE_URL`, the Firebase authorized domains, the Fraud Defense key's domains and the CMS **SEO → Domain**.
 3. Your old site keeps running until you switch DNS.
 
 ## Rollback

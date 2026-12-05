@@ -218,16 +218,24 @@ const CHECKS: Check[] = [
   {
     id: 'human-check',
     group: 'Contact & alerts',
-    label: 'Spam check (Firebase App Check · reCAPTCHA v3)',
+    label: 'Spam check (Firebase App Check · reCAPTCHA)',
     link: { label: 'Firebase → App Check', href: 'https://console.firebase.google.com/project/_/appcheck' },
     async run() {
       const e = env();
+      const enterprise = e.NEXT_PUBLIC_RECAPTCHA_PROVIDER !== 'v3';
       const appId = process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
-      const steps = [
-        'Google reCAPTCHA admin (google.com/recaptcha/admin) → create a reCAPTCHA v3 key for your domains (add localhost for testing) → copy the site key and secret key.',
-        'Firebase console → App Check → Apps → your web app → reCAPTCHA v3 → paste the SECRET key → Save.',
-        `Set NEXT_PUBLIC_RECAPTCHA_SITE_KEY (the SITE key) in ${NETLIFY_ENV}, then redeploy.`,
-      ];
+      const steps = enterprise
+        ? [
+            'Google Cloud console (project of your Firebase app) → Security → Fraud Defense / reCAPTCHA → Create key: platform Website, domains: your site, your Netlify domain and localhost → copy the key ID (site key).',
+            'Firebase console → App Check → Apps → your web app → "Fraud Defense (formerly reCAPTCHA Enterprise)" → paste the SITE key → Save.',
+            `Set NEXT_PUBLIC_RECAPTCHA_SITE_KEY (the same site key) in ${NETLIFY_ENV}, then redeploy.`,
+          ]
+        : [
+            'google.com/recaptcha/admin → create a reCAPTCHA v3 key for your domains (add localhost for testing) → copy the site key and secret key.',
+            'Firebase console → App Check → Apps → your web app → reCAPTCHA → paste the SECRET key → Save.',
+            `Set NEXT_PUBLIC_RECAPTCHA_SITE_KEY (the SITE key) and NEXT_PUBLIC_RECAPTCHA_PROVIDER=v3 in ${NETLIFY_ENV}, then redeploy.`,
+          ];
+      const kind = enterprise ? 'Fraud Defense (reCAPTCHA Enterprise)' : 'reCAPTCHA v3';
       if (!e.NEXT_PUBLIC_RECAPTCHA_SITE_KEY)
         return fail('NEXT_PUBLIC_RECAPTCHA_SITE_KEY is not set: the contact form has no spam check.', steps);
       if (!appId)
@@ -239,31 +247,39 @@ const CHECKS: Check[] = [
       // machine default credential), so the registration cannot be read.
       const cred = e.FIREBASE_AUTH_EMULATOR_HOST ? undefined : firebaseApp().options.credential;
       if (!cred)
-        return warn('Site key set. App Check registration cannot be checked with the Auth emulator.', [
-          'Run this check with the real Firebase service account.',
-        ]);
+        return warn(
+          `Site key set (${kind}). App Check registration cannot be checked with the Auth emulator.`,
+          ['Run this check with the real Firebase service account.'],
+        );
       const { access_token } = await cred.getAccessToken();
       const project = appId.split(':')[1] ?? e.FIREBASE_PROJECT_ID; // the project NUMBER is part of the app id
       const r = await fetch(
-        `https://firebaseappcheck.googleapis.com/v1/projects/${encodeURIComponent(project)}/apps/${encodeURIComponent(appId)}/recaptchaV3Config`,
+        `https://firebaseappcheck.googleapis.com/v1/projects/${encodeURIComponent(project)}/apps/${encodeURIComponent(appId)}/${enterprise ? 'recaptchaEnterpriseConfig' : 'recaptchaV3Config'}`,
         { headers: { authorization: `Bearer ${access_token}` }, signal: T(8000) },
       );
       if (r.status === 404)
-        return fail('App Check has no reCAPTCHA v3 provider registered for this web app.', steps.slice(1));
+        return fail(`App Check has no ${kind} provider registered for this web app.`, steps.slice(1));
       if (r.status === 401 || r.status === 403)
         return warn('Site key set, but the service account may not read App Check settings.', [
           'In Google Cloud IAM, give the Firebase service account the "Firebase App Check Admin" role, or check App Check in the Firebase console yourself.',
         ]);
       if (!r.ok) return warn(`App Check answered ${r.status}.`, ['Try again later.']);
-      const j = (await r.json()) as { siteSecretSet?: boolean };
-      if (!j.siteSecretSet)
+      const j = (await r.json()) as { siteSecretSet?: boolean; siteKey?: string };
+      if (enterprise && j.siteKey !== e.NEXT_PUBLIC_RECAPTCHA_SITE_KEY)
+        return fail(
+          j.siteKey
+            ? 'App Check is registered with a different site key than NEXT_PUBLIC_RECAPTCHA_SITE_KEY.'
+            : 'App Check has no Fraud Defense site key saved for this web app.',
+          ['Make the site key in Firebase → App Check and NEXT_PUBLIC_RECAPTCHA_SITE_KEY the same.'],
+        );
+      if (!enterprise && !j.siteSecretSet)
         return fail('App Check is registered, but the reCAPTCHA secret key is missing.', steps.slice(1, 2));
       if (e.NEXT_PUBLIC_APPCHECK_DEBUG)
         return warn('Working, with App Check debug mode on (development only).', [
           'Remove NEXT_PUBLIC_APPCHECK_DEBUG before deploying; production refuses it.',
         ]);
       return ok(
-        'Site key set · reCAPTCHA v3 registered in App Check · tokens verified and consumed on each message',
+        `Site key set · ${kind} registered in App Check · tokens verified and consumed on each message`,
       );
     },
   },
