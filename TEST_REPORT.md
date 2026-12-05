@@ -100,3 +100,11 @@ Differences from the design are intentional and listed in `docs/handoffs/PHASE-2
 - the "failed delivery" Telegram alert had no code path;
 - the CMS sidebar was widened by a long account email;
 - the System check reported the emulator's missing web config as a production problem.
+
+## Phase 3 results (2026-12-05)
+- `npx playwright test`: ✅ **18 / 18**, run twice with no flakes (16 desktop at 1440 px, 2 phone on Pixel 7).
+  - Real MongoDB + Auth emulator + production build.
+  - Covers site, CMS and phone flows (list in `docs/handoffs/PHASE-3.md`).
+- `npm run smoke -- http://localhost:3100`: ✅ **12 / 12**.
+- Vitest: ✅ 99 / 99 (unchanged).
+- Not run: anything against live third-party services (no keys).
