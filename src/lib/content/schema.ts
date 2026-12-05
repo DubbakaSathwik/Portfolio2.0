@@ -113,6 +113,8 @@ export const eventSchema = z
     date: text(60),
     place: text(LIMITS.short),
     desc: text(LIMITS.rich),
+    /** Short poster word shown on the event card when there is no photo (e.g. "1ST", "CTF"). */
+    art: text(12).optional(),
     shots,
   })
   .strict();
@@ -153,7 +155,14 @@ export const blogSchema = z
   })
   .strict();
 const resumeSchema = z
-  .object({ ...itemBase, title: text(LIMITS.short), file: z.union([assetSchema, z.literal('')]), summary: text(LIMITS.rich) })
+  .object({
+    ...itemBase,
+    title: text(LIMITS.short),
+    /** One line under the title in the resume picker (e.g. "Full Stack Developer Intern · Internship"). */
+    note: text(LIMITS.short).optional(),
+    file: z.union([assetSchema, z.literal('')]),
+    summary: text(LIMITS.rich),
+  })
   .strict();
 
 const heading = { kicker: text(120), title: text(LIMITS.short), lead: text(LIMITS.line) };

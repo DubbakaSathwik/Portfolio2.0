@@ -99,7 +99,7 @@ const legacySchema = loose({
     .array(loose({ title: str, category: str, date: str, readTime: str, snippet: str, content: str, tags: strArr }))
     .optional(),
   skills: z.array(loose({ category: str, skills: strArr })).optional(),
-  resumes: z.array(loose({ title: str, filename: str, summary: str, pdfUrl: str })).optional(),
+  resumes: z.array(loose({ title: str, filename: str, summary: str, pdfUrl: str, skills: strArr })).optional(),
   about: loose({ avatarUrl: str }).optional(),
   metadata: loose({ timestamp: str }).optional(),
 });
@@ -230,6 +230,7 @@ export function fromLegacyBackup(raw: unknown, base: SiteContent): SiteContent {
     s.resume.items = j.resumes.map((r) => ({
       id: id('r', r.title),
       title: r.title.trim(),
+      ...(r.skills.length ? { note: r.skills.join(' · ') } : {}),
       file: LEGACY_RESUME_FILES[r.filename] ?? asset(r.pdfUrl),
       summary: r.summary.trim(),
     }));

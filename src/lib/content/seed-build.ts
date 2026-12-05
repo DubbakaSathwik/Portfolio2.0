@@ -60,6 +60,18 @@ export function fromHandoff(h: Handoff): SiteContent {
   };
 }
 
+/** Poster words from the final design (Main.dc.html EV list), keyed by normalised title. */
+const EVENT_ART: Record<string, string> = {
+  'college event organizer': 'GENIX',
+  hackfest: '1ST',
+  'cyber ekathon 2025': 'CTF',
+  'first 24 hour hackathon': 'TOP 20',
+  'forge inspira 2026': 'FORGE',
+  'unnati hackathon 2026': 'UNNATI',
+  'hack conquest 2 0': 'CONQUEST',
+  'aethronix 2026 hackathon': 'AETHRONIX',
+};
+
 export type SeedReport = { matchedShots: number; unmatched: string[]; itemsWithoutShots: string[] };
 
 export function buildSeed(handoff: Handoff, legacy: unknown): { content: SiteContent; report: SeedReport } {
@@ -80,11 +92,18 @@ export function buildSeed(handoff: Handoff, legacy: unknown): { content: SiteCon
     }
   }
   base.sections.about.fields.photo = old.sections.about.fields.photo;
+  // The design shows the journey newest-first and gives each event a hand-picked poster word.
+  base.sections.journey.items.reverse();
+  for (const e of base.sections.events.items) {
+    const w = EVENT_ART[norm(e.title)];
+    if (w) e.art = w;
+  }
   // Resume text comes from the handoff; the file path comes from the migrated PDFs.
-  const files = new Map(old.sections.resume.items.map((r) => [norm(r.title), r.file] as const));
+  const olds = new Map(old.sections.resume.items.map((r) => [norm(r.title), r] as const));
   for (const r of base.sections.resume.items) {
-    const f = files.get(norm(r.title));
-    r.file = f ?? '';
+    const o = olds.get(norm(r.title));
+    r.file = o?.file ?? '';
+    if (o?.note) r.note = o.note;
   }
   return { content: siteContentSchema.parse(base), report };
 }

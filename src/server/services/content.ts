@@ -2,6 +2,7 @@ import 'server-only';
 import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 import seed from '@/content/seed.json';
 import { siteContentSchema, type SiteContent } from '@/lib/content/schema';
+import { upgradeContent } from '@/lib/content/upgrade';
 import type { AdminContext } from '../auth/admin';
 import { ApiError } from '../http/errors';
 import { log } from '../log';
@@ -15,9 +16,10 @@ const SEED = siteContentSchema.parse(seed);
 /** Throws when the database is unreachable, so a failure is never cached. */
 async function loadPublished(): Promise<SiteContent | null> {
   const p = await contentRepo.getPublished();
-  return p ? p.data : null;
+  // Defensive: stored content always passes the upgrader + validator before rendering.
+  return p ? siteContentSchema.parse(upgradeContent(p.data)) : null;
 }
-const cached = unstable_cache(loadPublished, ['published-content'], { tags: [CONTENT_TAG], revalidate: 3600 });
+const cached = unstable_cache(loadPublished, ['published-content-v2'], { tags: [CONTENT_TAG], revalidate: 3600 });
 
 /**
  * PUBLIC: published content for rendering, cached until the next publish (tag `content`).

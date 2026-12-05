@@ -526,133 +526,40 @@
    },
    "items": [
     {
-     "id": "j-warangal-open-art-competition",
-     "year": "2019",
-     "title": "Warangal Open Art Competition",
-     "org": "Cultivating Art",
-     "role": "Participant",
-     "kind": "Achievement",
-     "short": "Secured {bold & highlight}1st Place{bold & highlight} in the Warangal Open Art Competition during my school years. This early achievement strengthened my interest in creativity and visual expression, which continues to influence my design work today.",
-     "detail": "During my school years (5th–6th standard), I participated in the Warangal Open Art Competition and was awarded {bold & highlight}First Prize{bold & highlight}. This recognition became one of my earliest achievements and helped build my confidence in creative thinking. The experience played an important role in shaping my passion for design, which later expanded into poster creation, photo editing, and digital content creation.",
+     "id": "j-first-college-mini-project",
+     "year": "2026",
+     "title": "First College Mini Project",
+     "org": "MVSR Engineering College",
+     "role": "Student",
+     "kind": "College",
+     "short": "Developed and submitted my first college {bold & highlight}Mini Project{bold & highlight}—a Multi AI Response Platform that compares responses from multiple AI models in one place.",
+     "detail": "As part of my college coursework, my team developed a{highlight} Multi AI Response Platform{highlight} that integrates multiple AI models into a single interface. The project was designed to help users compare responses from different AI systems efficiently, providing a better understanding of their capabilities and improving productivity.",
      "tags": [
-      "Achievement",
-      "Art",
-      "Creativity",
-      "Design"
-     ],
-     "shots": [
-      "/uploads/assets/static_asset_journey_0_images_0_egxrfdoh.jpg",
-      "/uploads/assets/static_asset_journey_0_images_1_hplqqwus.jpg"
-     ]
-    },
-    {
-     "id": "j-csi-logo-design-competition-winner",
-     "year": "2025",
-     "title": "CSI Logo Design Competition Winner",
-     "org": "Computer Science of India",
-     "role": "Winner",
-     "kind": "Achievement",
-     "short": "Won {bold & highlight}1st Prize{bold & highlight} in a logo design competition by creating the official logo for the Computer Society of India (CSI) in collaboration with MVSR Engineering College.",
-     "detail": "I participated individually in a logo design competition organized for the Computer Society of India (CSI) in collaboration with MVSR Engineering College. My design was selected as the winning entry, earning {bold & highlight}First Prize{bold & highlight}. This achievement strengthened my confidence in branding, visual communication, and creative design.",
-     "tags": [
-      "Achievement",
-      "Canva",
-      "Graphic Design",
-      "Branding",
-      "Creativity"
+      "College",
+      "MongoDB",
+      "Full Stack",
+      "APIs",
+      "AI",
+      "Node.js",
+      "React"
      ],
      "shots": []
     },
     {
-     "id": "j-joined-nss-mvsrec-digital-team",
-     "year": "2025",
-     "title": "Joined NSS MVSREC Digital Team",
-     "org": "Sational Service Scheme",
-     "role": "Volunteer",
+     "id": "j-nss-mvsrec-digital-co-lead",
+     "year": "2026",
+     "title": "NSS MVSREC Digital Co-Lead",
+     "org": "National Service Scheme",
+     "role": "Digital Co-Lead",
      "kind": "NSS",
-     "short": "Joined the {bold & highlight}NSS Digital Team{bold & highlight} to contribute to event promotions, creative media, and digital initiatives while expanding my leadership and collaboration skills.",
-     "detail": "I joined the NSS unit MVSREC as a Digital Team Member to contribute to posters, promotional materials, photography, and event coverage. Beyond volunteering, this role gave me opportunities to improve my creative workflow, collaborate with fellow students, and participate in organizing college activities.",
+     "short": "Appointed as {bold & highlight}Digital Co-Lead{bold & highlight} for the NSS unit, leading digital media, creative content, and promotional activities.",
+     "detail": ":After contributing as a Digital Team Member, I was {highlight}promoted to Digital Co-Lead{highlight}. In this role, I coordinate the team's creative work, guide digital initiatives, and contribute to designing promotional materials and event coverage for NSS activities.",
      "tags": [
       "NSS",
-      "Teamwork",
+      "Leadership",
       "Canva",
-      "Design",
-      "Media"
-     ],
-     "shots": []
-    },
-    {
-     "id": "j-cyber-ekathon-ctf",
-     "year": "2026 ",
-     "title": "Cyber Ekathon CTF",
-     "org": "Institute of Electrical and Electronics Engineers",
-     "role": "Winner",
-     "kind": "IEEE",
-     "short": "Secured {bold & highlight}4th Place{bold & highlight} in the Cyber Ekathon Capture The Flag competition and earned an {bold & highlight}Internship Opportunity{bold & highlight} through the event.",
-     "detail": "Participated in the Cyber Ekathon{highlight} Capture The Flag (CTF){highlight} competition as part of a team. We secured Fourth Place, solving cybersecurity challenges under time constraints. Our performance also led to an {bold & highlight}internship opportunity{bold & highlight} from the organizing company, making it one of my most valuable competitive experiences.",
-     "tags": [
-      "IEEE",
-      "Cyber Security",
-      "CTF",
-      "Linux",
-      "Networking",
-      "Teamwork"
-     ],
-     "shots": []
-    },
-    {
-     "id": "j-first-24-hour-hackathon",
-     "year": "2026",
-     "title": "First 24-Hour Hackathon",
-     "org": "Teegala Krishna Reddy Engineering College",
-     "role": "Team Lead",
-     "kind": "Hackathon",
-     "short": "Participated in my {bold & highlight}first 24-hour Hackathon{bold & highlight} at TKR College, finishing among the Top 20 Teams out of over 50 participating teams.",
-     "detail": "This was my first overnight hackathon experience. Working continuously with my teammates, we designed, developed, and presented a complete solution within 24 hours. Finishing among the Top 20 teams gave me practical experience in rapid development, teamwork, and project presentation.",
-     "tags": [
-      "Hackathon",
-      "React",
-      "Node.js",
-      "Teamwork",
-      "Problem Solving"
-     ],
-     "shots": []
-    },
-    {
-     "id": "j-joined-ieee",
-     "year": "2026",
-     "title": "Joined IEEE",
-     "org": "Institute of Electrical and Electronics Engineers",
-     "role": "Member",
-     "kind": "IEEE",
-     "short": "Became an {bold & highlight}IEEE Student Member{bold & highlight}, joining a global community of engineers, innovators, and technology enthusiasts.",
-     "detail": "I joined IEEE to expand my technical knowledge, connect with professionals and students, and actively participate in technical workshops, competitions, and community-driven events. It has opened new opportunities for learning beyond the classroom.",
-     "tags": [
-      "IEEE",
-      "Learning",
-      "Technology",
-      "Networking"
-     ],
-     "shots": []
-    },
-    {
-     "id": "j-gfg-hackathon-winner",
-     "year": "2026",
-     "title": "GFG Hackathon Winner",
-     "org": "Geek sfor Geeks",
-     "role": "Winner",
-     "kind": "Hackathon",
-     "short": "Won {bold & highlight}1st Prize{bold & highlight} by building an AI-powered SQL Query Generator that converts natural language prompts into SQL queries.",
-     "detail": "Along with my team, I developed an AI-powered SQL Query Generator capable of translating human language prompts into executable SQL queries. The project focused on making database querying easier for beginners and non-technical users. Our solution secured First Prize in the GFG Hackathon.",
-     "tags": [
-      "Hackathon",
-      "Prompt Engineering",
-      "Database",
-      "Node js",
-      "MongoDB",
-      "LLM",
-      "AI",
-      "SQL"
+      "Team Management",
+      "Design"
      ],
      "shots": []
     },
@@ -678,42 +585,135 @@
      "shots": []
     },
     {
-     "id": "j-nss-mvsrec-digital-co-lead",
+     "id": "j-gfg-hackathon-winner",
      "year": "2026",
-     "title": "NSS MVSREC Digital Co-Lead",
-     "org": "National Service Scheme",
-     "role": "Digital Co-Lead",
-     "kind": "NSS",
-     "short": "Appointed as {bold & highlight}Digital Co-Lead{bold & highlight} for the NSS unit, leading digital media, creative content, and promotional activities.",
-     "detail": ":After contributing as a Digital Team Member, I was {highlight}promoted to Digital Co-Lead{highlight}. In this role, I coordinate the team's creative work, guide digital initiatives, and contribute to designing promotional materials and event coverage for NSS activities.",
+     "title": "GFG Hackathon Winner",
+     "org": "Geek sfor Geeks",
+     "role": "Winner",
+     "kind": "Hackathon",
+     "short": "Won {bold & highlight}1st Prize{bold & highlight} by building an AI-powered SQL Query Generator that converts natural language prompts into SQL queries.",
+     "detail": "Along with my team, I developed an AI-powered SQL Query Generator capable of translating human language prompts into executable SQL queries. The project focused on making database querying easier for beginners and non-technical users. Our solution secured First Prize in the GFG Hackathon.",
      "tags": [
-      "NSS",
-      "Leadership",
-      "Canva",
-      "Team Management",
-      "Design"
+      "Hackathon",
+      "Prompt Engineering",
+      "Database",
+      "Node js",
+      "MongoDB",
+      "LLM",
+      "AI",
+      "SQL"
      ],
      "shots": []
     },
     {
-     "id": "j-first-college-mini-project",
+     "id": "j-joined-ieee",
      "year": "2026",
-     "title": "First College Mini Project",
-     "org": "MVSR Engineering College",
-     "role": "Student",
-     "kind": "College",
-     "short": "Developed and submitted my first college {bold & highlight}Mini Project{bold & highlight}—a Multi AI Response Platform that compares responses from multiple AI models in one place.",
-     "detail": "As part of my college coursework, my team developed a{highlight} Multi AI Response Platform{highlight} that integrates multiple AI models into a single interface. The project was designed to help users compare responses from different AI systems efficiently, providing a better understanding of their capabilities and improving productivity.",
+     "title": "Joined IEEE",
+     "org": "Institute of Electrical and Electronics Engineers",
+     "role": "Member",
+     "kind": "IEEE",
+     "short": "Became an {bold & highlight}IEEE Student Member{bold & highlight}, joining a global community of engineers, innovators, and technology enthusiasts.",
+     "detail": "I joined IEEE to expand my technical knowledge, connect with professionals and students, and actively participate in technical workshops, competitions, and community-driven events. It has opened new opportunities for learning beyond the classroom.",
      "tags": [
-      "College",
-      "MongoDB",
-      "Full Stack",
-      "APIs",
-      "AI",
-      "Node.js",
-      "React"
+      "IEEE",
+      "Learning",
+      "Technology",
+      "Networking"
      ],
      "shots": []
+    },
+    {
+     "id": "j-first-24-hour-hackathon",
+     "year": "2026",
+     "title": "First 24-Hour Hackathon",
+     "org": "Teegala Krishna Reddy Engineering College",
+     "role": "Team Lead",
+     "kind": "Hackathon",
+     "short": "Participated in my {bold & highlight}first 24-hour Hackathon{bold & highlight} at TKR College, finishing among the Top 20 Teams out of over 50 participating teams.",
+     "detail": "This was my first overnight hackathon experience. Working continuously with my teammates, we designed, developed, and presented a complete solution within 24 hours. Finishing among the Top 20 teams gave me practical experience in rapid development, teamwork, and project presentation.",
+     "tags": [
+      "Hackathon",
+      "React",
+      "Node.js",
+      "Teamwork",
+      "Problem Solving"
+     ],
+     "shots": []
+    },
+    {
+     "id": "j-cyber-ekathon-ctf",
+     "year": "2026 ",
+     "title": "Cyber Ekathon CTF",
+     "org": "Institute of Electrical and Electronics Engineers",
+     "role": "Winner",
+     "kind": "IEEE",
+     "short": "Secured {bold & highlight}4th Place{bold & highlight} in the Cyber Ekathon Capture The Flag competition and earned an {bold & highlight}Internship Opportunity{bold & highlight} through the event.",
+     "detail": "Participated in the Cyber Ekathon{highlight} Capture The Flag (CTF){highlight} competition as part of a team. We secured Fourth Place, solving cybersecurity challenges under time constraints. Our performance also led to an {bold & highlight}internship opportunity{bold & highlight} from the organizing company, making it one of my most valuable competitive experiences.",
+     "tags": [
+      "IEEE",
+      "Cyber Security",
+      "CTF",
+      "Linux",
+      "Networking",
+      "Teamwork"
+     ],
+     "shots": []
+    },
+    {
+     "id": "j-joined-nss-mvsrec-digital-team",
+     "year": "2025",
+     "title": "Joined NSS MVSREC Digital Team",
+     "org": "Sational Service Scheme",
+     "role": "Volunteer",
+     "kind": "NSS",
+     "short": "Joined the {bold & highlight}NSS Digital Team{bold & highlight} to contribute to event promotions, creative media, and digital initiatives while expanding my leadership and collaboration skills.",
+     "detail": "I joined the NSS unit MVSREC as a Digital Team Member to contribute to posters, promotional materials, photography, and event coverage. Beyond volunteering, this role gave me opportunities to improve my creative workflow, collaborate with fellow students, and participate in organizing college activities.",
+     "tags": [
+      "NSS",
+      "Teamwork",
+      "Canva",
+      "Design",
+      "Media"
+     ],
+     "shots": []
+    },
+    {
+     "id": "j-csi-logo-design-competition-winner",
+     "year": "2025",
+     "title": "CSI Logo Design Competition Winner",
+     "org": "Computer Science of India",
+     "role": "Winner",
+     "kind": "Achievement",
+     "short": "Won {bold & highlight}1st Prize{bold & highlight} in a logo design competition by creating the official logo for the Computer Society of India (CSI) in collaboration with MVSR Engineering College.",
+     "detail": "I participated individually in a logo design competition organized for the Computer Society of India (CSI) in collaboration with MVSR Engineering College. My design was selected as the winning entry, earning {bold & highlight}First Prize{bold & highlight}. This achievement strengthened my confidence in branding, visual communication, and creative design.",
+     "tags": [
+      "Achievement",
+      "Canva",
+      "Graphic Design",
+      "Branding",
+      "Creativity"
+     ],
+     "shots": []
+    },
+    {
+     "id": "j-warangal-open-art-competition",
+     "year": "2019",
+     "title": "Warangal Open Art Competition",
+     "org": "Cultivating Art",
+     "role": "Participant",
+     "kind": "Achievement",
+     "short": "Secured {bold & highlight}1st Place{bold & highlight} in the Warangal Open Art Competition during my school years. This early achievement strengthened my interest in creativity and visual expression, which continues to influence my design work today.",
+     "detail": "During my school years (5th–6th standard), I participated in the Warangal Open Art Competition and was awarded {bold & highlight}First Prize{bold & highlight}. This recognition became one of my earliest achievements and helped build my confidence in creative thinking. The experience played an important role in shaping my passion for design, which later expanded into poster creation, photo editing, and digital content creation.",
+     "tags": [
+      "Achievement",
+      "Art",
+      "Creativity",
+      "Design"
+     ],
+     "shots": [
+      "/uploads/assets/static_asset_journey_0_images_0_egxrfdoh.jpg",
+      "/uploads/assets/static_asset_journey_0_images_1_hplqqwus.jpg"
+     ]
     }
    ]
   },
@@ -750,6 +750,7 @@
      "date": "2026",
      "place": "MVSR Engineering College",
      "desc": "",
+     "art": "GENIX",
      "shots": []
     },
     {
@@ -759,6 +760,7 @@
      "date": "17th April 2026",
      "place": "GeeksforGeeks Classroom Program",
      "desc": "",
+     "art": "1ST",
      "shots": []
     },
     {
@@ -768,6 +770,7 @@
      "date": "5–6 December 2025",
      "place": "MVSR Engineering College",
      "desc": "",
+     "art": "CTF",
      "shots": []
     },
     {
@@ -777,6 +780,7 @@
      "date": "2026",
      "place": "Teegala Krishna Reddy Engineering College",
      "desc": "",
+     "art": "TOP 20",
      "shots": []
     },
     {
@@ -786,6 +790,7 @@
      "date": "2026",
      "place": "",
      "desc": "",
+     "art": "FORGE",
      "shots": []
     },
     {
@@ -795,6 +800,7 @@
      "date": "2026",
      "place": "",
      "desc": "",
+     "art": "UNNATI",
      "shots": []
     },
     {
@@ -804,6 +810,7 @@
      "date": "2026",
      "place": "",
      "desc": "",
+     "art": "CONQUEST",
      "shots": []
     },
     {
@@ -813,6 +820,7 @@
      "date": "2026",
      "place": "",
      "desc": "",
+     "art": "AETHRONIX",
      "shots": []
     }
    ]
@@ -1067,12 +1075,14 @@
     {
      "id": "r-full-stack-developer-intern-resume",
      "title": "Full Stack Developer Intern Resume",
+     "note": "Full Stack Developer Intern · Internship",
      "file": "/resume/Dubbaka_Sathwik_Full_Stack_Developer_Intern_Resume.pdf",
      "summary": "Computer Science and Information Technology student seeking a Full Stack Developer role. Experienced in building AI-powered applications, scalable web solutions, and automation tools using modern frontend and backend technologies. Passionate about software engineering, problem-solving, and continuous learning."
     },
     {
      "id": "r-curriculum-vitae-cv",
      "title": "Curriculum Vitae (CV)",
+     "note": "Programming · Full-Stack Development · Database Management · Creative Design · NSS Community Service",
      "file": "/resume/DubbakaSathwik_CV.pdf",
      "summary": "Computer Science and Information Technology undergraduate at Maturi Venkata Subba Rao Engineering College\nwith a strong interest in Artificial Intelligence, Machine Learning, Software Engineering, Full-Stack Development, and Cybersecurity. Hands-on experience developing AI-powered applications, full-stack web platforms, REST APIs, database-driven systems, and computer vision solutions. Proficient in Python, Java, C, JavaScript, React.js, Node.js, Express.js, SQL, MongoDB, TensorFlow, and OpenCV. Active in technical communities and student initiatives through IEEE, NSS, student coordination, and collaborative technology activities.\n"
     }
