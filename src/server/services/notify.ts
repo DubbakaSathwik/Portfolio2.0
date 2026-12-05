@@ -2,6 +2,7 @@ import 'server-only';
 import { env } from '../env';
 import { log } from '../log';
 import type { DeliveryState } from '@/lib/records';
+import { usage } from '../repositories/usage';
 
 /**
  * Outbound notifications. Each function reports what actually happened:
@@ -53,7 +54,10 @@ export async function sendEmailDetailed(msg: {
       }),
       signal: AbortSignal.timeout(8_000),
     });
-    if (r.ok) return { state: 'sent' };
+    if (r.ok) {
+      await usage.bump('email');
+      return { state: 'sent' };
+    }
     log.warn('mail.rejected', { status: r.status });
     return { state: 'failed', reason: await providerReason(r, e.RESEND_API_KEY) };
   } catch (err) {
@@ -89,7 +93,10 @@ export async function sendTelegramDetailed(text: string, html = false): Promise<
       }),
       signal: AbortSignal.timeout(8_000),
     });
-    if (r.ok) return { state: 'sent' };
+    if (r.ok) {
+      await usage.bump('telegram');
+      return { state: 'sent' };
+    }
     log.warn('telegram.rejected', { status: r.status });
     return { state: 'failed', reason: await providerReason(r, e.TELEGRAM_BOT_TOKEN) };
   } catch (err) {

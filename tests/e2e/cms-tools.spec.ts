@@ -23,8 +23,32 @@ test('media: upload a screenshot to a project, then remove it', async ({ page })
     .last()
     .evaluate((el) => getComputedStyle(el).backgroundImage);
   expect(url).toContain('/media/img/');
-  await card.getByRole('button', { name: `Remove screenshot ${before + 1}` }).click();
+  await card.getByRole('button', { name: new RegExp(`^Remove photo ${before + 1} of`) }).click();
   await expect(card.locator('.c-shot:not(.empty)')).toHaveCount(before);
+});
+
+test('media: choose the cover and the order of the photos', async ({ page }) => {
+  await page.goto('/cms#media');
+  const card = page.locator('.c-media .c-card', { hasText: 'INTELLI-Query' });
+  const shots = card.locator('.c-shot:not(.empty)');
+  const bg = (i: number) => shots.nth(i).evaluate((el) => getComputedStyle(el).backgroundImage);
+  const [a, b, c] = [await bg(0), await bg(1), await bg(2)];
+  await expect(shots.first().locator('.c-shot-n')).toHaveText('★ Cover');
+
+  // the third photo becomes the cover
+  await card.getByRole('button', { name: 'Make photo 3 of INTELLI-Query the cover' }).click();
+  expect([await bg(0), await bg(1), await bg(2)]).toEqual([c, a, b]);
+  // arrows move one step; the first can't move earlier
+  await expect(card.getByRole('button', { name: 'Move photo 1 of INTELLI-Query earlier' })).toBeDisabled();
+  await card.getByRole('button', { name: 'Move photo 1 of INTELLI-Query later' }).click();
+  expect([await bg(0), await bg(1)]).toEqual([a, c]);
+  // drag and drop (computer)
+  await shots.nth(1).dragTo(shots.nth(0));
+  expect([await bg(0), await bg(1), await bg(2)]).toEqual([c, a, b]);
+  // back to the original order, and the draft is saved
+  await shots.nth(0).dragTo(shots.nth(2));
+  expect([await bg(0), await bg(1), await bg(2)]).toEqual([a, b, c]);
+  await expect(page.getByText(/Saved at/).first()).toBeVisible();
 });
 
 test('media: files that are not real images are refused', async ({ page }) => {

@@ -5,6 +5,7 @@ import { firebaseApp } from '../auth/admin';
 import { env } from '../env';
 import { log } from '../log';
 import { pushDevices } from '../repositories/alerts';
+import { usage } from '../repositories/usage';
 
 export type PushPayload = { title: string; body: string; url: string; tag?: string };
 
@@ -45,7 +46,7 @@ export async function sendPush(
       )
         dead.push(id);
     });
-    await Promise.all([pushDevices.markOk(ok), pushDevices.drop(dead)]);
+    await Promise.all([pushDevices.markOk(ok), pushDevices.drop(dead), usage.bump('push', ok.length)]);
     if (ok.length) return { state: 'sent', sent: ok.length };
     const reason = r.responses.find((x) => !x.success)?.error?.message ?? 'FCM refused every device.';
     return { state: 'failed', reason: reason.slice(0, 200), sent: 0 };

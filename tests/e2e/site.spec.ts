@@ -51,6 +51,20 @@ test('project popup: open, next with the arrow key, close with Escape', async ({
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+test('project popup: previous / next buttons move between the photos', async ({ page }) => {
+  await page.goto('/#projects');
+  await page.locator('#projects .p-card .card-open', { hasText: 'INTELLI-Query' }).click();
+  const dlg = page.getByRole('dialog');
+  const pos = dlg.locator('.md-shotpos');
+  await expect(pos).toHaveText('1 / 4');
+  await dlg.getByRole('button', { name: 'Next image' }).click();
+  await expect(pos).toHaveText('2 / 4');
+  await dlg.getByRole('button', { name: 'Previous image' }).click();
+  await dlg.getByRole('button', { name: 'Previous image' }).click();
+  await expect(pos).toHaveText('4 / 4'); // wraps around
+  await expect(dlg.locator('.md-title')).toHaveText('INTELLI-Query'); // still the same project
+});
+
 test('detail pages render for each kind; unknown slugs are 404', async ({ page, request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   for (const kind of ['projects', 'events', 'creative', 'achievements', 'blog']) {

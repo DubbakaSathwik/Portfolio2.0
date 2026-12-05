@@ -1,4 +1,5 @@
 import 'server-only';
+import { usage } from '../repositories/usage';
 import { z } from 'zod';
 import { env } from '../env';
 import { ApiError } from '../http/errors';
@@ -79,6 +80,8 @@ export async function suggest(r: AiRequest): Promise<string[]> {
     log.error('ai.unreachable', err);
     throw new ApiError('UPSTREAM_FAILED', 'The AI service did not respond. Try again in a moment.');
   }
+  await usage.bump('ai'); // every request Gemini answered counts toward its quota
+
   if (!res.ok) {
     log.warn('ai.rejected', { status: res.status });
     throw new ApiError(

@@ -183,6 +183,15 @@ export const VALIDATORS: Record<string, object> = {
     lastOkAt: { bsonType: ['date', 'null'] },
     createdBy: str(200),
   }),
+  usage: obj(['_id', 'updatedAt'], {
+    _id: { bsonType: 'string', pattern: '^\\d{4}-\\d{2}$' },
+    updatedAt: date,
+    email: int(0),
+    telegram: int(0),
+    push: int(0),
+    ai: int(0),
+    beacon: int(0),
+  }),
 };
 
 export type IndexSpec = {
