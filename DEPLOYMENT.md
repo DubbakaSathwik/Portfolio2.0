@@ -1,0 +1,81 @@
+# Deployment
+
+The site runs on **Netlify** (pages and API as Next.js on Netlify Functions, file storage in Netlify Blobs) with **MongoDB Atlas** and **Firebase Auth**.
+
+Deploys are made by GitHub Actions **only** from `main`, after every check passes (`.github/workflows/ci.yml`). Your current site at dubbakasathwik.in stays untouched until you move the domain yourself (step 7).
+
+Publishing content from the CMS never needs a deploy.
+
+## 1. MongoDB Atlas
+1. Open your existing cluster at <https://cloud.mongodb.com>. Go to **Database Access** and click **Add New Database User**. Choose a password user with the role *readWrite* on the database `portfolio2_prod`.
+2. Under **Network Access**, allow `0.0.0.0/0`. Netlify Functions have no fixed IPs; the database user and its strong password protect the data.
+3. Under **Connect** → **Drivers**, copy the connection string (`mongodb+srv://…`).
+4. The deploy job runs `npm run migrate` before every deploy. It creates the collections, validators and indexes, and the starter content. It is safe to run again.
+
+## 2. Firebase (project `potent-box-hs6r9`)
+1. Go to **Authentication → Sign-in method → Google** and turn it on.
+2. Go to **Authentication → Settings → Authorized domains** and add your Netlify domain (`<site>.netlify.app`) and `dubbakasathwik.in`.
+3. Go to **Project settings → Your apps → Web app** and copy `apiKey`, `authDomain`, `projectId` and `appId`.
+4. Go to **Project settings → Service accounts → Generate new private key** and download the JSON file. Keep it private; it goes into a Netlify variable, never into the repository.
+
+## 3. Other services (each is optional except Turnstile; the CMS System check says what is missing)
+| Service | Where | Variables |
+|---|---|---|
+| Cloudflare Turnstile (contact bot check, **required**) | dash.cloudflare.com → Turnstile → Add site (your domains) | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |
+| Resend (email copy of contact messages) | resend.com → Domains (verify `dubbakasathwik.in` DNS) → API Keys | `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` |
+| Telegram alerts | Talk to @BotFather → `/newbot` for the token; message your bot, then open `https://api.telegram.org/bot<token>/getUpdates` to find your chat id | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
+| Gemini (Ask AI in the CMS) | aistudio.google.com → Get API key | `GEMINI_API_KEY`, optional `GEMINI_MODEL` |
+
+## 4. Netlify site
+1. Netlify → **Add new site → Deploy manually** (or import the repository). Then, under **Site configuration → Build & deploy → Continuous deployment**, **stop builds**. GitHub Actions deploys instead, so a commit that fails the checks can never go live, and you don't pay for builds twice.
+2. Go to **Site configuration → Environment variables** and add everything below. Every name is explained in `.env.example`.
+
+| Variable | Value |
+|---|---|
+| `APP_ENV` | `production` |
+| `SITE_URL` | `https://<site>.netlify.app` (later `https://dubbakasathwik.in`) |
+| `MONGODB_URI` / `MONGODB_DB` | from step 1 / `portfolio2_prod` |
+| `FIREBASE_PROJECT_ID` | `potent-box-hs6r9` |
+| `FIREBASE_SERVICE_ACCOUNT` | the JSON from step 2.4 (raw, or base64) |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | from step 2.3 |
+| `IP_HASH_SECRET`, `CRON_SECRET` | two different random values: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
+| `STORAGE_DRIVER` | `blobs` |
+| Turnstile, Resend, Telegram, Gemini | from step 3 |
+
+**Never set** `FIREBASE_AUTH_EMULATOR_HOST` or `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` on Netlify; the app refuses to start in production if either is set.
+
+3. Go to **User settings → Applications → Personal access tokens** and create a token. Copy the **Site ID** from **Site configuration → General**.
+
+## 5. GitHub secrets
+Go to **Repository → Settings → Secrets and variables → Actions** and add:
+- `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID` (step 4.3);
+- `MONGODB_URI`, `MONGODB_DB` (for the migration step).
+
+The deploy job runs in the `production` environment. Under **Settings → Environments → production** you can require your own approval for each deploy.
+
+## 6. First deploy and checks
+1. Merge `claude/focused-darwin-ij96ct` into `main` (through a pull request). CI runs every check, applies migrations, deploys, and smoke-tests the live URL.
+2. Open `https://<site>.netlify.app/cms` and sign in with Google once. You'll be told the account is not the owner yet, which is expected. Then run this on your computer, with `FIREBASE_SERVICE_ACCOUNT` set and without the emulator variables:
+   ```bash
+   npm run admin:grant -- <your-google-email>
+   ```
+   Sign in again.
+3. In the CMS, open **System check → Run all checks**. Fix anything red; each item says exactly how.
+4. Publish once from the CMS. Then submit `https://<domain>/sitemap.xml` in Google Search Console (CMS → SEO → Google setup has the verification field).
+5. Run `npm run smoke -- https://<site>.netlify.app` at any time.
+
+## 7. Moving dubbakasathwik.in
+When you're happy with the new site:
+1. Netlify → **Domain management → Add a domain**, enter `dubbakasathwik.in`, and follow the DNS steps.
+2. Update `SITE_URL`, the Firebase authorized domains, the Turnstile domains and the CMS **SEO → Domain**.
+3. Your old site keeps running until you switch DNS.
+
+## Rollback
+- **Content:** CMS → Backup & import → Restore points (a restore point is saved before every publish, import, restore and discard), then Publish.
+- **Code:** Netlify → Deploys → pick an earlier deploy → **Publish deploy** (instant). Alternatively, revert the commit on `main`.
+- **Database:** migrations only add things; content history lives in restore points and the weekly backups (CMS → Backup & import → Automatic backups → download).
+
+## Costs (Netlify free plan: 300 credits a month)
+- Public pages are static and cached, so visits use almost no function time.
+- Publishing refreshes them without a deploy.
+- A deploy costs about 15 credits, so merge to `main` in batches rather than for every small change.

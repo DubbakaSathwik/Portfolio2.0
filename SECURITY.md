@@ -62,7 +62,31 @@ No secret values appear in this repository.
 - **Logging** is structured JSON. Keys that look like tokens, emails, IPs, bodies or URIs are redacted, and message contents are never logged.
 
 ## Headers
-`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS and COOP on every response; `noindex` on `/cms` and `/api`. **CSP: pending Phase 2.**
+`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS and COOP on every response; `noindex` on `/cms` and `/api`.
+
+**Content-Security-Policy** (`src/lib/security/csp.ts`, unit-tested, 0 violations in browser runs):
+- `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`;
+- scripts only from the site, Cloudflare Turnstile and Google sign-in;
+- connections only to the site, Turnstile and Firebase Auth;
+- `upgrade-insecure-requests`.
+
+Inline scripts are allowed so pages can stay static (DECISIONS.md). The XSS defence is that content is never rendered as HTML (rich text is parsed into plain text runs; JSON-LD is escaped).
+
+## CMS (browser side)
+- Every admin call carries the Firebase ID token; the server re-verifies the owner claim on every request. A 401 locks the CMS, and a 403 shows "not the owner".
+- The draft is validated in the browser **and** on the server; invalid content is never saved (e2e-tested with a `javascript:` link).
+- The System check returns only whether each key works, never its value; "Copy report" contains no secrets.
+- The emulator-only sign-in form exists only when `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` is set, and production refuses to start with it.
+
+## Accessibility
+axe-core WCAG 2.1 A/AA scans run in e2e: home page (light and dark), a detail page, the 404 page, the CMS lock screen and the dashboard. All have 0 violations.
+
+## CI security
+- Every push: `npm audit --audit-level=high` and gitleaks over the full history.
+- CodeQL (`security-extended`) on `main`, on pull requests and weekly.
+- Weekly: `npm audit --audit-level=moderate` and a full-history gitleaks scan.
+- Dependabot for npm and GitHub Actions.
+- `.gitleaksignore` lists one reviewed false positive: a deliberately forged, unsigned test token in an old commit.
 
 ## Database (Atlas)
 - Use a dedicated database user with **readWrite on `portfolio2_prod` only**, never an Atlas admin.
@@ -79,6 +103,7 @@ No secret values appear in this repository.
 | Link checker DNS rebinding: the host is resolved, then `fetch` resolves it again | Accepted: admin-only, rate-limited, 8 s timeout, no response body is returned. Review 2027-06. |
 | Real Firebase project, Resend, Telegram, Gemini and Turnstile are not yet connected; tests stub them at the HTTP boundary | Verify after the owner adds the keys (DEPLOYMENT.md checklist) |
 | Netlify Blobs driver not exercised locally (the fs driver is used in tests) | Verify on the first Netlify deploy preview |
-| Content-Security-Policy not yet set | Phase 2 |
+| Inline scripts allowed by the CSP | Accepted so pages stay static; mitigated by never rendering content as HTML. Revisit if Next.js supports hashes for its inline scripts. |
+| Google's sign-in popup could not be exercised in the sandbox (no access to `apis.google.com`) | Verify on the first deploy |
 
 These controls reduce risk; they do not make the site invulnerable.
