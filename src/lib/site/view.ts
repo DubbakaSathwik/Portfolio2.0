@@ -472,6 +472,7 @@ export function buildView(c: SiteContent) {
     lang: p.tech[0] ?? '',
     color: pick(PROJ_HUES, i),
     cat: p.cat,
+    url: /^https:\/\/github\.com\//i.test(p.github) ? p.github : '',
   }));
 
   return {

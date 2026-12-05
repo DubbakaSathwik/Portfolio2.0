@@ -24,7 +24,7 @@ import {
 } from './sections';
 import { DetailModal, Header, Loader, Wheel, useDoodles } from './chrome';
 import { LOADER_KEY, THEME_KEY, useLoaderSkipped, useStoredTheme, writePref } from './prefs';
-import { startFx } from './fx';
+import { ENTRANCE_MS, startFx, themeShift } from './fx';
 import { BotOverlay } from '@/bot/BotOverlay';
 
 /**
@@ -32,7 +32,7 @@ import { BotOverlay } from '@/bot/BotOverlay';
  * the loader for repeat visits / reduced motion, so neither flashes. Inline scripts are allowed by
  * the Content-Security-Policy; see src/lib/security/csp.ts for why.
  */
-export const PRE_PAINT = `(function(){try{var p=document.currentScript.parentElement,t=localStorage.getItem('${THEME_KEY}');if(t==='dark')p.classList.add('dark');else if(t==='light')p.classList.remove('dark');if(sessionStorage.getItem('${LOADER_KEY}')||matchMedia('(prefers-reduced-motion: reduce)').matches)p.classList.add('ld-skip')}catch(e){}})();`;
+export const PRE_PAINT = `(function(){try{var p=document.currentScript.parentElement,t=localStorage.getItem('${THEME_KEY}');if(t==='dark')p.classList.add('dark');else if(t==='light')p.classList.remove('dark');var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(sessionStorage.getItem('${LOADER_KEY}')||r){p.classList.add('ld-skip');if(!r){var h=document.documentElement;h.classList.add('ds-enter');setTimeout(function(){h.classList.remove('ds-enter')},${ENTRANCE_MS})}}}catch(e){}})();`;
 
 type Kind = Detail['kind'];
 
@@ -50,7 +50,11 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
   const navLock = useRef<{ to: number; until: number } | null>(null);
   const { layer: doodles, kickAt } = useDoodles(dark);
 
-  const setDark = useCallback((d: boolean) => writePref('local', THEME_KEY, d ? 'dark' : 'light'), []);
+  // the switch runs in stages (fx.ts themeShift); the bot's "lights off" uses the same path
+  const setDark = useCallback(
+    (d: boolean) => themeShift(root.current, d, () => writePref('local', THEME_KEY, d ? 'dark' : 'light')),
+    [],
+  );
 
   const endLoader = useCallback(() => {
     setLoader((l) => ({ ...l, done: true }));

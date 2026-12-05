@@ -9,6 +9,7 @@ import type { SiteContent } from '@/lib/content/schema';
 import type { SiteView } from '@/lib/site/view';
 import { ArrowRight, Fancy, Photo, Rich } from './ui';
 import { ContactForm } from './ContactForm';
+import { Cube } from './cube';
 
 type S = SiteContent['sections'];
 type Open = (kind: string, id: string) => void;
@@ -606,9 +607,7 @@ export function Skills({ s }: { s: S }) {
 export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
   const f = s.projects.fields;
   const [pf, setPf] = useState('All');
-  const [all, setAll] = useState(false);
   const list = v.projects.filter((p) => pf === 'All' || p.cat === pf);
-  const shown = all ? list : list.slice(0, 6);
   const gh = v.github;
   return (
     <section className="band tint" id="projects">
@@ -621,8 +620,12 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
           test={(p, l) => p.cat === l}
           onPick={setPf}
         />
-        <div className="grid g3">
-          {shown.map((p) => (
+        <Cube
+          items={list}
+          resetKey={pf}
+          label="projects"
+          getKey={(p) => p.id}
+          render={(p) => (
             <article key={p.id} className="p-card md-open" onClick={cardClick(open, 'proj', p.id)}>
               <div className="p-thumb">
                 <div className="p-badges">
@@ -707,25 +710,8 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                 </div>
               </div>
             </article>
-          ))}
-        </div>
-        <div className="pager">
-          <span className="muted">
-            Showing {shown.length ? `1–${shown.length}` : '0'} of {list.length} technical projects
-          </span>
-          {list.length > 6 && (
-            <button
-              className="btn sm primary"
-              type="button"
-              onClick={() => {
-                if (all) document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-                setAll(!all);
-              }}
-            >
-              {all ? 'Show fewer' : `View all ${list.length} projects`}
-            </button>
           )}
-        </div>
+        />
 
         {gh.repos.length > 0 && (
           <div className="gh-section" style={{ marginTop: 72 }}>
@@ -743,7 +729,7 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                 </div>
               )}
             </div>
-            <div className="gh-wrap" aria-hidden="true">
+            <div className="gh-wrap">
               <div className="gh-container" style={{ height: 360 }}>
                 <div className="gh-spin gh-spin-blur" />
                 <div className="gh-spin gh-spin-intense" />
@@ -755,11 +741,15 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                   <div className="gh-header">
                     <div className="gh-top">
                       <div className="gh-repo">
-                        <a href="#projects" tabIndex={-1}>
+                        <a href={gh.url || '#projects'} {...EXT(gh.url)}>
                           {gh.user.toLowerCase()}
                         </a>
                         <span>/</span>
-                        <a className="name" href="#projects" tabIndex={-1}>
+                        <a
+                          className="name"
+                          href={gh.url ? `${gh.url.replace(/\/$/, '')}?tab=repositories` : '#projects'}
+                          {...EXT(gh.url)}
+                        >
                           repositories
                         </a>
                       </div>
@@ -767,33 +757,52 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                       <span className="gh-pfp">DS</span>
                     </div>
                     <div className="gh-tabs">
-                      <span className="gh-tab" aria-selected="true">
+                      <span className="gh-tab" aria-current="true">
                         Repositories <span className="count">{gh.repos.length}</span>
                       </span>
-                      <span className="gh-tab">Recent commits</span>
+                      {gh.url ? (
+                        <a className="gh-tab" href={gh.url} target="_blank" rel="noopener noreferrer">
+                          Recent commits ↗
+                        </a>
+                      ) : (
+                        <span className="gh-tab">Recent commits</span>
+                      )}
                     </div>
                   </div>
                   <div className="gh-content">
                     <div className="gh-list">
-                      {gh.repos.map((r, i) => (
-                        <div key={i} className="gh-row">
-                          <svg viewBox="0 0 16 16" aria-hidden="true">
-                            <path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Z" />
-                          </svg>
-                          <div>
-                            <div className="t">{r.name}</div>
-                            <div className="d">{r.desc}</div>
-                            <div className="meta">
-                              {r.lang && (
-                                <span className="lang" style={{ ['--c' as string]: r.color }}>
-                                  {r.lang}
-                                </span>
-                              )}
-                              <span>{r.cat}</span>
+                      {gh.repos.map((r, i) => {
+                        const Row = r.url ? 'a' : 'div';
+                        return (
+                          <Row
+                            key={i}
+                            className="gh-row"
+                            {...(r.url
+                              ? {
+                                  href: r.url,
+                                  target: '_blank',
+                                  rel: 'noopener noreferrer',
+                                }
+                              : {})}
+                          >
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Z" />
+                            </svg>
+                            <div>
+                              <div className="t">{r.name}</div>
+                              <div className="d">{r.desc}</div>
+                              <div className="meta">
+                                {r.lang && (
+                                  <span className="lang" style={{ ['--c' as string]: r.color }}>
+                                    {r.lang}
+                                  </span>
+                                )}
+                                <span>{r.cat}</span>
+                              </div>
                             </div>
-                          </div>
-                        </div>
-                      ))}
+                          </Row>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -805,6 +814,8 @@ export function Projects({ s, v, open }: { s: S; v: SiteView; open: Open }) {
     </section>
   );
 }
+
+const EXT = (url: string) => (url ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
 /* ---------------- CREATIVE ---------------- */
 export function Creative({ s, v, open }: { s: S; v: SiteView; open: Open }) {
@@ -822,8 +833,12 @@ export function Creative({ s, v, open }: { s: S; v: SiteView; open: Open }) {
           test={(c, l) => c.type === l}
           onPick={setCf}
         />
-        <div className="grid g3">
-          {list.map((c) => (
+        <Cube
+          items={list}
+          resetKey={cf}
+          label="creative works"
+          getKey={(c) => c.id}
+          render={(c) => (
             <article key={c.id} className="p-card md-open" onClick={cardClick(open, 'cre', c.id)}>
               <div className="p-thumb" style={{ aspectRatio: '4/3' }}>
                 <div className="p-badges">
@@ -890,8 +905,8 @@ export function Creative({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                 )}
               </div>
             </article>
-          ))}
-        </div>
+          )}
+        />
       </div>
     </section>
   );
@@ -971,8 +986,14 @@ export function Events({ s, v, open }: { s: S; v: SiteView; open: Open }) {
           test={(e, l) => e.role === l}
           onPick={setEf}
         />
-        <div className="ev-grid">
-          {list.map((e) => (
+        <Cube
+          items={list}
+          per={3}
+          resetKey={ef}
+          label="events"
+          faceClass="ev-face"
+          getKey={(e) => e.id}
+          render={(e) => (
             <article key={e.id} className="ev md-open" onClick={cardClick(open, 'ev', e.id)}>
               <div className="ev-art" style={{ background: e.bg, color: e.fg }}>
                 {e.image ? <Photo src={e.image} alt={e.title} /> : <b>{e.word}</b>}
@@ -990,14 +1011,19 @@ export function Events({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                 </p>
               </div>
             </article>
-          ))}
-        </div>
+          )}
+        />
         {f.leadership.length > 0 && (
           <>
             <p className="subh">{f.leadTitle}</p>
-            <div className="ld-grid">
-              {f.leadership.map((l, i) => (
-                <div key={i} className="ldr">
+            <Cube
+              items={f.leadership.map((l, i) => ({ ...l, i }))}
+              per={3}
+              label="leadership roles"
+              faceClass="ld-face"
+              getKey={(l) => `ld-${l.i}`}
+              render={(l) => (
+                <div className="ldr">
                   <span className="ld-ic">
                     <svg
                       viewBox="0 0 24 24"
@@ -1008,7 +1034,7 @@ export function Events({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                       strokeLinejoin="round"
                       aria-hidden="true"
                     >
-                      <path d={LD_ICONS[i % LD_ICONS.length]} />
+                      <path d={LD_ICONS[l.i % LD_ICONS.length]} />
                     </svg>
                   </span>
                   <div>
@@ -1021,8 +1047,8 @@ export function Events({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                     )}
                   </div>
                 </div>
-              ))}
-            </div>
+              )}
+            />
           </>
         )}
       </div>
@@ -1034,9 +1060,7 @@ export function Events({ s, v, open }: { s: S; v: SiteView; open: Open }) {
 export function Certificates({ s, v, open }: { s: S; v: SiteView; open: Open }) {
   const f = s.certificates.fields;
   const [af, setAf] = useState('All');
-  const [all, setAll] = useState(false);
   const list = v.certs.filter((c) => af === 'All' || c.cat === af);
-  const shown = all ? list : list.slice(0, 6);
   return (
     <section className="band" id="certificates" style={{ paddingTop: 0 }}>
       <div className="wrap">
@@ -1048,8 +1072,12 @@ export function Certificates({ s, v, open }: { s: S; v: SiteView; open: Open }) 
           test={(c, l) => c.cat === l}
           onPick={setAf}
         />
-        <div className="grid g3">
-          {shown.map((a) => (
+        <Cube
+          items={list}
+          resetKey={af}
+          label="certificates & awards"
+          getKey={(a) => a.id}
+          render={(a) => (
             <article key={a.id} className="a-card md-open" onClick={cardClick(open, 'cert', a.id)}>
               <div className="a-art" style={{ position: 'relative' }}>
                 {a.image ? (
@@ -1118,25 +1146,8 @@ export function Certificates({ s, v, open }: { s: S; v: SiteView; open: Open }) 
                 </span>
               </div>
             </article>
-          ))}
-        </div>
-        <div className="pager">
-          <span className="muted">
-            Showing {shown.length ? `1–${shown.length}` : '0'} of {list.length} certificates &amp; awards
-          </span>
-          {list.length > 6 && (
-            <button
-              className="btn sm primary"
-              type="button"
-              onClick={() => {
-                if (all) document.getElementById('certificates')?.scrollIntoView({ behavior: 'smooth' });
-                setAll(!all);
-              }}
-            >
-              {all ? 'Show fewer' : `View all ${list.length}`}
-            </button>
           )}
-        </div>
+        />
       </div>
     </section>
   );
@@ -1150,9 +1161,13 @@ export function Press({ s }: { s: S }) {
       <div className="streak-bg" aria-hidden="true" />
       <div className="wrap">
         <Csh kicker={f.kicker} title={f.title} lead={f.lead} dark />
-        <div className="pr-grid">
-          {s.press.items.map((p) => (
-            <div key={p.id} className="pr">
+        <Cube
+          items={s.press.items}
+          per={3}
+          label="press mentions"
+          getKey={(p) => p.id}
+          render={(p) => (
+            <div className="pr">
               <div className="pr-logo">{p.outlet.slice(0, 14).toUpperCase()}</div>
               {p.kind && (
                 <span
@@ -1180,8 +1195,8 @@ export function Press({ s }: { s: S }) {
                 </a>
               )}
             </div>
-          ))}
-        </div>
+          )}
+        />
       </div>
     </section>
   );
@@ -1190,14 +1205,16 @@ export function Press({ s }: { s: S }) {
 /* ---------------- BLOG ---------------- */
 export function Blog({ s, v, open }: { s: S; v: SiteView; open: Open }) {
   const f = s.blog.fields;
-  const [all, setAll] = useState(false);
-  const shown = all ? v.blogs : v.blogs.slice(0, 3);
   return (
     <section className="band" id="blog">
       <div className="wrap">
         <Csh kicker={f.kicker} title={f.title} lead={f.lead} />
-        <div className="grid g3">
-          {shown.map((b) => (
+        <Cube
+          items={v.blogs}
+          per={3}
+          label="articles"
+          getKey={(b) => b.id}
+          render={(b) => (
             <article key={b.id} className="p-card md-open" onClick={cardClick(open, 'blog', b.id)}>
               <div className="p-thumb" style={{ aspectRatio: '16/9' }}>
                 <svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -1238,13 +1255,8 @@ export function Blog({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                 </span>
               </div>
             </article>
-          ))}
-        </div>
-        {v.blogs.length > 3 && (
-          <div style={{ textAlign: 'center', marginTop: 22 }}>
-            <Fancy onClick={() => setAll(!all)}>{all ? 'Show fewer' : 'All articles'}</Fancy>
-          </div>
-        )}
+          )}
+        />
       </div>
     </section>
   );

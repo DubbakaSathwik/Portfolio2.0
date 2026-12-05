@@ -1,4 +1,5 @@
 'use client';
+import { startEntrance } from './fx';
 /** Header, section wheel, doodles, detail popup and loader overlay (ported from the design). */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { SiteContent } from '@/lib/content/schema';
@@ -391,7 +392,7 @@ export function DetailModal({
                           className="md-img"
                           role="img"
                           aria-label={`${d.title}, image ${k + 1}`}
-                          style={{ backgroundImage: `url("${encodeURI(d.shots[k])}")` }}
+                          style={{ ['--img' as string]: `url("${encodeURI(d.shots[k])}")` }}
                         />
                       )}
                     </div>
@@ -648,6 +649,7 @@ export function Loader({
   }, [f.seconds]);
   useEffect(() => {
     if (!lifted) return;
+    startEntrance(); // the page animates in while the curtain lifts
     const t = setTimeout(onDone, 950);
     return () => clearTimeout(t);
   }, [lifted, onDone]);
