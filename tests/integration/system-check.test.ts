@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as sc from '@/app/api/v1/admin/system-check/route';
+import * as test from '@/app/api/v1/admin/system-check/test/route';
 import { resetEnvCache } from '@/server/env';
 import { bearer, tokenFor } from '../support/auth';
 import { call, ok, stubFetch } from '../support/http';
@@ -21,7 +22,6 @@ afterEach(() => {
     'TELEGRAM_CHAT_ID',
     'GEMINI_API_KEY',
     'CRON_SECRET',
-    'NEXT_PUBLIC_TURNSTILE_SITE_KEY',
   ])
     delete process.env[k];
   resetEnvCache();
@@ -63,9 +63,10 @@ describe('system check', () => {
     expect(byId(res, 'gemini').status).toBe('skip');
     expect(byId(res, 'cron').status).toBe('fail');
     expect(byId(res, 'cron').fix.join(' ')).toMatch(/CRON_SECRET/);
-    // test secret is flagged; site key missing is reported before that
-    expect(byId(res, 'turnstile').status).toBe('warn');
-    expect(r.text).not.toMatch(/1x0000000000000000000000000000000AA|test-ip-hash-secret|mongodb:\/\//);
+    // the reCAPTCHA site key is set, but App Check cannot identify the web app without its app id
+    expect(byId(res, 'human-check').status).toBe('fail');
+    expect(byId(res, 'human-check').detail).toMatch(/NEXT_PUBLIC_FIREBASE_APP_ID/);
+    expect(r.text).not.toMatch(/test-ip-hash-secret|mongodb:\/\//);
   });
 
   it('detects a rejected key, a wrong model and a broken Telegram chat', async () => {
@@ -164,5 +165,70 @@ describe('system check', () => {
     expect((await call(sc.POST, { method: 'POST', headers: H, body: { checks: ['nope'] } })).status).toBe(
       400,
     );
+  });
+});
+
+describe('send a test notification', () => {
+  it('reports sent / failed (with the provider reason) / not set up, without leaking the token', async () => {
+    Object.assign(process.env, {
+      RESEND_API_KEY: 're_test',
+      MAIL_FROM: 'P <hi@dubbakasathwik.in>',
+      MAIL_TO: 'owner@example.com',
+      TELEGRAM_BOT_TOKEN: '123:secret-token',
+      TELEGRAM_CHAT_ID: '42',
+    });
+    resetEnvCache();
+    const s = stubFetch([
+      { match: /^https:\/\/api\.resend\.com\/emails$/, respond: () => ok({ id: 'e1' }) },
+      {
+        match: /^https:\/\/api\.telegram\.org\/bot[^/]+\/sendMessage$/,
+        respond: () =>
+          new Response(
+            JSON.stringify({ ok: false, description: 'Bad Request: chat not found (bot123:secret-token)' }),
+            {
+              status: 400,
+            },
+          ),
+      },
+    ]);
+    restore = s.restore;
+    const mail = await call(test.POST, { method: 'POST', headers: H, body: { channel: 'email' } });
+    expect(mail.json).toMatchObject({ channel: 'email', state: 'sent', to: 'owner@example.com' });
+    expect(JSON.parse(s.calls.find((c) => /resend/.test(c.url))!.body).subject).toMatch(/test email/);
+    const tg = await call(test.POST, { method: 'POST', headers: H, body: { channel: 'telegram' } });
+    expect(tg.json).toMatchObject({ channel: 'telegram', state: 'failed' });
+    expect(tg.json.reason).toMatch(/chat not found/);
+    expect(tg.text).not.toContain('secret-token');
+    for (const k of ['RESEND_API_KEY', 'MAIL_FROM', 'MAIL_TO']) delete process.env[k];
+    resetEnvCache();
+    const off = await call(test.POST, { method: 'POST', headers: H, body: { channel: 'email' } });
+    expect(off.json).toMatchObject({ state: 'skipped' });
+    const bad = await call(test.POST, { method: 'POST', headers: H, body: { channel: 'sms' } });
+    expect(bad.status).toBe(400);
+  });
+});
+
+describe('spam check entry (App Check)', () => {
+  it('fails without a site key, and says the emulator cannot confirm registration', async () => {
+    const run = async () =>
+      (
+        (await call(sc.POST, { method: 'POST', headers: H, body: { checks: ['human-check'] } }))
+          .json as unknown as Res
+      ).results[0]!;
+    delete process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+    resetEnvCache();
+    expect(await run()).toMatchObject({
+      status: 'fail',
+      detail: expect.stringMatching(/NEXT_PUBLIC_RECAPTCHA_SITE_KEY/),
+    });
+    process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY = 'test-recaptcha-site-key';
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID = '1:1234567890:web:abc';
+    resetEnvCache();
+    try {
+      expect(await run()).toMatchObject({ status: 'warn', detail: expect.stringMatching(/emulator/) });
+    } finally {
+      delete process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
+      resetEnvCache();
+    }
   });
 });

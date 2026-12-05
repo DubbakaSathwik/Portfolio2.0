@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import * as contact from '@/app/api/v1/contact/route';
 import * as hit from '@/app/api/v1/analytics/hit/route';
 import * as resume from '@/app/api/v1/resume/[id]/route';
@@ -7,12 +7,12 @@ import * as messages from '@/app/api/v1/admin/messages/route';
 import * as message from '@/app/api/v1/admin/messages/[id]/route';
 import * as analytics from '@/app/api/v1/admin/analytics/route';
 import { resetEnvCache } from '@/server/env';
+import { setHumanVerifierForTests } from '@/server/services/human-check';
 import { getPublishedContent } from '@/server/services/content';
 import { bearer, tokenFor } from '../support/auth';
 import { call, ok, stubFetch } from '../support/http';
 import { resetDatabase, testDb } from '../support/db';
 
-const TURNSTILE = /^https:\/\/challenges\.cloudflare\.com\//;
 const RESEND = /^https:\/\/api\.resend\.com\//;
 const TELEGRAM = /^https:\/\/api\.telegram\.org\//;
 let restore = () => {};
@@ -23,7 +23,22 @@ afterEach(() => {
     delete process.env[k];
   resetEnvCache();
 });
-beforeAll(resetDatabase);
+// App Check has no emulator: a fake verifier with the same contract (tokens are single use).
+const consumed = new Set<string>();
+const checked: string[] = [];
+beforeAll(async () => {
+  await resetDatabase();
+  setHumanVerifierForTests(async (t) => {
+    checked.push(t);
+    if (!t.startsWith('ok-')) return 'invalid';
+    if (consumed.has(t)) return 'replayed';
+    consumed.add(t);
+    return 'ok';
+  });
+});
+afterAll(() => setHumanVerifierForTests(null));
+let n = 0;
+const freshToken = () => `ok-${++n}-${Date.now()}`;
 
 const valid = (ip: string, extra: Record<string, unknown> = {}) => ({
   body: {
@@ -31,7 +46,7 @@ const valid = (ip: string, extra: Record<string, unknown> = {}) => ({
     email: 'priya@example.com',
     reason: 'Internship',
     message: 'Hello! Are you open to a summer internship?',
-    turnstileToken: 'XXXX.DUMMY.TOKEN',
+    humanToken: freshToken(),
     ...extra,
   },
   headers: { 'x-forwarded-for': ip, origin: 'http://localhost:3000' },
@@ -48,7 +63,6 @@ describe('contact form', () => {
     });
     resetEnvCache();
     const s = stubFetch([
-      { match: TURNSTILE, respond: () => ok({ success: true }) },
       { match: RESEND, respond: () => ok({ id: 'email_1' }) },
       { match: TELEGRAM, respond: () => new Response('{"ok":false}', { status: 500 }) }, // Telegram down
     ]);
@@ -56,8 +70,8 @@ describe('contact form', () => {
     const r = await call(contact.POST, { method: 'POST', ...valid('198.51.100.1') });
     expect(r.status).toBe(201);
     expect(r.json.delivered).toBe(true);
-    // Turnstile was verified server-side with the secret and the token.
-    expect(s.calls.find((c) => TURNSTILE.test(c.url))!.body).toContain('response=XXXX.DUMMY.TOKEN');
+    // the human-check token was verified (and consumed) on the server
+    expect(checked.at(-1)).toMatch(/^ok-/);
     // Telegram text is plain (no parse_mode) and the email goes to the owner with reply-to set.
     const email = JSON.parse(s.calls.find((c) => RESEND.test(c.url))!.body) as Record<string, unknown>;
     expect(email).toMatchObject({ to: ['owner@example.com'], reply_to: 'priya@example.com' });
@@ -68,8 +82,6 @@ describe('contact form', () => {
   });
 
   it('when no channel is configured the message is still saved and delivered=false', async () => {
-    const s = stubFetch([{ match: TURNSTILE, respond: () => ok({ success: true }) }]);
-    restore = s.restore;
     const r = await call(contact.POST, {
       method: 'POST',
       ...valid('198.51.100.2', { email: 'noconf@example.com' }),
@@ -81,17 +93,36 @@ describe('contact form', () => {
   });
 
   it('fails the human check (403) and stores nothing', async () => {
-    const s = stubFetch([{ match: TURNSTILE, respond: () => ok({ success: false }) }]);
-    restore = s.restore;
     const before = await (await testDb()).collection('messages').countDocuments();
-    const r = await call(contact.POST, { method: 'POST', ...valid('198.51.100.3') });
+    const r = await call(contact.POST, {
+      method: 'POST',
+      ...valid('198.51.100.3', { humanToken: 'forged' }),
+    });
     expect(r.status).toBe(403);
     expect(await (await testDb()).collection('messages').countDocuments()).toBe(before);
     const r2 = await call(contact.POST, {
       method: 'POST',
-      ...valid('198.51.100.3', { turnstileToken: undefined }),
+      ...valid('198.51.100.3', { humanToken: undefined }),
     });
     expect(r2.status).toBe(403);
+  });
+
+  it('refuses a replayed human-check token (tokens are single use)', async () => {
+    const token = freshToken();
+    const first = await call(contact.POST, {
+      method: 'POST',
+      ...valid('198.51.100.9', { humanToken: token, email: 'once@example.com' }),
+    });
+    expect(first.status).toBe(201);
+    const again = await call(contact.POST, {
+      method: 'POST',
+      ...valid('198.51.100.9', { humanToken: token, email: 'twice@example.com' }),
+    });
+    expect(again.status).toBe(403);
+    expect(again.json.error?.message).toMatch(/already sent/);
+    expect(await (await testDb()).collection('messages').countDocuments({ email: 'twice@example.com' })).toBe(
+      0,
+    );
   });
 
   it('validates fields with friendly messages', async () => {
@@ -131,8 +162,6 @@ describe('contact form', () => {
   });
 
   it('rate-limits to 5 per hour per visitor (429 with Retry-After)', async () => {
-    const s = stubFetch([{ match: TURNSTILE, respond: () => ok({ success: true }) }]);
-    restore = s.restore;
     const statuses: number[] = [];
     let last;
     for (let i = 0; i < 6; i++) {

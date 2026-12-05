@@ -4,15 +4,20 @@
  * Trade-off (DECISIONS.md, 2026-12-05): public pages are static/ISR so visits cost no Netlify
  * function time. Next.js inlines per-page bootstrap scripts that a hash cannot cover, and a nonce
  * would force every page view to render on demand. So inline scripts are allowed, and everything
- * else is locked down: no plugins, no foreign scripts except Turnstile and Google sign-in, no
+ * else is locked down: no plugins, no foreign scripts except reCAPTCHA (App Check) and Google sign-in, no
  * framing, form posts and base URLs to this site only. Content is never rendered as raw HTML
  * (REQ-005), which is the main XSS defence.
  */
 export function buildCsp(e: Record<string, string | undefined>, dev = false): string {
   const authDomain = e.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim();
   const emulator = e.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST?.trim();
-  const turnstile = 'https://challenges.cloudflare.com';
-  const google = ['https://apis.google.com', 'https://www.gstatic.com'];
+  // reCAPTCHA v3 behind Firebase App Check (loaded only when a visitor sends a message)
+  const recaptcha = ['https://www.google.com', 'https://www.gstatic.com'];
+  const google = ['https://apis.google.com', ...recaptcha];
+  const appCheck = [
+    'https://firebaseappcheck.googleapis.com',
+    'https://content-firebaseappcheck.googleapis.com',
+  ];
   const firebaseApi = [
     'https://identitytoolkit.googleapis.com',
     'https://securetoken.googleapis.com',
@@ -20,19 +25,20 @@ export function buildCsp(e: Record<string, string | undefined>, dev = false): st
   ];
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", "'unsafe-inline'", turnstile, ...google, ...(dev ? ["'unsafe-eval'"] : [])],
+    'script-src': ["'self'", "'unsafe-inline'", ...google, ...(dev ? ["'unsafe-eval'"] : [])],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
     'font-src': ["'self'", 'data:'],
     'connect-src': [
       "'self'",
-      turnstile,
       ...firebaseApi,
+      ...appCheck,
+      'https://www.google.com',
       ...(emulator ? [`http://${emulator}`] : []),
       ...(dev ? ['ws:'] : []),
     ],
     'frame-src': [
-      turnstile,
+      'https://www.google.com',
       ...(authDomain ? [`https://${authDomain}`] : []),
       ...(emulator ? [`http://${emulator}`] : []),
     ],

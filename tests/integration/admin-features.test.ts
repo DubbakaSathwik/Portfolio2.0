@@ -237,7 +237,7 @@ describe('maintenance', () => {
     expect(r.json).toMatchObject({
       database: 'up',
       storage: 'ok',
-      integrations: { email: false, telegram: false, ai: false, turnstile: true, storage: 'fs' },
+      integrations: { email: false, telegram: false, ai: false, humanCheck: true, storage: 'fs' },
     });
     expect(r.text).not.toMatch(/mongodb:\/\/|1x0000|test-ip-hash/);
   });

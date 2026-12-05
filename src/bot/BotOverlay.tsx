@@ -22,8 +22,8 @@ import {
 import { createPortal } from 'react-dom';
 import type { BotSettings, SiteContent } from '@/lib/content/schema';
 import type { NavItem, ResumeView } from '@/lib/site/view';
-import { sendContact } from '@/components/site/ContactForm';
-import { TURNSTILE_SITE_KEY, useTurnstile } from '@/components/site/turnstile';
+import { RecaptchaNote, sendContact } from '@/components/site/ContactForm';
+import { HUMAN_CHECK_SITE_KEY } from '@/components/site/human-check';
 import { configureWilder, WBot, type WilderView } from './engine';
 import { buildWilderConfig } from './config';
 
@@ -64,15 +64,12 @@ function Wilder({ bot, nav, dark, setDark, content, resumes }: Props) {
   const [, setTick] = useState(0);
   const [hold, setHold] = useState<HTMLElement | null>(null);
   const [width, setWidth] = useState(1440);
-  const [token, setToken] = useState('');
-  const [tsEl, setTsEl] = useState<HTMLDivElement | null>(null);
   const [sentTo, setSentTo] = useState('');
-  const resetTs = useTurnstile(tsEl, setToken);
 
   // latest values for the engine's callbacks, which are bound once
-  const live = useRef({ dark, setDark, token, resetTs, ids: nav.map((n) => n.id) });
+  const live = useRef({ dark, setDark, ids: nav.map((n) => n.id) });
   useEffect(() => {
-    live.current = { dark, setDark, token, resetTs, ids: nav.map((n) => n.id) };
+    live.current = { dark, setDark, ids: nav.map((n) => n.id) };
   });
 
   useEffect(() => {
@@ -163,15 +160,11 @@ function Wilder({ bot, nav, dark, setDark, content, resumes }: Props) {
       );
     };
     w.hostSend = async (m) => {
-      const { token: t, resetTs: reset } = live.current;
-      if (TURNSTILE_SITE_KEY && !t)
-        return { ok: false, message: 'Please complete the human check above first.' };
-      const r = await sendContact({ ...m, source: 'bot', ...(t ? { turnstileToken: t } : {}) });
+      const r = await sendContact({ ...m, source: 'bot' });
       if (r.ok) {
         setSentTo(m.email);
         return { ok: true };
       }
-      reset();
       const field = r.fields ? Object.values(r.fields)[0] : undefined;
       return { ok: false, message: field ?? r.message };
     };
@@ -1355,7 +1348,7 @@ function Wilder({ bot, nav, dark, setDark, content, resumes }: Props) {
                         </Fragment>
                       ))}
                     </div>
-                    {TURNSTILE_SITE_KEY && <div ref={setTsEl} className="ts-box" />}
+                    {HUMAN_CHECK_SITE_KEY && <RecaptchaNote />}
                   </>
                 )}
                 {w.cf.hasErr && (

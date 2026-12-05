@@ -7,7 +7,7 @@
  */
 import { useState, type FormEvent } from 'react';
 import { Fancy } from './ui';
-import { TURNSTILE_SITE_KEY as SITE_KEY, useTurnstile } from './turnstile';
+import { getHumanToken, HUMAN_CHECK_SITE_KEY } from './human-check';
 
 const TYPES = [
   'Internship opportunity',
@@ -24,18 +24,23 @@ export type ContactPayload = {
   reason: string;
   message: string;
   source: 'form' | 'bot';
-  turnstileToken?: string;
 };
 export type ContactResult =
   { ok: true; delivered: boolean } | { ok: false; message: string; fields?: Record<string, string> };
 
 /** Shared by the form and Wilder's chat flow. */
 export async function sendContact(p: ContactPayload): Promise<ContactResult> {
+  let humanToken = '';
+  try {
+    humanToken = await getHumanToken();
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : 'The spam check could not run.' };
+  }
   try {
     const r = await fetch('/api/v1/contact', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(p),
+      body: JSON.stringify(humanToken ? { ...p, humanToken } : p),
     });
     const j = (await r.json().catch(() => ({}))) as {
       delivered?: boolean;
@@ -57,9 +62,6 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function ContactForm({ source, onSent }: { source: 'form' | 'bot'; onSent?: () => void }) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [err, setErr] = useState<{ message?: string; fields: Record<string, string> }>({ fields: {} });
-  const [token, setToken] = useState('');
-  const [tsEl, setTsEl] = useState<HTMLDivElement | null>(null);
-  const resetTs = useTurnstile(tsEl, setToken);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -79,22 +81,19 @@ export function ContactForm({ source, onSent }: { source: 'form' | 'bot'; onSent
     if (!EMAIL.test(p.email)) fields.email = 'Please enter a valid email address.';
     if (p.message.length < 10) fields.message = 'Please write at least a sentence.';
     if (p.phone && !/^[+\d\s()-]*$/.test(p.phone)) fields.phone = 'Use digits, spaces, + ( ) or - only.';
-    if (SITE_KEY && !token) fields._ = 'Please complete the human check below.';
     if (Object.keys(fields).length) {
       setErr({ fields, message: fields._ });
       return;
     }
     setState('sending');
     setErr({ fields: {} });
-    const r = await sendContact({ ...p, ...(token ? { turnstileToken: token } : {}) });
+    const r = await sendContact(p);
     if (r.ok) {
       setState('sent');
       onSent?.();
     } else {
       setState('idle');
       setErr({ message: r.message, fields: r.fields ?? {} });
-      setToken('');
-      resetTs();
     }
   }
 
@@ -205,7 +204,6 @@ export function ContactForm({ source, onSent }: { source: 'form' | 'bot'; onSent
         <label htmlFor="f-web">Website</label>
         <input id="f-web" name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      {SITE_KEY && <div ref={setTsEl} className="ts-box" />}
       {err.message && (
         <p className="f-err" role="alert">
           {err.message}
@@ -214,6 +212,24 @@ export function ContactForm({ source, onSent }: { source: 'form' | 'bot'; onSent
       <Fancy accent type="submit" disabled={state === 'sending'}>
         {state === 'sending' ? 'Sending…' : 'Send message'}
       </Fancy>
+      {HUMAN_CHECK_SITE_KEY && <RecaptchaNote />}
     </form>
+  );
+}
+
+/** Google's required notice when the reCAPTCHA badge is hidden (it is, in overrides/site.css). */
+export function RecaptchaNote() {
+  return (
+    <p className="muted recaptcha-note">
+      Protected by reCAPTCHA. The Google{' '}
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+        Privacy Policy
+      </a>{' '}
+      and{' '}
+      <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">
+        Terms of Service
+      </a>{' '}
+      apply.
+    </p>
   );
 }

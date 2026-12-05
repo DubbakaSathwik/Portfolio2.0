@@ -1,7 +1,6 @@
 import 'server-only';
-import { env } from '../env';
 import { ApiError } from '../http/errors';
-import { clientIp, ipKey } from '../http/request';
+import { ipKey } from '../http/request';
 import { log } from '../log';
 import { rateLimits } from '../repositories/records';
 
@@ -26,33 +25,4 @@ export async function rateLimit(req: Request, name: keyof typeof LIMITS, subject
       'retry-after': String(r.retryAfter),
     });
   }
-}
-
-/**
- * Verifies a Cloudflare Turnstile token server-side (REQ-014).
- * Production requires the secret (env validation). In development without a secret the check is
- * skipped with a warning so the form can be used locally.
- */
-export async function verifyTurnstile(req: Request, token: string | undefined): Promise<void> {
-  const secret = env().TURNSTILE_SECRET_KEY;
-  if (!secret) {
-    log.warn('turnstile.not_configured');
-    return;
-  }
-  if (!token) throw new ApiError('FORBIDDEN', 'Please complete the human check and try again.');
-  const body = new URLSearchParams({ secret, response: token, remoteip: clientIp(req) });
-  let ok = false;
-  try {
-    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      body,
-      signal: AbortSignal.timeout(6_000),
-    });
-    const j = (await r.json()) as { success?: boolean };
-    ok = j.success === true;
-  } catch (err) {
-    log.error('turnstile.unreachable', err);
-    throw new ApiError('UPSTREAM_FAILED', 'The human check could not be verified. Please try again.');
-  }
-  if (!ok) throw new ApiError('FORBIDDEN', 'The human check failed. Please try again.');
 }

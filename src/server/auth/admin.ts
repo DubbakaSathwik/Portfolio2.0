@@ -21,7 +21,8 @@ export const systemContext = (job: string) => ({ actor: 'system', job }) as Syst
 export type Actor = AdminContext | SystemContext;
 export const actorName = (a: Actor) => ('uid' in a ? `admin:${a.uid}` : `system:${a.job}`);
 
-function firebaseApp(): App {
+/** The server's Firebase Admin app (also used for App Check verification). */
+export function firebaseApp(): App {
   const existing = getApps().find((a) => a.name === 'portfolio-admin');
   if (existing) return existing;
   const e = env();

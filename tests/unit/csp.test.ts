@@ -12,13 +12,15 @@ describe('Content-Security-Policy', () => {
     expect(dir(prod, 'form-action')).toBe("form-action 'self'");
     expect(prod).toContain('upgrade-insecure-requests');
   });
-  it('allows only Turnstile and Google sign-in as foreign scripts and frames', () => {
+  it('allows only reCAPTCHA (App Check) and Google sign-in as foreign scripts and frames', () => {
     expect(dir(prod, 'script-src')).toBe(
-      "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://apis.google.com https://www.gstatic.com",
+      "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.google.com https://www.gstatic.com",
     );
     expect(dir(prod, 'frame-src')).toBe(
-      'frame-src https://challenges.cloudflare.com https://potent-box-hs6r9.firebaseapp.com',
+      'frame-src https://www.google.com https://potent-box-hs6r9.firebaseapp.com',
     );
+    expect(dir(prod, 'connect-src')).toContain('https://content-firebaseappcheck.googleapis.com');
+    expect(prod).not.toContain('cloudflare');
     expect(prod).not.toContain('unsafe-eval');
     expect(prod).not.toContain('ws:');
   });

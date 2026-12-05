@@ -85,10 +85,6 @@
   height: 1px;
   overflow: hidden;
 }
-.scr-main .ts-box {
-  min-height: 65px;
-  margin: 4px 0 10px;
-}
 .scr-main .form .fancy[disabled] {
   opacity: 0.65;
   pointer-events: none;
@@ -177,4 +173,13 @@
 }
 .scr-main .filter[aria-pressed='true'] .n {
   opacity: 0.85;
+}
+
+/* reCAPTCHA (App Check): the floating badge is hidden; RecaptchaNote shows Google's required notice instead. */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+.scr-main .recaptcha-note {
+  font-size: 12px;
+  margin-top: 8px;
 }

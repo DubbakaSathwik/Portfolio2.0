@@ -28,7 +28,7 @@ No secret values appear in this repository.
 ## Public endpoints
 | Endpoint | Protections |
 |---|---|
-| POST `/api/v1/contact` | Same-origin check · strict schema · rate limit 5/hour/visitor · server-side **Cloudflare Turnstile** verification · honeypot · message stored before delivery · email and Telegram sent as **plain text** |
+| POST `/api/v1/contact` | Same-origin check · strict schema · rate limit 5/hour/visitor · server-side **Firebase App Check** verification (reCAPTCHA v3, limited-use token consumed on verify, so no replay) · honeypot · message stored before delivery · email and Telegram sent as **plain text** |
 | POST `/api/v1/analytics/hit` | Same-origin · only known page paths accepted · 120/minute/visitor · no cookies, IPs or user agents stored |
 | GET `/api/v1/resume/:id` | Redirects only to files listed in published content · 30/10 minutes for counting |
 | GET `/media/*` | Only server-generated keys that exist in `media` · `nosniff` · `Content-Security-Policy: default-src 'none'; sandbox` · SVG and HTML uploads are never accepted |
@@ -48,7 +48,7 @@ No secret values appear in this repository.
 - The local `fs` driver is forbidden in production and rejects unsafe keys.
 
 ## Outbound requests
-- Resend, Telegram, Turnstile and Gemini calls have timeouts (6–25 s).
+- Resend, Telegram, App Check and Gemini calls have timeouts (6–25 s).
 - Secrets go only in headers: the Gemini key is sent as `x-goog-api-key`, never in the URL (tested). The Telegram token is part of the URL path by API design and is never logged.
 - **Link checker (admin):**
   - only http(s) URLs;
@@ -66,8 +66,8 @@ No secret values appear in this repository.
 
 **Content-Security-Policy** (`src/lib/security/csp.ts`, unit-tested, 0 violations in browser runs):
 - `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`;
-- scripts only from the site, Cloudflare Turnstile and Google sign-in;
-- connections only to the site, Turnstile and Firebase Auth;
+- scripts only from the site, reCAPTCHA (App Check, loaded only when a message is sent) and Google sign-in;
+- connections only to the site, Firebase Auth and App Check, and reCAPTCHA;
 - `upgrade-insecure-requests`.
 
 Inline scripts are allowed so pages can stay static (DECISIONS.md). The XSS defence is that content is never rendered as HTML (rich text is parsed into plain text runs; JSON-LD is escaped).
@@ -101,7 +101,7 @@ axe-core WCAG 2.1 A/AA scans run in e2e: home page (light and dark), a detail pa
 | Risk | Status |
 |---|---|
 | Link checker DNS rebinding: the host is resolved, then `fetch` resolves it again | Accepted: admin-only, rate-limited, 8 s timeout, no response body is returned. Review 2027-06. |
-| Real Firebase project, Resend, Telegram, Gemini and Turnstile are not yet connected; tests stub them at the HTTP boundary | Verify after the owner adds the keys (DEPLOYMENT.md checklist) |
+| Real App Check verification is not exercised by automated tests (App Check has no emulator; a fake verifier with the same single-use contract is used); tests stub them at the HTTP boundary | Verify after the owner adds the keys (DEPLOYMENT.md checklist) |
 | Netlify Blobs driver not exercised locally (the fs driver is used in tests) | Verify on the first Netlify deploy preview |
 | Inline scripts allowed by the CSP | Accepted so pages stay static; mitigated by never rendering content as HTML. Revisit if Next.js supports hashes for its inline scripts. |
 | Google's sign-in popup could not be exercised in the sandbox (no access to `apis.google.com`) | Verify on the first deploy |

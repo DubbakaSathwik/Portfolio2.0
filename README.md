@@ -16,7 +16,7 @@ The portfolio site (dubbakasathwik.in) and its private CMS. Built from the final
   - SEO, Ask AI (Gemini), settings;
   - a **System check** page that tests every key and service and says how to fix each problem.
 
-**Stack:** Next.js 16 (App Router, TypeScript strict) on Netlify · MongoDB Atlas · Firebase Auth · Netlify Blobs · Resend · Telegram · Gemini · Cloudflare Turnstile.
+**Stack:** Next.js 16 (App Router, TypeScript strict) on Netlify · MongoDB Atlas · Firebase Auth · Netlify Blobs · Resend · Telegram · Gemini · Firebase App Check (reCAPTCHA v3).
 
 ## Run it locally
 Requirements: Node 22, Docker, Java 21 (for the Firebase Auth emulator).
