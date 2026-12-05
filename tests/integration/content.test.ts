@@ -5,6 +5,7 @@ import * as changes from '@/app/api/v1/admin/content/changes/route';
 import * as publish from '@/app/api/v1/admin/content/publish/route';
 import * as snaps from '@/app/api/v1/admin/snapshots/route';
 import * as restore from '@/app/api/v1/admin/snapshots/[id]/restore/route';
+import * as discard from '@/app/api/v1/admin/content/discard/route';
 import * as imp from '@/app/api/v1/admin/import/route';
 import * as exp from '@/app/api/v1/admin/export/route';
 import * as activity from '@/app/api/v1/admin/activity/route';
@@ -172,6 +173,24 @@ describe('restore points', () => {
   it('creates a manual restore point', async () => {
     const r = await call(snaps.POST, { method: 'POST', headers: H, body: { reason: 'Before big edit' } });
     expect(r.status).toBe(201);
+  });
+});
+
+describe('discard all', () => {
+  it('puts the published content back into the draft and keeps a restore point', async () => {
+    const d = await getDraft();
+    expect(d.data.sections.hero.fields.tagline).not.toBe('Edited tagline');
+    const stale = await call(discard.POST, { method: 'POST', headers: H, body: { version: d.version - 1 } });
+    expect(stale.status).toBe(409);
+    const r = await call(discard.POST, { method: 'POST', headers: H, body: { version: d.version } });
+    expect(r.status).toBe(200);
+    expect((await getDraft()).data.sections.hero.fields.tagline).toBe('Edited tagline');
+    const list = (await call(snaps.GET, { headers: H })).json.items as Array<{ reason: string }>;
+    expect(list.filter((s) => s.reason === 'Before discarding changes')).toHaveLength(1); // not one for the 409
+  });
+  it('requires the owner', async () => {
+    const r = await call(discard.POST, { method: 'POST', body: { version: 1 } });
+    expect(r.status).toBe(401);
   });
 });
 

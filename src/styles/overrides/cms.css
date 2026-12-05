@@ -1,0 +1,31 @@
+/* Additions to the generated CMS design CSS (src/styles/design/cms.css) for states the design
+   did not draw: system-check status pills, inline error text, disabled controls. */
+.scr-cms .c-pill.warn {
+  background: rgba(255, 155, 81, 0.16);
+  color: #9a4a12;
+}
+.scr-cms .c-pill.bad {
+  background: rgba(179, 38, 30, 0.12);
+  color: #b3261e;
+}
+.scr-cms .c-err-t {
+  color: #b3261e;
+  font-weight: 600;
+}
+.scr-cms .cms.dark .c-err-t,
+.scr-cms .cms.dark .c-pill.bad {
+  color: #ff8a80;
+}
+.scr-cms button:disabled,
+.scr-cms label[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.scr-cms .c-fld small.c-err {
+  display: block;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.scr-cms .c-banner {
+  border: 1px solid rgba(179, 38, 30, 0.35);
+}

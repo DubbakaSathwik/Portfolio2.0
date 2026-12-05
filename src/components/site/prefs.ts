@@ -33,6 +33,15 @@ export function writePref(store: 'local' | 'session', key: string, value: string
   window.dispatchEvent(new Event(EVT));
 }
 
+/** Any stored preference (null when unset or storage is unavailable). */
+export function usePref(store: 'local' | 'session', key: string): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => read(store, key),
+    () => null,
+  );
+}
+
 /** 'dark' | 'light' | null (no saved choice → site default). */
 export function useStoredTheme(): string | null {
   return useSyncExternalStore(

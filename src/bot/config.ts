@@ -149,6 +149,7 @@ export function buildWilderConfig(o: {
       idleLines: pick(bot.lines.idle),
       secLines,
       travelLines: pick(bot.lines.travel),
+      themeMenu: bot.themeAsk,
       sleepLine: sleep.length ? (sleep[Math.floor(Math.random() * sleep.length)] ?? '') : '',
     },
   };

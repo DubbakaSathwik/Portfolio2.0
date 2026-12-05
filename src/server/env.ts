@@ -20,6 +20,8 @@ const schema = z
     /** Service-account JSON, raw or base64. Not needed when the Auth emulator is used. */
     FIREBASE_SERVICE_ACCOUNT: opt,
     FIREBASE_AUTH_EMULATOR_HOST: opt,
+    /** The CMS browser bundle's Auth emulator switch (development only). */
+    NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST: opt,
     /** Secret used to HMAC client IPs for rate limiting; raw IPs are never stored. */
     IP_HASH_SECRET: z.string().min(32, 'IP_HASH_SECRET must be at least 32 characters'),
     STORAGE_DRIVER: z.enum(['blobs', 'fs']).default('blobs'),
@@ -42,6 +44,12 @@ const schema = z
         ctx.addIssue({
           code: 'custom',
           path: ['FIREBASE_AUTH_EMULATOR_HOST'],
+          message: 'not allowed in production',
+        });
+      if (e.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST'],
           message: 'not allowed in production',
         });
       if (e.STORAGE_DRIVER !== 'blobs')

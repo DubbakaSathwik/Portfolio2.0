@@ -52,5 +52,8 @@ export async function submitContact(m: Input) {
     alertsOn ? sendTelegram(`📩 ${text.slice(0, 3500)}`) : Promise.resolve('skipped' as const),
   ]);
   await messages.setDelivery(id, { email, telegram });
+  // "Failed deliveries" alert: tell the owner on Telegram when the email copy could not be sent.
+  if (email === 'failed' && settings.alerts.master && settings.alerts.failures)
+    await sendTelegram(`⚠️ The email copy of a message from ${m.name} failed. It is safe in the CMS inbox.`);
   return { id, delivered: email === 'sent' || telegram === 'sent' };
 }

@@ -20,7 +20,7 @@ let OFF = {}; SECS.forEach((k, i) => { OFF[k] = i * SECH; });
 let LABELS = {'home': 'Home', 'about': 'About', 'skills': 'Skills', 'projects': 'Projects', 'creative': 'Creative', 'journey': 'Journey', 'events': 'Events', 'certificates': 'Certificates', 'press': 'Press', 'blog': 'Blog', 'resume': 'Resume', 'contact': 'Contact'};
 const SPOT = { x: 60, y: AVY };
 /* ---------- site configuration (supplied from the CMS: Bot studio + content) ---------- */
-let CFG = { playAfter: 8, sleepAfter: 240, travelDown: true, travelUp: false, recall: true, arrival: {}, acts: {}, secActs: {}, weights: {}, off: {}, greet: '', idleLines: [], sleepLine: '', secLines: {}, travelLines: [] };
+let CFG = { playAfter: 8, sleepAfter: 240, travelDown: true, travelUp: false, recall: true, arrival: {}, acts: {}, secActs: {}, weights: {}, off: {}, greet: '', idleLines: [], sleepLine: '', secLines: {}, travelLines: [], themeMenu: true };
 const VEH = { Lift: 'elev', 'Rope swing': 'swing', 'Fireman pole': 'pole', Bike: 'bike', Parachute: 'para', Skateboard: 'skate', Balloons: 'balloon' };
 /** Applies the site's content to the engine. Call before creating a WBot. */
 export function configureWilder(c) {
@@ -1054,7 +1054,7 @@ export class WBot extends WBotBase {
       mi('🧭', 'Match me to a role', () => this.openXp('match')),
       mi('✉️', 'Contact helper', () => this.openXp('contact')),
       mi(st.home === 'in' ? '🏠' : '🏠', st.home === 'in' ? 'Call Wilder out' : 'Send Wilder home', () => this.toggleHome(), 'sep'),
-      mi(this.hostIsDark && this.hostIsDark() ? '☀️' : '🌙', this.hostIsDark && this.hostIsDark() ? 'Switch to light mode' : 'Switch to dark mode', () => { const d = !(this.hostIsDark && this.hostIsDark()); if (this.hostSetDark) this.hostSetDark(d); this.setState({ userDark: false, vrDark: false }); this.emote('surprised', 1500); this.quip(d ? 'Who turned off the lights?! 😱' : 'Ahh, so bright! ☀️', 2000); }),
+      CFG.themeMenu === false ? null : mi(this.hostIsDark && this.hostIsDark() ? '☀️' : '🌙', this.hostIsDark && this.hostIsDark() ? 'Switch to light mode' : 'Switch to dark mode', () => { const d = !(this.hostIsDark && this.hostIsDark()); if (this.hostSetDark) this.hostSetDark(d); this.setState({ userDark: false, vrDark: false }); this.emote('surprised', 1500); this.quip(d ? 'Who turned off the lights?! 😱' : 'Ahh, so bright! ☀️', 2000); }),
       mi(st.sound ? '🔊' : '🔇', 'Sound: ' + (st.sound ? 'on' : 'off'), () => this.setPref('sound')),
       mi('🤫', 'Quiet mode: ' + (st.quiet ? 'on' : 'off'), () => this.setPref('quiet'))].filter(Boolean);
     // games

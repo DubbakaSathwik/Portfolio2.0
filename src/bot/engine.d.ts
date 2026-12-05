@@ -153,6 +153,7 @@ export type WilderConfig = {
     sleepLine: string;
     secLines: Record<string, string>;
     travelLines: string[];
+    themeMenu: boolean;
   };
 };
 
