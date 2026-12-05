@@ -1,0 +1,63 @@
+{
+  "name": "dubbaka-sathwik-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "smoke": "node scripts/smoke.mjs",
+    "migrate": "tsx scripts/migrate.ts",
+    "admin:grant": "tsx scripts/admin-bootstrap.ts",
+    "seed:build": "tsx scripts/build-seed.ts",
+    "emulators": "npx --yes firebase-tools@15.38.1 emulators:start --only auth --project demo-portfolio"
+  },
+  "dependencies": {
+    "@fontsource/space-grotesk": "5.3.0",
+    "@netlify/blobs": "11.1.12",
+    "firebase": "13.4.0",
+    "firebase-admin": "14.5.1",
+    "mongodb": "7.10.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@netlify/functions": "6.1.2",
+    "@netlify/plugin-nextjs": "5.16.10",
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.0",
+    "eslint-config-prettier": "10.1.9",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.14.7"
+    }
+  }
+}

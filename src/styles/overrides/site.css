@@ -1,0 +1,180 @@
+/* Additions to the generated design CSS for things the static design did not need:
+   real photos in place of the generated card art, the loader as a fixed overlay, form errors,
+   the honeypot, focus outlines and the skip link. Scoped like the design CSS. */
+.scr-main .pg {
+  min-height: 100vh;
+}
+
+/* real images replace the SVG art at the same size */
+.scr-main .p-thumb > .ph-img,
+.scr-main .a-art > .ph-img,
+.scr-main .ev-art > .ph-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.scr-main .p-thumb,
+.scr-main .a-art,
+.scr-main .ev-art {
+  position: relative;
+  overflow: hidden;
+}
+.scr-main .p-thumb .p-badges,
+.scr-main .a-art .badge,
+.scr-main .ev-art .badge {
+  z-index: 1;
+}
+.scr-main .pf-photo .pf-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.scr-main .md-img {
+  background-size: cover;
+  background-position: center top;
+}
+
+/* loader overlay: fixed over the page; lifts on its own after a while even without JavaScript */
+.scr-main .ld-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  animation: ld-auto-hide 0s linear 10s forwards;
+}
+.scr-main .ld-overlay .L {
+  height: 100vh;
+  height: 100svh;
+}
+.scr-main .pg.ld-skip .ld-overlay {
+  display: none;
+}
+@keyframes ld-auto-hide {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* channels are links now (mailto/tel) */
+.scr-main a.channel {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* contact form */
+.scr-main .f-err {
+  color: #b3261e;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 6px 0 0;
+  display: block;
+}
+.scr-main .dark .f-err {
+  color: #ff8a80;
+}
+.scr-main .hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.scr-main .ts-box {
+  min-height: 65px;
+  margin: 4px 0 10px;
+}
+.scr-main .form .fancy[disabled] {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* footer "Replay loader" is a button styled like the footer links */
+.scr-main .footer .ft-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.scr-main .footer .ft-link:hover {
+  color: var(--accent-text);
+}
+
+/* accessibility: visible keyboard focus, skip link, clickable cards */
+.scr-main :focus-visible {
+  outline: 2px solid #ff9b51;
+  outline-offset: 3px;
+}
+.scr-main .skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 2147483001;
+  background: #25343f;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: top 0.2s;
+}
+.scr-main .skip-link:focus {
+  top: 12px;
+}
+.scr-main [role='button'].md-open {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scr-main *,
+  .scr-main *::before,
+  .scr-main *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* WCAG AA contrast (Phase 4 accessibility pass, axe-core): the design's muted grey and orange text
+   were 2.5–4.3:1 on its light backgrounds. Light mode only; dark mode already passes. The bright
+   orange stays for buttons, icons and accents. */
+.scr-main {
+  --muted: #556474;
+}
+.scr-main .pg:not(.dark) :is(.hl, .bd, .pf2 .pf-role em, .md-meta) {
+  color: #9a4a12;
+}
+.scr-main .pg:not(.dark) .footer h4 {
+  color: #9a4a12 !important;
+}
+
+/* Cards: the title is the keyboard control; the whole card stays clickable with a mouse. */
+.scr-main .card-open {
+  all: unset;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+.scr-main .card-open:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.scr-main .md-open:has(.card-open:focus-visible) {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.scr-main .pg:not(.dark) {
+  --accent-deep: #9a4a12;
+}
+.scr-main .filter[aria-pressed='true'] .n {
+  opacity: 0.85;
+}

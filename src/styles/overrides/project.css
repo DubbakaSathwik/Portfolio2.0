@@ -1,0 +1,35 @@
+/* Additions to the generated ProjectPage CSS: real images in the slideshow, link-styled cards. */
+.scr-pp .pp-slide {
+  position: relative;
+  overflow: hidden;
+}
+.scr-pp .pp-slide .pp-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.scr-pp a.pp-pnb,
+.scr-pp a.pp-mc {
+  text-decoration: none;
+  color: inherit;
+}
+.scr-pp :focus-visible {
+  outline: 2px solid #ff9b51;
+  outline-offset: 3px;
+}
+.scr-pp .pp {
+  min-height: 100vh;
+}
+
+/* WCAG AA contrast: orange text on light backgrounds (see overrides/site.css). */
+.scr-pp .pp:not(.dark) {
+  --accd: #9a4a12;
+  --mut: #556474;
+}
+.scr-pp .pp:not(.dark) a:not([class]) {
+  color: #9a4a12;
+}

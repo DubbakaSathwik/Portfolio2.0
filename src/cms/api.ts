@@ -1,0 +1,101 @@
+'use client';
+/**
+ * Typed client for /api/v1/admin/*. Every call sends the signed-in user's Firebase ID token;
+ * a 401 locks the CMS (session expired or signed out), a 403 means the account is not the owner.
+ */
+import { cmsAuth } from './firebase';
+
+export class CmsApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+    public readonly fields?: Record<string, string>,
+  ) {
+    super(message);
+  }
+}
+
+type Listener = (status: 401 | 403) => void;
+let onAuthFail: Listener = () => {};
+export const setAuthFailHandler = (l: Listener) => {
+  onAuthFail = l;
+};
+
+async function token(): Promise<string> {
+  const u = cmsAuth().currentUser;
+  if (!u) throw new CmsApiError(401, 'UNAUTHENTICATED', 'Please sign in again.');
+  return u.getIdToken();
+}
+
+export async function api<T>(
+  path: string,
+  o: {
+    method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    body?: unknown;
+    raw?: BodyInit;
+    type?: string;
+  } = {},
+): Promise<T> {
+  const headers: Record<string, string> = { authorization: `Bearer ${await token()}` };
+  let body: BodyInit | undefined;
+  if (o.raw !== undefined) {
+    body = o.raw;
+    if (o.type) headers['content-type'] = o.type;
+  } else if (o.body !== undefined) {
+    body = JSON.stringify(o.body);
+    headers['content-type'] = 'application/json';
+  }
+  let r: Response;
+  try {
+    r = await fetch(`/api/v1/admin/${path}`, { method: o.method ?? 'GET', headers, body, cache: 'no-store' });
+  } catch {
+    throw new CmsApiError(
+      0,
+      'OFFLINE',
+      'You seem to be offline. Your changes are kept on this page; try again.',
+    );
+  }
+  if (r.status === 401 || r.status === 403) onAuthFail(r.status);
+  const ct = r.headers.get('content-type') ?? '';
+  if (!r.ok) {
+    const j = ct.includes('json')
+      ? ((await r.json().catch(() => ({}))) as {
+          error?: { code?: string; message?: string; fields?: Record<string, string> };
+        })
+      : {};
+    throw new CmsApiError(
+      r.status,
+      j.error?.code ?? 'ERROR',
+      j.error?.message ?? `The server answered ${r.status}.`,
+      j.error?.fields,
+    );
+  }
+  if (ct.includes('json')) return (await r.json()) as T;
+  return (await r.text()) as T;
+}
+
+/** Downloads a GET endpoint's response as a file (exports). */
+export async function download(path: string, name: string): Promise<void> {
+  const r = await fetch(`/api/v1/admin/${path}`, { headers: { authorization: `Bearer ${await token()}` } });
+  if (!r.ok) throw new CmsApiError(r.status, 'ERROR', `Export failed (${r.status}).`);
+  const url = URL.createObjectURL(await r.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export const errMsg = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong.');
+
+export type Uploaded = { key: string; url: string; mime: string; size: number; name: string };
+const UPLOAD_MAX = 4 * 1024 * 1024;
+/** Uploads one file to Netlify Blobs via the media API (type and magic bytes are checked on the server). */
+export async function uploadFile(f: File, alt = ''): Promise<Uploaded> {
+  if (f.size > UPLOAD_MAX) throw new CmsApiError(413, 'PAYLOAD_TOO_LARGE', `${f.name} is larger than 4 MB.`);
+  const q = new URLSearchParams({ name: f.name.slice(0, 120), ...(alt ? { alt } : {}) });
+  return api<Uploaded>(`media?${q}`, { method: 'POST', raw: f, type: f.type || 'application/octet-stream' });
+}

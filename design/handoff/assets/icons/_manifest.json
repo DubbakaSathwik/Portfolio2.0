@@ -1,0 +1,935 @@
+{
+ "named": [
+  "archive",
+  "award",
+  "bot",
+  "calendar",
+  "chevron-down",
+  "chevron-left",
+  "chevron-right",
+  "chevron-up",
+  "close",
+  "code",
+  "doc",
+  "download",
+  "external",
+  "file",
+  "footer",
+  "gear",
+  "globe",
+  "grid",
+  "header",
+  "home",
+  "image",
+  "inbox",
+  "layers",
+  "link",
+  "loader",
+  "lock",
+  "mail",
+  "moon",
+  "more",
+  "news",
+  "note",
+  "palette",
+  "pen",
+  "pin",
+  "plus",
+  "route",
+  "search",
+  "spark",
+  "sun",
+  "trash",
+  "up",
+  "upload",
+  "user"
+ ],
+ "extracted": [
+  {
+   "file": "extracted/cms-c-btn-ghost-sm-a9fa1a.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-btn-pri-lg-40774f.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-btn-pri-sm-e4f18d.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-drop-744327.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-ib-d3f2fe.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-ib-sm-78b2a5.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-ib-sm-ad6bd0.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-mi-d2ba9b.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-qi-34ee28.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-qi-35d760.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-qi-6e56f4.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-search-00e337.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-c-tag-6ffb3a.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-cms-b20189.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-0abe2b.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-257c6c.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-2890ac.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-34b1bb.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-350375.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-37aa2e.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-4ea1b7.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-541a60.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-5b5824.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-7ee6ee.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-859cd4.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-877577.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-8c915b.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-a017f8.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-c4207d.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-d63221.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-dc11ac.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-dda719.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-e1e53a.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-ec5802.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-efde17.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-f1d48e.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-icon-f54a04.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-lock-the-cms-2989e3.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-pinned-d37d49.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/cms-remove-step-bec639.svg",
+   "used_in": [
+    "Cms"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/loader-mid-b614b2.svg",
+   "used_in": [
+    "Loader"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-a-art-afc570.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": true
+  },
+  {
+   "file": "extracted/main-ab-more-1d94a3.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-ab-quote-666b02.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-badge-star-58a79f.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": true
+  },
+  {
+   "file": "extracted/main-badge-star-d7fe64.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": true
+  },
+  {
+   "file": "extracted/main-bl-981cf4.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": true
+  },
+  {
+   "file": "extracted/main-close-8f59b6.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-codefx-97002b.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-css-332392-332392.svg",
+   "used_in": [
+    "Cms",
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-css-b833ad-b833ad.svg",
+   "used_in": [
+    "Cms",
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-dark-mode-98671b.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-fl-78d6e1.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-fx-moon-9459dc.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-gh-row-d4bc0f.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-go-0e30e8.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-hs-ic-183bfb.svg",
+   "used_in": [
+    "Cms",
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-hs-ic-436e17.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-hs-ic-81b57d.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-hs-ic-9a7a9c.svg",
+   "used_in": [
+    "Cms",
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-ic-00ba91.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-ic-af78ad.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-ic-c7ee0c.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-ic-e2b05b.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-07e7eb.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-0c00bd.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-0c01c2.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-0dd1bf.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-159b72.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-33df54.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-3cd13f.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-4666ff.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-4dd8d9.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-5eab88.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-615d59.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-92868b.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-d67a82.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-d908c1.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-icon-f1f831.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-ld-ic-0545e8.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-ld-ic-5fc1ae.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-ld-ic-979fe9.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-light-mode-c97c32.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-m-pout-c38b90.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-md-links-8a870e.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-md-nav-md-next-7fd2db.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-md-nav-md-prev-0106ef.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-about-305f43.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-blog-89d9ac.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-certificates-27910b.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-contact-188b1b.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-creative-2608e3.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-events-a8e919.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-home-9a4a8f.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-journey-5f0134.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-press-f765f3.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-projects-210b10.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-resume-3c0e00.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-nav-skills-1feb17.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-p-thumb-4526cd.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-p-thumb-603943.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-p-thumb-e43ce1.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-pf-h-222375.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-pf-h-830c27.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-pf-i-2ac44f.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-pf-i-2c5c4b.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-pf-i-3bd344.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-pf-i-6946a3.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-pf-i-7258f3.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-sections-3163e1.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-show-or-hide-wilder-646324.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-skill-ic-13bfec.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-skill-ic-30ec1a.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-skill-ic-464faa.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-skill-ic-916659.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-skill-ic-afab5e.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-skill-ic-d3df85.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-skill-ic-ff37f3.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-v-v-banner-bd02ea.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-v-v-rope-90f95d.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/main-wilder-poke-me-87a12a.svg",
+   "used_in": [
+    "Main"
+   ],
+   "has_template_holes": true
+  },
+  {
+   "file": "extracted/projectpage-next-screenshot-e5eeca.svg",
+   "used_in": [
+    "ProjectPage"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/projectpage-pp-acts-217d54.svg",
+   "used_in": [
+    "ProjectPage"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/projectpage-pp-btn-14ed49.svg",
+   "used_in": [
+    "ProjectPage"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/projectpage-pp-btn-pp-hide-26ae38.svg",
+   "used_in": [
+    "ProjectPage"
+   ],
+   "has_template_holes": false
+  },
+  {
+   "file": "extracted/projectpage-switch-theme-ef8416.svg",
+   "used_in": [
+    "ProjectPage"
+   ],
+   "has_template_holes": false
+  }
+ ]
+}

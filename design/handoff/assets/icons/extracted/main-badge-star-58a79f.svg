@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="800" height="500" fill="#1B2731"></rect><rect width="800" height="54" fill="#22303B"></rect>
+<circle cx="30" cy="27" r="7" fill="{{p.hue}}"></circle><circle cx="52" cy="27" r="7" fill="#4A5B68"></circle><circle cx="74" cy="27" r="7" fill="#4A5B68"></circle>
+<text x="40" y="128" fill="#EAEFEF" font-family="Space Grotesk, Inter, sans-serif" font-size="38" font-weight="700">{{p.title}}</text>
+<rect x="40" y="154" width="300" height="10" rx="5" fill="#5B6B78"></rect>
+<rect x="40" y="220" width="330" height="230" rx="14" fill="#22303B"></rect>
+<rect x="64" y="250" width="200" height="12" rx="6" fill="{{p.hue}}"></rect>
+<rect x="64" y="282" width="270" height="9" rx="4" fill="#435868"></rect><rect x="64" y="302" width="240" height="9" rx="4" fill="#435868"></rect>
+<rect x="64" y="380" width="120" height="40" rx="10" fill="{{p.hue}}"></rect>
+<rect x="400" y="100" width="360" height="350" rx="14" fill="#22303B"></rect>
+<rect x="430" y="{{p.b1y}}" width="44" height="{{p.b1h}}" rx="6" fill="#BFC9D1"></rect>
+<rect x="494" y="{{p.b2y}}" width="44" height="{{p.b2h}}" rx="6" fill="{{p.hue}}"></rect>
+<rect x="558" y="{{p.b3y}}" width="44" height="{{p.b3h}}" rx="6" fill="#BFC9D1"></rect>
+<rect x="622" y="{{p.b4y}}" width="44" height="{{p.b4h}}" rx="6" fill="#BFC9D1"></rect>
+<rect x="686" y="{{p.b5y}}" width="44" height="{{p.b5h}}" rx="6" fill="#BFC9D1"></rect>
+</svg>

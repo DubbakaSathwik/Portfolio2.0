@@ -1,0 +1,86 @@
+import 'server-only';
+import { z } from 'zod';
+
+/**
+ * Server-only configuration, validated once on first use. Values are never logged.
+ * Optional integrations (mail, Telegram, AI, Turnstile) may be unset: the feature then reports
+ * "not configured" honestly instead of pretending to work. See .env.example and DEPLOYMENT.md.
+ */
+const opt = z.string().trim().min(1).optional().catch(undefined);
+
+const schema = z
+  .object({
+    APP_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    SITE_URL: z.url().default('http://localhost:3000'),
+    MONGODB_URI: z
+      .string()
+      .regex(/^mongodb(\+srv)?:\/\//, 'MONGODB_URI must be a mongodb:// or mongodb+srv:// URI'),
+    MONGODB_DB: z.string().regex(/^[A-Za-z0-9_-]{1,38}$/),
+    FIREBASE_PROJECT_ID: z.string().min(1),
+    /** Service-account JSON, raw or base64. Not needed when the Auth emulator is used. */
+    FIREBASE_SERVICE_ACCOUNT: opt,
+    FIREBASE_AUTH_EMULATOR_HOST: opt,
+    /** The CMS browser bundle's Auth emulator switch (development only). */
+    NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST: opt,
+    /** Secret used to HMAC client IPs for rate limiting; raw IPs are never stored. */
+    IP_HASH_SECRET: z.string().min(32, 'IP_HASH_SECRET must be at least 32 characters'),
+    STORAGE_DRIVER: z.enum(['blobs', 'fs']).default('blobs'),
+    RESEND_API_KEY: opt,
+    MAIL_FROM: opt,
+    MAIL_TO: opt,
+    TELEGRAM_BOT_TOKEN: opt,
+    TELEGRAM_CHAT_ID: opt,
+    GEMINI_API_KEY: opt,
+    GEMINI_MODEL: z
+      .string()
+      .regex(/^[a-z0-9.-]+$/)
+      .default('gemini-3.8-flash'),
+    TURNSTILE_SECRET_KEY: opt,
+  })
+  .superRefine((e, ctx) => {
+    if (e.APP_ENV === 'production') {
+      // Test-only conveniences must never be active in production.
+      if (e.FIREBASE_AUTH_EMULATOR_HOST)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['FIREBASE_AUTH_EMULATOR_HOST'],
+          message: 'not allowed in production',
+        });
+      if (e.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST'],
+          message: 'not allowed in production',
+        });
+      if (e.STORAGE_DRIVER !== 'blobs')
+        ctx.addIssue({ code: 'custom', path: ['STORAGE_DRIVER'], message: 'must be "blobs" in production' });
+      if (!e.FIREBASE_SERVICE_ACCOUNT)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['FIREBASE_SERVICE_ACCOUNT'],
+          message: 'required in production',
+        });
+      if (!e.TURNSTILE_SECRET_KEY)
+        ctx.addIssue({ code: 'custom', path: ['TURNSTILE_SECRET_KEY'], message: 'required in production' });
+    }
+  });
+
+export type Env = z.infer<typeof schema>;
+let cached: Env | undefined;
+
+export function env(): Env {
+  if (cached) return cached;
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) {
+    // Report variable NAMES only, never values.
+    const names = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+    throw new Error(`Invalid server configuration: ${names}`);
+  }
+  cached = parsed.data;
+  return cached;
+}
+
+/** Test helper: re-read process.env on the next call. */
+export function resetEnvCache(): void {
+  cached = undefined;
+}

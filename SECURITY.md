@@ -1,0 +1,109 @@
+# Security
+
+Status: **backend controls implemented and tested (Phase 1).**
+- Phase 2 adds the full Content-Security-Policy.
+- Phase 4 adds CI scanning and a full review.
+
+No secret values appear in this repository.
+
+## Authentication and authorization
+- **Visitors:** no login. **Owner:** Google sign-in (Firebase Auth) at `/cms`.
+- Every admin endpoint is built with `adminRoute()`, which calls `requireAdmin()`. That function:
+  1. Requires `Authorization: Bearer <Firebase ID token>`. A missing or malformed token gives 401.
+  2. Verifies the token with the Firebase Admin SDK (signature, expiry, audience). Invalid or expired gives 401.
+  3. Requires the custom claim `admin === true`. Otherwise 403. Body fields, other claims (`role`, `isAdmin`, `admin: "true"`) and headers are ignored.
+  4. On publish, restore, import, and message or media deletion, also checks that the token was not **revoked**.
+- The `admin` claim is set only by `npm run admin:grant -- <email>`, run locally with the service account. There is no HTTP path that sets claims. `--revoke` removes it and revokes sessions.
+- The emulator is forbidden in production by environment validation (`FIREBASE_AUTH_EMULATOR_HOST` with `APP_ENV=production` fails startup).
+- **Tests:** `tests/integration/auth.test.ts` runs the whole matrix against **every** admin route using real emulator-issued tokens: none, malformed, forged `alg:none`, non-admin, claim-escalation attempts, revoked, admin.
+
+## Input handling
+- **Strict validation:** every JSON body goes through a size-limited reader (64 KB by default, 1 MB for content, 4 MB for uploads, enforced while streaming) and then a **strict** Zod schema; unknown keys are rejected.
+- **No operator injection:** ids are parsed as 24-hex ObjectIds, and no request object is ever spread into a query. Operator-injection attempts return 400 or 404 (tested).
+- **Links:** content links allow only `https:`/`http:`, `mailto:` or site-relative paths. `javascript:` and `data:` are rejected (tested).
+- **Rich text** is parsed into plain text parts and rendered as React text nodes. No HTML from content is ever injected.
+- **CSV export** neutralises spreadsheet formulas (`=`, `+`, `-`, `@`).
+- **JSON-LD** escapes `<`, so it cannot break out of its script tag (tested).
+
+## Public endpoints
+| Endpoint | Protections |
+|---|---|
+| POST `/api/v1/contact` | Same-origin check · strict schema · rate limit 5/hour/visitor · server-side **Cloudflare Turnstile** verification · honeypot · message stored before delivery · email and Telegram sent as **plain text** |
+| POST `/api/v1/analytics/hit` | Same-origin · only known page paths accepted · 120/minute/visitor · no cookies, IPs or user agents stored |
+| GET `/api/v1/resume/:id` | Redirects only to files listed in published content · 30/10 minutes for counting |
+| GET `/media/*` | Only server-generated keys that exist in `media` · `nosniff` · `Content-Security-Policy: default-src 'none'; sandbox` · SVG and HTML uploads are never accepted |
+| POST `/api/v1/internal/backup` | `CRON_SECRET` (≥32 chars), constant-time comparison |
+
+**Rate limiting:**
+- Stored in MongoDB, keyed by `HMAC-SHA256(IP_HASH_SECRET, client IP)`.
+- Raw IPs are never stored (tested).
+- The client IP comes from Netlify's `x-nf-client-connection-ip`.
+
+## Uploads (Netlify Blobs)
+- Admin only, 60 per hour.
+- Allowed types: JPG, PNG, WebP, GIF, PDF. The declared type must match the file's **magic bytes**.
+- Maximum 4 MB.
+- Keys are random and server-generated (`img/YYYY/MM/<24 hex>.ext`); the user's file name is only a display label.
+- If saving the metadata fails, the stored object is deleted, so no orphans are left.
+- The local `fs` driver is forbidden in production and rejects unsafe keys.
+
+## Outbound requests
+- Resend, Telegram, Turnstile and Gemini calls have timeouts (6–25 s).
+- Secrets go only in headers: the Gemini key is sent as `x-goog-api-key`, never in the URL (tested). The Telegram token is part of the URL path by API design and is never logged.
+- **Link checker (admin):**
+  - only http(s) URLs;
+  - private, loopback, link-local, CGNAT and metadata IP ranges are refused before any request (SSRF guard, tested);
+  - redirects are followed manually and each hop is re-checked.
+
+## Secrets and configuration
+- Environment variables are validated at startup; error messages name the variables, never their values.
+- Server-only values never use the `NEXT_PUBLIC_` prefix. The Firebase web config is public by design.
+- `.env*` files (except `.env.example`) and service-account JSON files are git-ignored.
+- **Logging** is structured JSON. Keys that look like tokens, emails, IPs, bodies or URIs are redacted, and message contents are never logged.
+
+## Headers
+`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS and COOP on every response; `noindex` on `/cms` and `/api`.
+
+**Content-Security-Policy** (`src/lib/security/csp.ts`, unit-tested, 0 violations in browser runs):
+- `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`;
+- scripts only from the site, Cloudflare Turnstile and Google sign-in;
+- connections only to the site, Turnstile and Firebase Auth;
+- `upgrade-insecure-requests`.
+
+Inline scripts are allowed so pages can stay static (DECISIONS.md). The XSS defence is that content is never rendered as HTML (rich text is parsed into plain text runs; JSON-LD is escaped).
+
+## CMS (browser side)
+- Every admin call carries the Firebase ID token; the server re-verifies the owner claim on every request. A 401 locks the CMS, and a 403 shows "not the owner".
+- The draft is validated in the browser **and** on the server; invalid content is never saved (e2e-tested with a `javascript:` link).
+- The System check returns only whether each key works, never its value; "Copy report" contains no secrets.
+- The emulator-only sign-in form exists only when `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` is set, and production refuses to start with it.
+
+## Accessibility
+axe-core WCAG 2.1 A/AA scans run in e2e: home page (light and dark), a detail page, the 404 page, the CMS lock screen and the dashboard. All have 0 violations.
+
+## CI security
+- Every push: `npm audit --audit-level=high` and gitleaks over the full history.
+- CodeQL (`security-extended`) on `main`, on pull requests and weekly.
+- Weekly: `npm audit --audit-level=moderate` and a full-history gitleaks scan.
+- Dependabot for npm and GitHub Actions.
+- `.gitleaksignore` lists one reviewed false positive: a deliberately forged, unsigned test token in an old commit.
+
+## Database (Atlas)
+- Use a dedicated database user with **readWrite on `portfolio2_prod` only**, never an Atlas admin.
+- Netlify Functions have no fixed outbound IPs, so Atlas network access must allow `0.0.0.0/0`. This is mitigated by a long random password, a least-privilege user and TLS (SRV string).
+
+## Dependencies
+- Production dependencies: `npm audit` reports **0 vulnerabilities** (2026-12-05).
+- `@grpc/grpc-js` is overridden to 1.14.7. The Firebase client's Firestore module pulls in a vulnerable 1.9.x, and Firestore is unused here.
+- `firebase-tools` (dev emulator) is not a project dependency. It is run on demand with `npx firebase-tools@15.38.1`, and its own transitive advisories (tar, glob, minimatch) affect only the developer's machine and CI.
+
+## Known risks and limitations
+| Risk | Status |
+|---|---|
+| Link checker DNS rebinding: the host is resolved, then `fetch` resolves it again | Accepted: admin-only, rate-limited, 8 s timeout, no response body is returned. Review 2027-06. |
+| Real Firebase project, Resend, Telegram, Gemini and Turnstile are not yet connected; tests stub them at the HTTP boundary | Verify after the owner adds the keys (DEPLOYMENT.md checklist) |
+| Netlify Blobs driver not exercised locally (the fs driver is used in tests) | Verify on the first Netlify deploy preview |
+| Inline scripts allowed by the CSP | Accepted so pages stay static; mitigated by never rendering content as HTML. Revisit if Next.js supports hashes for its inline scripts. |
+| Google's sign-in popup could not be exercised in the sandbox (no access to `apis.google.com`) | Verify on the first deploy |
+
+These controls reduce risk; they do not make the site invulnerable.

@@ -1,0 +1,21 @@
+/* Tailwind CSS 4 for new UI that has no design CSS. Preflight (the global reset) is deliberately
+   NOT imported: it would override the design's own base styles. The theme maps to design tokens. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme {
+  --color-field: #eaefef;
+  --color-surface: #f7f9f9;
+  --color-rail: #bfc9d1;
+  --color-ink: #25343f;
+  --color-ink-2: #4c5d6a;
+  --color-muted: #66778a;
+  --color-accent: #ff9b51;
+  --color-accent-deep: #b85a17;
+  --color-screen: #1b2731;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius-card: 20px;
+}

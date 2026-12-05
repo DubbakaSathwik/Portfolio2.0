@@ -1,0 +1,19 @@
+# Netlify configuration (DEPLOYMENT.md). Deploys come from GitHub Actions (.github/workflows/ci.yml)
+# after every check passes on `main`; turn off Netlify's own Git builds so a broken commit can
+# never go live and builds are not paid for twice.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Next.js runtime: route handlers become Netlify Functions, ISR and on-demand revalidation work.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# The weekly backup trigger (netlify/functions/weekly-backup.mts, schedule in the file).
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
