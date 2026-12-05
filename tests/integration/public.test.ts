@@ -12,9 +12,9 @@ import { bearer, tokenFor } from '../support/auth';
 import { call, ok, stubFetch } from '../support/http';
 import { resetDatabase, testDb } from '../support/db';
 
-const TURNSTILE = /challenges\.cloudflare\.com/;
-const RESEND = /api\.resend\.com/;
-const TELEGRAM = /api\.telegram\.org/;
+const TURNSTILE = /^https:\/\/challenges\.cloudflare\.com\//;
+const RESEND = /^https:\/\/api\.resend\.com\//;
+const TELEGRAM = /^https:\/\/api\.telegram\.org\//;
 let restore = () => {};
 afterEach(() => {
   restore();

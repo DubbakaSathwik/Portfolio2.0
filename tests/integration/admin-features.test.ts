@@ -156,7 +156,7 @@ describe('AI suggestions (Gemini stubbed at the HTTP boundary)', () => {
     resetEnvCache();
     const s = stubFetch([
       {
-        match: /generativelanguage\.googleapis\.com/,
+        match: /^https:\/\/generativelanguage\.googleapis\.com\//,
         respond: () =>
           ok({
             candidates: [
@@ -175,7 +175,10 @@ describe('AI suggestions (Gemini stubbed at the HTTP boundary)', () => {
     process.env.GEMINI_API_KEY = 'test-gemini-key';
     resetEnvCache();
     const s = stubFetch([
-      { match: /generativelanguage/, respond: () => new Response('quota', { status: 429 }) },
+      {
+        match: /^https:\/\/generativelanguage\.googleapis\.com\//,
+        respond: () => new Response('quota', { status: 429 }),
+      },
     ]);
     restore = s.restore;
     const r = await call(ai.POST, { method: 'POST', headers: H, body: req });
@@ -184,7 +187,7 @@ describe('AI suggestions (Gemini stubbed at the HTTP boundary)', () => {
     s.restore();
     const s2 = stubFetch([
       {
-        match: /generativelanguage/,
+        match: /^https:\/\/generativelanguage\.googleapis\.com\//,
         respond: () => ok({ candidates: [{ content: { parts: [{ text: 'not json' }] } }] }),
       },
     ]);

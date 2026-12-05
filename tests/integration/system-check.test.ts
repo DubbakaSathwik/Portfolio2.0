@@ -44,7 +44,7 @@ describe('system check', () => {
     const s = stubFetch([
       SITE,
       {
-        match: /challenges\.cloudflare\.com/,
+        match: /^https:\/\/challenges\.cloudflare\.com\//,
         respond: () => ok({ success: false, 'error-codes': ['invalid-input-response'] }),
       },
     ]);
@@ -81,10 +81,19 @@ describe('system check', () => {
     resetEnvCache();
     const s = stubFetch([
       SITE,
-      { match: /api\.resend\.com/, respond: () => new Response('{}', { status: 401 }) },
-      { match: /getMe/, respond: () => ok({ result: { username: 'wilder_bot' } }) },
-      { match: /getChat/, respond: () => new Response('{}', { status: 400 }) },
-      { match: /generativelanguage/, respond: () => new Response('{}', { status: 404 }) },
+      { match: /^https:\/\/api\.resend\.com\//, respond: () => new Response('{}', { status: 401 }) },
+      {
+        match: /^https:\/\/api\.telegram\.org\/bot[^/]+\/getMe$/,
+        respond: () => ok({ result: { username: 'wilder_bot' } }),
+      },
+      {
+        match: /^https:\/\/api\.telegram\.org\/bot[^/]+\/getChat\b/,
+        respond: () => new Response('{}', { status: 400 }),
+      },
+      {
+        match: /^https:\/\/generativelanguage\.googleapis\.com\//,
+        respond: () => new Response('{}', { status: 404 }),
+      },
     ]);
     restore = s.restore;
     const res = (
@@ -101,7 +110,9 @@ describe('system check', () => {
     expect(byId(res, 'gemini').detail).toMatch(/does not exist/);
     expect(byId(res, 'cron').status).toBe('ok');
     // keys are sent in headers only, never in a URL (Telegram's token is part of its API path by design)
-    expect(s.calls.find((c) => /generativelanguage/.test(c.url))!.url).not.toContain('key=');
+    expect(
+      s.calls.find((c) => /^https:\/\/generativelanguage\.googleapis\.com\//.test(c.url))!.url,
+    ).not.toContain('key=');
   });
 
   it('flags content references to missing files', async () => {
