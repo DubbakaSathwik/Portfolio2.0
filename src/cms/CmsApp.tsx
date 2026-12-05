@@ -252,8 +252,11 @@ function Shell() {
           </header>
           <div className="c-page">
             <SaveBanner />
-            {!D ? (
-              <Loading />
+            {/* System check works without content, so it can diagnose why content won't load */}
+            {nav.page === 'system' ? (
+              <SystemPage />
+            ) : !D ? (
+              <Loading openSystem={() => go('system')} />
             ) : (
               <>
                 {nav.page === 'dash' && <Dashboard />}
@@ -266,7 +269,6 @@ function Shell() {
                 {nav.page === 'seo' && <SeoPage />}
                 {nav.page === 'ai' && <AiPage />}
                 {nav.page === 'settings' && <SettingsPage />}
-                {nav.page === 'system' && <SystemPage />}
                 {nav.page === 'publish' && <PublishPage />}
               </>
             )}
@@ -472,7 +474,7 @@ function SaveBanner() {
   );
 }
 
-function Loading() {
+function Loading({ openSystem }: { openSystem: () => void }) {
   const { loadErr, reload } = useCms();
   return (
     <div className="c-card">
@@ -480,7 +482,13 @@ function Loading() {
         <>
           <h3 className="c-h3">Could not load your content</h3>
           <p className="c-err">{loadErr}</p>
-          <p className="c-mut sm">The System check page shows which service is failing.</p>
+          <p className="c-mut sm">
+            The{' '}
+            <button type="button" className="c-link" onClick={openSystem}>
+              System check
+            </button>{' '}
+            page shows which service is failing.
+          </p>
           <button type="button" className="c-btn pri sm" onClick={() => void reload()}>
             Try again
           </button>
