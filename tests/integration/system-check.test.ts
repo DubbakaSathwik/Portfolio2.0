@@ -115,6 +115,37 @@ describe('system check', () => {
     ).not.toContain('key=');
   });
 
+  it('accepts a Resend "Sending access" key (it cannot list domains)', async () => {
+    Object.assign(process.env, {
+      RESEND_API_KEY: 're_send_only',
+      MAIL_FROM: 'P <hi@dubbakasathwik.in>',
+      MAIL_TO: 'o@example.com',
+    });
+    resetEnvCache();
+    const s = stubFetch([
+      {
+        match: /^https:\/\/api\.resend\.com\/domains$/,
+        respond: () =>
+          new Response(
+            JSON.stringify({
+              statusCode: 401,
+              name: 'restricted_api_key',
+              message: 'This API key is restricted to only send emails',
+            }),
+            {
+              status: 401,
+              headers: { 'content-type': 'application/json' },
+            },
+          ),
+      },
+    ]);
+    restore = s.restore;
+    const res = (await call(sc.POST, { method: 'POST', headers: H, body: { checks: ['email'] } }))
+      .json as unknown as Res;
+    expect(byId(res, 'email').status).toBe('ok');
+    expect(byId(res, 'email').detail).toMatch(/Sending-only key/);
+  });
+
   it('flags content references to missing files', async () => {
     const s = stubFetch([
       {

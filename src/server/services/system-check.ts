@@ -267,10 +267,18 @@ const CHECKS: Check[] = [
         headers: { authorization: `Bearer ${e.RESEND_API_KEY}` },
         signal: T(8000),
       });
-      if (r.status === 401 || r.status === 403)
+      if (r.status === 401 || r.status === 403) {
+        // A "Sending access" key may send email but not list domains: that is a valid setup.
+        const body = (await r.json().catch(() => ({}))) as { name?: string };
+        if (body.name === 'restricted_api_key')
+          return ok(
+            'Sending-only key accepted. Its access cannot list domains, so check yourself that the MAIL_FROM domain shows "Verified" in Resend → Domains.',
+          );
         return fail('Resend rejected the API key.', [
-          'Create a new key in Resend → API Keys (Full access or Sending access) and update RESEND_API_KEY.',
+          'Copy the key again from Resend → API Keys (no quotes or spaces), or create a new one, and update RESEND_API_KEY.',
+          'Either "Sending access" or "Full access" works; Full access also lets this check confirm the domain is verified.',
         ]);
+      }
       if (!r.ok) return warn(`Resend answered ${r.status}.`, ['Try again later; check status.resend.com.']);
       const j = (await r.json()) as { data?: Array<{ name: string; status: string }> };
       const fromDomain = e.MAIL_FROM.match(/@([^>\s]+)/)?.[1]?.toLowerCase();
