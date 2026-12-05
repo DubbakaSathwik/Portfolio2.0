@@ -21,6 +21,12 @@ type Result = {
   ms: number;
 };
 type Report = { ranAt: string; summary: Record<Status, number>; results: Result[] };
+type TestResult = {
+  channel: 'email' | 'telegram';
+  state: 'sent' | 'failed' | 'skipped';
+  reason?: string;
+  to?: string;
+};
 type LinkResult = { url: string; ok: boolean; status: number | null; note?: string };
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
@@ -39,6 +45,20 @@ export function SystemPage() {
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [links, setLinks] = useState<LinkResult[] | null>(null);
   const [linkBusy, setLinkBusy] = useState(false);
+  const [tests, setTests] = useState<Record<'email' | 'telegram', TestResult | 'busy' | undefined>>({
+    email: undefined,
+    telegram: undefined,
+  });
+
+  const sendTest = async (channel: 'email' | 'telegram') => {
+    setTests((t) => ({ ...t, [channel]: 'busy' }));
+    try {
+      const r = await api<TestResult>('system-check/test', { method: 'POST', body: { channel } });
+      setTests((t) => ({ ...t, [channel]: r }));
+    } catch (e) {
+      setTests((t) => ({ ...t, [channel]: { channel, state: 'failed', reason: errMsg(e) } }));
+    }
+  };
   const act = useApi<{ items: Activity[] }>('activity?limit=30');
 
   const run = useCallback(async (only?: string) => {
@@ -176,6 +196,56 @@ export function SystemPage() {
             ))}
           </div>
         )}
+      </div>
+
+      <div className="c-card">
+        <h3 className="c-h3">Send a test notification</h3>
+        <p className="c-mut sm">
+          Sends a real message right now, the same way a contact-form message is delivered, and shows what the
+          provider answered.
+        </p>
+        {(
+          [
+            ['email', 'Send test email', 'Goes to MAIL_TO through Resend'],
+            ['telegram', 'Send test Telegram message', 'Goes to your Telegram chat through your bot'],
+          ] as const
+        ).map(([ch, label, sub]) => {
+          const t = tests[ch];
+          return (
+            <div key={ch} className="c-row wrap">
+              <span className="c-row-l">
+                <b>{label}</b>
+                <br />
+                <small className="c-mut">{sub}</small>
+                {t && t !== 'busy' && (
+                  <>
+                    <br />
+                    <small className={t.state === 'sent' ? 'c-mut' : 'c-err-t'}>
+                      {t.state === 'sent'
+                        ? `Sent${t.to ? ` to ${t.to}` : ''}. Check your ${ch === 'email' ? 'inbox (and spam folder)' : 'Telegram'}.`
+                        : `${t.state === 'skipped' ? 'Not set up' : 'Failed'}: ${t.reason ?? 'no details'}`}
+                    </small>
+                  </>
+                )}
+              </span>
+              {t && t !== 'busy' && (
+                <span
+                  className={STATUS[t.state === 'sent' ? 'ok' : t.state === 'skipped' ? 'skip' : 'fail'].cls}
+                >
+                  {t.state === 'sent' ? 'Sent' : t.state === 'skipped' ? 'Not set up' : 'Failed'}
+                </span>
+              )}
+              <button
+                type="button"
+                className="c-btn ghost sm"
+                onClick={() => void sendTest(ch)}
+                disabled={t === 'busy'}
+              >
+                {t === 'busy' ? 'Sending…' : 'Send'}
+              </button>
+            </div>
+          );
+        })}
       </div>
 
       {groups.map((g) => (

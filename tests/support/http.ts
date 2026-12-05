@@ -48,7 +48,7 @@ type Stub = { match: RegExp; respond: (url: string, init?: RequestInit) => Respo
 export type Recorded = { url: string; body: string };
 
 /**
- * Stubs OUTBOUND third-party HTTP (Resend, Telegram, Turnstile, Gemini) at the fetch boundary.
+ * Stubs OUTBOUND third-party HTTP (Resend, Telegram, Gemini) at the fetch boundary.
  * Every other request (Firebase Auth emulator, MongoDB is not HTTP) goes through untouched.
  * Returns the recorded calls so tests can assert what would have been sent.
  */

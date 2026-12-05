@@ -9,14 +9,37 @@ import type { DeliveryState } from '@/lib/records';
  * 'failed' otherwise. Nothing is ever reported as sent without a 2xx from the provider.
  */
 
+/** The outcome plus, on failure, the provider's own explanation (used by the System check test buttons). */
+export type Delivery = { state: DeliveryState; reason?: string };
+
+/** The provider's error text, without anything that could be a secret (the Telegram token is in its URL). */
+async function providerReason(r: Response, secret?: string): Promise<string> {
+  const j = (await r.json().catch(() => ({}))) as {
+    message?: string;
+    description?: string;
+    error?: { message?: string };
+  };
+  let t = String(j.message ?? j.description ?? j.error?.message ?? `HTTP ${r.status}`);
+  if (secret) t = t.split(secret).join('[hidden]');
+  return `${t.slice(0, 300)} (HTTP ${r.status})`;
+}
+
 /** Email via Resend (https://resend.com/docs/api-reference/emails/send-email). Plain text only. */
 export async function sendEmail(msg: {
   subject: string;
   text: string;
   replyTo?: string;
 }): Promise<DeliveryState> {
+  return (await sendEmailDetailed(msg)).state;
+}
+export async function sendEmailDetailed(msg: {
+  subject: string;
+  text: string;
+  replyTo?: string;
+}): Promise<Delivery> {
   const e = env();
-  if (!e.RESEND_API_KEY || !e.MAIL_FROM || !e.MAIL_TO) return 'skipped';
+  if (!e.RESEND_API_KEY || !e.MAIL_FROM || !e.MAIL_TO)
+    return { state: 'skipped', reason: 'RESEND_API_KEY, MAIL_FROM or MAIL_TO is not set.' };
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -30,12 +53,12 @@ export async function sendEmail(msg: {
       }),
       signal: AbortSignal.timeout(8_000),
     });
-    if (r.ok) return 'sent';
+    if (r.ok) return { state: 'sent' };
     log.warn('mail.rejected', { status: r.status });
-    return 'failed';
+    return { state: 'failed', reason: await providerReason(r, e.RESEND_API_KEY) };
   } catch (err) {
     log.error('mail.unreachable', err);
-    return 'failed';
+    return { state: 'failed', reason: 'Resend could not be reached (network error or timeout).' };
   }
 }
 
@@ -44,8 +67,12 @@ export async function sendEmail(msg: {
  * text cannot inject formatting or links into the alert.
  */
 export async function sendTelegram(text: string): Promise<DeliveryState> {
+  return (await sendTelegramDetailed(text)).state;
+}
+export async function sendTelegramDetailed(text: string): Promise<Delivery> {
   const e = env();
-  if (!e.TELEGRAM_BOT_TOKEN || !e.TELEGRAM_CHAT_ID) return 'skipped';
+  if (!e.TELEGRAM_BOT_TOKEN || !e.TELEGRAM_CHAT_ID)
+    return { state: 'skipped', reason: 'TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set.' };
   try {
     const r = await fetch(`https://api.telegram.org/bot${e.TELEGRAM_BOT_TOKEN}/sendMessage`, {
       method: 'POST',
@@ -57,12 +84,12 @@ export async function sendTelegram(text: string): Promise<DeliveryState> {
       }),
       signal: AbortSignal.timeout(8_000),
     });
-    if (r.ok) return 'sent';
+    if (r.ok) return { state: 'sent' };
     log.warn('telegram.rejected', { status: r.status });
-    return 'failed';
+    return { state: 'failed', reason: await providerReason(r, e.TELEGRAM_BOT_TOKEN) };
   } catch (err) {
     log.error('telegram.unreachable', err);
-    return 'failed';
+    return { state: 'failed', reason: 'Telegram could not be reached (network error or timeout).' };
   }
 }
 
@@ -72,7 +99,7 @@ export function integrationStatus() {
     email: Boolean(e.RESEND_API_KEY && e.MAIL_FROM && e.MAIL_TO),
     telegram: Boolean(e.TELEGRAM_BOT_TOKEN && e.TELEGRAM_CHAT_ID),
     ai: Boolean(e.GEMINI_API_KEY),
-    turnstile: Boolean(e.TURNSTILE_SECRET_KEY),
+    humanCheck: Boolean(e.NEXT_PUBLIC_RECAPTCHA_SITE_KEY),
     storage: e.STORAGE_DRIVER,
   };
 }

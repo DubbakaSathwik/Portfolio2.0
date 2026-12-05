@@ -38,8 +38,8 @@ A0 Next.js Route Handlers on Netlify · B1 Netlify · C1 Atlas free (existing cl
 |---|---|
 | News Without the Noise images (6) | before launch |
 | Atlas `portfolio2_prod` user and connection string | Phase 3 live check / deploy |
-| Firebase `potent-box-hs6r9`: Google provider on, web app config, service-account JSON, authorized domains | Phase 3 live sign-in |
-| Resend key + DNS · Telegram bot token + chat ID · Gemini key · Turnstile keys · `CRON_SECRET` · `IP_HASH_SECRET` | deploy |
+| Firebase `dubbakasathwikportfolio`: ✅ working locally (owner, 2026-12-05) · add Netlify + live domains to authorized domains | deploy |
+| Resend key + DNS · Telegram bot token + chat ID · Gemini key · reCAPTCHA v3 site key + secret in App Check · `CRON_SECRET` · `IP_HASH_SECRET` | deploy |
 | New Netlify site + `NETLIFY_AUTH_TOKEN`/`NETLIFY_SITE_ID` GitHub secrets | Phase 4 deploy job |
 
 ## Next action

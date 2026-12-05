@@ -35,7 +35,14 @@ const schema = z
       .string()
       .regex(/^[a-z0-9.-]+$/)
       .default('gemini-3.8-flash'),
-    TURNSTILE_SECRET_KEY: opt,
+    /**
+     * Human check (REQ-014): Firebase App Check with reCAPTCHA v3. The reCAPTCHA *secret* is
+     * registered in the Firebase console, not here; the server verifies tokens with the service
+     * account. The site key is public (it is built into the page).
+     */
+    NEXT_PUBLIC_RECAPTCHA_SITE_KEY: opt,
+    /** Development only: App Check debug mode for localhost (true, or a registered debug token). */
+    NEXT_PUBLIC_APPCHECK_DEBUG: opt,
   })
   .superRefine((e, ctx) => {
     if (e.APP_ENV === 'production') {
@@ -60,8 +67,18 @@ const schema = z
           path: ['FIREBASE_SERVICE_ACCOUNT'],
           message: 'required in production',
         });
-      if (!e.TURNSTILE_SECRET_KEY)
-        ctx.addIssue({ code: 'custom', path: ['TURNSTILE_SECRET_KEY'], message: 'required in production' });
+      if (!e.NEXT_PUBLIC_RECAPTCHA_SITE_KEY)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['NEXT_PUBLIC_RECAPTCHA_SITE_KEY'],
+          message: 'required in production',
+        });
+      if (e.NEXT_PUBLIC_APPCHECK_DEBUG)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['NEXT_PUBLIC_APPCHECK_DEBUG'],
+          message: 'not allowed in production',
+        });
     }
   });
 

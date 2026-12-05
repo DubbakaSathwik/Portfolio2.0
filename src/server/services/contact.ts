@@ -19,7 +19,8 @@ export const contactSchema = z
       .default(''),
     message: z.string().trim().min(10, 'Please write at least a sentence.').max(5_000),
     source: z.enum(['form', 'bot']).default('form'),
-    turnstileToken: z.string().max(4_096).optional(),
+    /** Firebase App Check token (reCAPTCHA v3), single use. */
+    humanToken: z.string().max(4_096).optional(),
     /** Honeypot: real users never fill it. */
     website: z.string().max(200).optional(),
   })

@@ -39,13 +39,13 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Publishing model:** the CMS edits a *draft* document. **Publish** copies it to the *published* document and calls on-demand revalidation. **Publishing never triggers a Netlify deploy**, which matters because of the Netlify credit limits; see DEPLOYMENT.md.
 - **Contact form:** delivered to email (**Resend**) and **Telegram**, and stored in the CMS inbox. WhatsApp delivery is dropped (owner, 2026-12-05).
 - **AI:** "Ask AI" in the CMS uses **Gemini**, server-side only, admin only, rate-limited. Wilder's chat answers come from the CMS FAQ list, not from AI (handoff §8).
-- **Firebase project:** reuse the old site's project `potent-box-hs6r9` (owner's choice). The master prompt prefers a new project; that is overridden by the owner.
+- **Firebase project:** a new project, `dubbakasathwikportfolio` (owner, 2026-12-05; earlier plan was to reuse `potent-box-hs6r9`).
 - **Kept and added maintenance features** (owner: "add all features that help me maintain the website"):
   - Telegram alerts: new message, publish, failed delivery, weekly backup result, resume downloads (toggleable).
   - Privacy-friendly visitor analytics: daily page views, unique visitors and resume downloads. No raw IPs and no fingerprinting are stored.
-  - Cloudflare Turnstile on the contact form, plus server-side rate limits.
+  - A spam check on the contact form (now Firebase App Check, see below), plus server-side rate limits.
   - Scheduled weekly backup of content to Netlify Blobs, with restore points.
-  - A health panel in the CMS showing the database, storage, email, Telegram, Gemini and Turnstile configuration status.
+  - A health panel in the CMS showing the database, storage, email, Telegram, Gemini and spam-check configuration status.
   - A link checker for project, demo, GitHub and credential links.
   - An activity log of logins, publishes, imports and restores.
 - **Rate limiting:** stored in MongoDB with TTL-expiring counters keyed by an HMAC of the client IP. In-memory limits don't work across serverless instances.
@@ -88,3 +88,12 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
   - the backup "include" toggles and the "automatic backup frequency" selector are replaced by what the server actually does (one full backup format; weekly on Mondays);
   - the AI provider picker became a status line (Gemini, configured on the server).
 - **Telegram "failed delivery" alert** is now sent when the email copy of a contact message fails (the setting existed but had no code path).
+
+## 2026-12-05: spam check moved to Firebase (owner request)
+- **Firebase App Check with reCAPTCHA v3 replaces Cloudflare Turnstile** on the contact form and in Wilder's contact helper (owner: "use Firebase human verification instead of Cloudflare").
+  - Invisible to visitors (no checkbox). The reCAPTCHA script loads only when a visitor actually sends a message, so ordinary visits get no Google scripts or cookies.
+  - Each message carries a **limited-use** token; the server verifies it with the Admin SDK and **consumes** it, so a token cannot be replayed (tested).
+  - The reCAPTCHA *secret* lives in the Firebase console, not in our environment; the only new variable is the public `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` (required in production). `NEXT_PUBLIC_APPCHECK_DEBUG` is development-only and refused in production.
+  - Google's notice ("Protected by reCAPTCHA… Privacy Policy and Terms apply") is shown under the form instead of the floating badge.
+  - Trade-off: reCAPTCHA is Google's, so its privacy footprint is larger than Turnstile's; limited by loading it only on send.
+- **System check → Send a test notification** (owner request): sends a real test email (to `MAIL_TO`) and a real Telegram message and shows the provider's answer, including the reason when it fails. Owner-only, rate-limited, logged in the activity log.

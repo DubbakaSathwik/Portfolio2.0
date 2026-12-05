@@ -4,7 +4,7 @@ import { siteContentSchema, type SiteContent } from '@/lib/content/schema';
 import { upgradeContent } from '@/lib/content/upgrade';
 import { detailEntries } from '@/lib/seo';
 import type { AdminContext } from '../auth/admin';
-import { adminAuth } from '../auth/admin';
+import { adminAuth, firebaseApp } from '../auth/admin';
 import { env } from '../env';
 import * as contentRepo from '../repositories/content';
 import { appliedMigrations, failedDeliveries, mediaKeys, pingMs } from '../repositories/health';
@@ -216,39 +216,53 @@ const CHECKS: Check[] = [
   },
   /* ---------------- Contact & alerts ---------------- */
   {
-    id: 'turnstile',
+    id: 'human-check',
     group: 'Contact & alerts',
-    label: 'Spam check (Cloudflare Turnstile)',
-    link: { label: 'Cloudflare → Turnstile', href: 'https://dash.cloudflare.com/?to=/:account/turnstile' },
+    label: 'Spam check (Firebase App Check · reCAPTCHA v3)',
+    link: { label: 'Firebase → App Check', href: 'https://console.firebase.google.com/project/_/appcheck' },
     async run() {
-      const secret = env().TURNSTILE_SECRET_KEY;
-      const site = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-      if (!secret)
-        return fail('TURNSTILE_SECRET_KEY is not set: the contact form has no spam check.', [
-          'Cloudflare dashboard → Turnstile → Add widget for your domain → copy Site key and Secret key.',
-          `Add TURNSTILE_SECRET_KEY and NEXT_PUBLIC_TURNSTILE_SITE_KEY in ${NETLIFY_ENV}, then redeploy.`,
-        ]);
-      const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-        method: 'POST',
-        body: new URLSearchParams({ secret, response: 'system-check-probe' }),
-        signal: T(6000),
-      });
-      const j = (await r.json()) as { 'error-codes'?: string[] };
-      const codes = j['error-codes'] ?? [];
-      if (codes.includes('invalid-input-secret'))
-        return fail('Cloudflare rejected the secret key.', [
-          'Copy the Secret key again from Cloudflare → Turnstile → your widget → Settings.',
-        ]);
-      if (!site)
-        return warn(
-          'Secret key is valid, but NEXT_PUBLIC_TURNSTILE_SITE_KEY is missing, so the widget cannot show.',
-          [`Add NEXT_PUBLIC_TURNSTILE_SITE_KEY in ${NETLIFY_ENV} and redeploy.`],
+      const e = env();
+      const appId = process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
+      const steps = [
+        'Google reCAPTCHA admin (google.com/recaptcha/admin) → create a reCAPTCHA v3 key for your domains (add localhost for testing) → copy the site key and secret key.',
+        'Firebase console → App Check → Apps → your web app → reCAPTCHA v3 → paste the SECRET key → Save.',
+        `Set NEXT_PUBLIC_RECAPTCHA_SITE_KEY (the SITE key) in ${NETLIFY_ENV}, then redeploy.`,
+      ];
+      if (!e.NEXT_PUBLIC_RECAPTCHA_SITE_KEY)
+        return fail('NEXT_PUBLIC_RECAPTCHA_SITE_KEY is not set: the contact form has no spam check.', steps);
+      if (!appId)
+        return fail(
+          'NEXT_PUBLIC_FIREBASE_APP_ID is not set, so App Check cannot identify the web app.',
+          steps,
         );
-      if (secret.startsWith('1x00000000'))
-        return warn('Using Cloudflare’s test secret (always passes).', [
-          'Replace it with your real secret key before launch.',
+      const cred = firebaseApp().options.credential;
+      if (!cred)
+        return warn('Site key set. App Check registration cannot be checked with the Auth emulator.', [
+          'Run this check with the real Firebase service account.',
         ]);
-      return ok('Secret key accepted by Cloudflare · site key set');
+      const { access_token } = await cred.getAccessToken();
+      const project = appId.split(':')[1] ?? e.FIREBASE_PROJECT_ID; // the project NUMBER is part of the app id
+      const r = await fetch(
+        `https://firebaseappcheck.googleapis.com/v1/projects/${encodeURIComponent(project)}/apps/${encodeURIComponent(appId)}/recaptchaV3Config`,
+        { headers: { authorization: `Bearer ${access_token}` }, signal: T(8000) },
+      );
+      if (r.status === 404)
+        return fail('App Check has no reCAPTCHA v3 provider registered for this web app.', steps.slice(1));
+      if (r.status === 401 || r.status === 403)
+        return warn('Site key set, but the service account may not read App Check settings.', [
+          'In Google Cloud IAM, give the Firebase service account the "Firebase App Check Admin" role, or check App Check in the Firebase console yourself.',
+        ]);
+      if (!r.ok) return warn(`App Check answered ${r.status}.`, ['Try again later.']);
+      const j = (await r.json()) as { siteSecretSet?: boolean };
+      if (!j.siteSecretSet)
+        return fail('App Check is registered, but the reCAPTCHA secret key is missing.', steps.slice(1, 2));
+      if (e.NEXT_PUBLIC_APPCHECK_DEBUG)
+        return warn('Working, with App Check debug mode on (development only).', [
+          'Remove NEXT_PUBLIC_APPCHECK_DEBUG before deploying; production refuses it.',
+        ]);
+      return ok(
+        'Site key set · reCAPTCHA v3 registered in App Check · tokens verified and consumed on each message',
+      );
     },
   },
   {

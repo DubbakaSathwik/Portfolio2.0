@@ -95,9 +95,9 @@ export function Dashboard() {
           go: () => N.go('system'),
         }
       : null,
-    integ && !integ.turnstile
+    integ && !integ.humanCheck
       ? {
-          t: 'The contact form has no bot check (Turnstile) yet',
+          t: 'The contact form has no spam check (Firebase App Check) yet',
           a: 'Fix in System check',
           go: () => N.go('system'),
         }

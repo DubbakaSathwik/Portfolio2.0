@@ -13,8 +13,8 @@ process.env.FIREBASE_AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOS
 process.env.IP_HASH_SECRET = 'test-ip-hash-secret-0123456789abcdef0123';
 process.env.STORAGE_DRIVER = 'fs';
 process.env.SITE_URL = 'http://localhost:3000';
-// Cloudflare's documented always-pass test secret; the HTTP call itself is stubbed per test.
-process.env.TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
+// Human check on (App Check). Its verifier is replaced per test file; App Check has no emulator.
+process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY = 'test-recaptcha-site-key';
 
 if (!/test/.test(process.env.MONGODB_DB))
   throw new Error('Refusing to run integration tests against a non-test database');

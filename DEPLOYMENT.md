@@ -12,16 +12,16 @@ Publishing content from the CMS never needs a deploy.
 3. Under **Connect** → **Drivers**, copy the connection string (`mongodb+srv://…`).
 4. The deploy job runs `npm run migrate` before every deploy. It creates the collections, validators and indexes, and the starter content. It is safe to run again.
 
-## 2. Firebase (project `potent-box-hs6r9`)
+## 2. Firebase (project `dubbakasathwikportfolio`)
 1. Go to **Authentication → Sign-in method → Google** and turn it on.
 2. Go to **Authentication → Settings → Authorized domains** and add your Netlify domain (`<site>.netlify.app`) and `dubbakasathwik.in`.
 3. Go to **Project settings → Your apps → Web app** and copy `apiKey`, `authDomain`, `projectId` and `appId`.
 4. Go to **Project settings → Service accounts → Generate new private key** and download the JSON file. Keep it private; it goes into a Netlify variable, never into the repository.
 
-## 3. Other services (each is optional except Turnstile; the CMS System check says what is missing)
+## 3. Other services (each is optional except the spam check; the CMS System check says what is missing)
 | Service | Where | Variables |
 |---|---|---|
-| Cloudflare Turnstile (contact bot check, **required**) | dash.cloudflare.com → Turnstile → Add site (your domains) | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |
+| Spam check: Firebase App Check + reCAPTCHA v3 (**required**) | 1) google.com/recaptcha/admin → create a **reCAPTCHA v3** key for `dubbakasathwik.in`, your Netlify domain and `localhost`. 2) Firebase console → **App Check** → Apps → your web app → **reCAPTCHA v3** → paste the **secret** key → Save. (No need to turn on enforcement: the server checks every message itself.) | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` (the **site** key) |
 | Resend (email copy of contact messages) | resend.com → Domains (verify `dubbakasathwik.in` DNS) → API Keys | `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` |
 | Telegram alerts | Talk to @BotFather → `/newbot` for the token; message your bot, then open `https://api.telegram.org/bot<token>/getUpdates` to find your chat id | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
 | Gemini (Ask AI in the CMS) | aistudio.google.com → Get API key | `GEMINI_API_KEY`, optional `GEMINI_MODEL` |
@@ -35,12 +35,12 @@ Publishing content from the CMS never needs a deploy.
 | `APP_ENV` | `production` |
 | `SITE_URL` | `https://<site>.netlify.app` (later `https://dubbakasathwik.in`) |
 | `MONGODB_URI` / `MONGODB_DB` | from step 1 / `portfolio2_prod` |
-| `FIREBASE_PROJECT_ID` | `potent-box-hs6r9` |
+| `FIREBASE_PROJECT_ID` | `dubbakasathwikportfolio` |
 | `FIREBASE_SERVICE_ACCOUNT` | the JSON from step 2.4 (raw, or base64) |
 | `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | from step 2.3 |
 | `IP_HASH_SECRET`, `CRON_SECRET` | two different random values: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
 | `STORAGE_DRIVER` | `blobs` |
-| Turnstile, Resend, Telegram, Gemini | from step 3 |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, Resend, Telegram, Gemini | from step 3 (never set `NEXT_PUBLIC_APPCHECK_DEBUG` on Netlify) |
 
 **Never set** `FIREBASE_AUTH_EMULATOR_HOST` or `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` on Netlify; the app refuses to start in production if either is set.
 
@@ -60,14 +60,14 @@ The deploy job runs in the `production` environment. Under **Settings → Enviro
    npm run admin:grant -- <your-google-email>
    ```
    Sign in again.
-3. In the CMS, open **System check → Run all checks**. Fix anything red; each item says exactly how.
+3. In the CMS, open **System check → Run all checks**. Fix anything red; each item says exactly how. Use **Send a test notification** to confirm email and Telegram really arrive.
 4. Publish once from the CMS. Then submit `https://<domain>/sitemap.xml` in Google Search Console (CMS → SEO → Google setup has the verification field).
 5. Run `npm run smoke -- https://<site>.netlify.app` at any time.
 
 ## 7. Moving dubbakasathwik.in
 When you're happy with the new site:
 1. Netlify → **Domain management → Add a domain**, enter `dubbakasathwik.in`, and follow the DNS steps.
-2. Update `SITE_URL`, the Firebase authorized domains, the Turnstile domains and the CMS **SEO → Domain**.
+2. Update `SITE_URL`, the Firebase authorized domains, the reCAPTCHA key's domains and the CMS **SEO → Domain**.
 3. Your old site keeps running until you switch DNS.
 
 ## Rollback

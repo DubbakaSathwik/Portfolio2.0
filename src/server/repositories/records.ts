@@ -90,7 +90,7 @@ const messageView = (m: MessageDoc): MessageView => ({
   updatedAt: iso(m.updatedAt),
 });
 export const messages = {
-  /** PUBLIC (contact form). The caller has validated, rate-limited and Turnstile-checked the input. */
+  /** PUBLIC (contact form). The caller has validated, rate-limited and human-checked the input. */
   async create(
     m: Pick<MessageDoc, 'name' | 'email' | 'reason' | 'phone' | 'body' | 'source'>,
   ): Promise<string> {
