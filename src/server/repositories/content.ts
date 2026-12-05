@@ -1,4 +1,5 @@
 import 'server-only';
+import { upgradeContent } from '@/lib/content/upgrade';
 import { siteContentSchema, type SiteContent } from '@/lib/content/schema';
 import { actorName, type Actor, type AdminContext } from '../auth/admin';
 import { ApiError } from '../http/errors';
@@ -30,7 +31,11 @@ export async function getDraft(
 ): Promise<{ data: SiteContent; version: number; updatedAt: Date } | null> {
   const c = await col<ContentDoc>(C.content);
   const doc = await c.findOne({ _id: 'draft' });
-  return doc ? { data: doc.data, version: doc.version, updatedAt: doc.updatedAt } : null;
+  // Old fields (e.g. settings.alerts before migration 0004) are dropped here too, so the CMS
+  // never receives a draft its own validation rejects.
+  return doc
+    ? { data: upgradeContent(doc.data) as SiteContent, version: doc.version, updatedAt: doc.updatedAt }
+    : null;
 }
 
 /**

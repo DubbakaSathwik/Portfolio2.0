@@ -2,6 +2,8 @@ import 'server-only';
 import { MIGRATIONS } from '../migrations';
 import { siteContentSchema, type SiteContent } from '@/lib/content/schema';
 import { upgradeContent } from '@/lib/content/upgrade';
+import { fetchFailure } from '../http/fetch-error';
+import { usage } from '../repositories/usage';
 import { detailEntries } from '@/lib/seo';
 import type { AdminContext } from '../auth/admin';
 import { adminAuth, firebaseApp } from '../auth/admin';
@@ -385,10 +387,16 @@ const CHECKS: Check[] = [
           'aistudio.google.com → Get API key.',
           `Set GEMINI_API_KEY in ${NETLIFY_ENV}.`,
         ]);
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${e.GEMINI_MODEL}`, {
-        headers: { 'x-goog-api-key': e.GEMINI_API_KEY },
-        signal: T(8000),
-      });
+      const base = `https://generativelanguage.googleapis.com/v1beta/models/${e.GEMINI_MODEL}`;
+      let r: Response;
+      try {
+        r = await fetch(base, { headers: { 'x-goog-api-key': e.GEMINI_API_KEY }, signal: T(8000) });
+      } catch (err) {
+        return fail(fetchFailure(err, 'Gemini', 8).message, [
+          'Check the internet connection of the computer or server running the site.',
+          'A VPN, proxy, firewall or antivirus that inspects HTTPS can block generativelanguage.googleapis.com: allow it or turn it off and re-check.',
+        ]);
+      }
       if (r.status === 404)
         return fail(`The model "${e.GEMINI_MODEL}" does not exist (renamed or retired).`, [
           'Pick a current model id from ai.google.dev/gemini-api/docs/models and set GEMINI_MODEL.',
@@ -398,7 +406,40 @@ const CHECKS: Check[] = [
           'Create a new key in Google AI Studio and update GEMINI_API_KEY.',
         ]);
       if (!r.ok) return warn(`Gemini answered ${r.status}.`, ['Try again later.']);
-      return ok(`Key works · model ${e.GEMINI_MODEL} available`);
+      // A real (tiny) request, timed: the same path "Ask AI" uses.
+      const t0 = Date.now();
+      try {
+        const g = await fetch(`${base}:generateContent`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': e.GEMINI_API_KEY },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'Reply with the single word OK.' }] }],
+            generationConfig: { maxOutputTokens: 512 },
+          }),
+          signal: T(25_000),
+        });
+        await usage.bump('ai');
+        const secs = ((Date.now() - t0) / 1000).toFixed(1);
+        if (g.status === 429)
+          return warn('The key works, but the Gemini quota is used up for now.', [
+            'Wait and re-check, or see your limits in Google AI Studio.',
+          ]);
+        if (!g.ok)
+          return fail(`Gemini refused a test request (${g.status}).`, [
+            'Re-check the key and the model in Google AI Studio.',
+          ]);
+        if (Date.now() - t0 > 15_000)
+          return warn(`Works, but slowly: model ${e.GEMINI_MODEL} answered in ${secs} s.`, [
+            'Requests over about 25 s fail (and Netlify stops functions at about 26 s).',
+            'Try a faster model in GEMINI_MODEL (a "flash" or "flash-lite" model).',
+          ]);
+        return ok(`Key works · model ${e.GEMINI_MODEL} answered a test request in ${secs} s`);
+      } catch (err) {
+        return fail(fetchFailure(err, 'Gemini', 25).message, [
+          'If it timed out: try again, or set GEMINI_MODEL to a faster model.',
+          'If the connection failed: check the internet connection, VPN, proxy, firewall or antivirus.',
+        ]);
+      }
     },
   },
   /* ---------------- Content & SEO ---------------- */
