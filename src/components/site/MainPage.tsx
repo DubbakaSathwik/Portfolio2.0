@@ -198,7 +198,7 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
         {md && <DetailModal list={lists[md.kind]} index={md.index} onClose={closeMd} onGo={goMd} />}
         {showLoader && <Loader key={loader.run} f={s.loader.fields} name={s.header.fields.name} onDone={endLoader} />}
       </div>
-      <BotOverlay bot={content.bot} nav={nav} dark={dark} setDark={setDark} contact={s.contact.fields} resumes={view.resumes} skills={s.skills.items} />
+      <BotOverlay bot={content.bot} nav={nav} dark={dark} setDark={setDark} content={content} resumes={view.resumes} />
     </div>
   );
 }
