@@ -45,8 +45,9 @@ describe('admin authorization', () => {
   });
 
   it('rejects malformed and forged tokens (401)', async () => {
-    const forged =
-      'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJhZG1pbiI6dHJ1ZSwic3ViIjoieCIsImF1ZCI6ImRlbW8tcG9ydGZvbGlvIn0.';
+    // an unsigned (alg: none) token claiming admin, built here so no token-shaped string is committed
+    const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const forged = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ admin: true, sub: 'x', aud: 'demo-portfolio' })}.`;
     for (const auth of ['Bearer', 'Basic abc', 'Bearer not-a-jwt-but-long-enough-xx', `Bearer ${forged}`]) {
       const e = endpoints[0]!;
       const r = await call(e.handler, { method: e.method, headers: { authorization: auth }, params });

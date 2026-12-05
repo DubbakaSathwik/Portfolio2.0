@@ -1,0 +1,3 @@
+# Reviewed false positives (gitleaks fingerprints).
+# A deliberately forged, unsigned alg:none test token in an old commit; the test now builds it at runtime.
+2579e495e6d117719d852e8dea9706e656ade97c:tests/integration/auth.test.ts:jwt:48
