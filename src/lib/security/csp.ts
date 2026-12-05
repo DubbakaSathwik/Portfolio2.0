@@ -18,6 +18,12 @@ export function buildCsp(e: Record<string, string | undefined>, dev = false): st
     'https://firebaseappcheck.googleapis.com',
     'https://content-firebaseappcheck.googleapis.com',
   ];
+  // phone notifications for the installed CMS (Firebase Cloud Messaging web push)
+  const fcm = [
+    'https://fcmregistrations.googleapis.com',
+    'https://firebaseinstallations.googleapis.com',
+    'https://fcm.googleapis.com',
+  ];
   const firebaseApi = [
     'https://identitytoolkit.googleapis.com',
     'https://securetoken.googleapis.com',
@@ -33,6 +39,7 @@ export function buildCsp(e: Record<string, string | undefined>, dev = false): st
       "'self'",
       ...firebaseApi,
       ...appCheck,
+      ...fcm,
       'https://www.google.com',
       ...(emulator ? [`http://${emulator}`] : []),
       ...(dev ? ['ws:'] : []),

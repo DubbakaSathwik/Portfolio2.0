@@ -17,6 +17,11 @@ export const C = {
   activity: 'activity',
   rateLimits: 'rate_limits',
   migrations: '_migrations',
+  visitors: 'visitors',
+  visits: 'visits',
+  settings: 'settings',
+  alertQueue: 'alert_queue',
+  pushDevices: 'push_devices',
 } as const;
 
 export type ContentDoc = {
@@ -85,6 +90,76 @@ export type ActivityDoc = {
 };
 export type RateLimitDoc = { _id: string; n: number; expiresAt: Date };
 export type MigrationDoc = { _id: string; appliedAt: Date };
+
+type GeoFields = {
+  country: string;
+  countryCode: string;
+  region: string;
+  city: string;
+  lat: number | null;
+  lon: number | null;
+  timezone: string;
+};
+type DeviceFields = {
+  type: 'desktop' | 'mobile' | 'tablet' | 'bot';
+  browser: string;
+  browserVersion: string;
+  os: string;
+  osVersion: string;
+  screen: string;
+  viewport: string;
+  lang: string;
+  tz: string;
+};
+/** One per browser (id kept in the visitor's localStorage). Deleted 180 days after the last visit. */
+export type VisitorDoc = {
+  _id: string; // "v-…"
+  firstSeen: Date;
+  lastSeen: Date;
+  visits: number; // sessions
+  pageViews: number;
+  kind: 'human' | 'bot' | 'automated';
+  engaged: boolean; // ever interacted with a page
+  ip: string;
+  geo: GeoFields;
+  device: DeviceFields;
+  ua: string;
+  firstReferrer: string;
+  label: string; // the owner's tag, e.g. "Recruiter · Acme"
+  notifiedDay: string; // IST day of the last "genuine visitor" alert
+};
+/** One per browser session. Deleted 180 days after it started. */
+export type VisitDoc = {
+  _id: string; // "<visitorId>:<sessionId>"
+  visitorId: string;
+  n: number; // this visitor's visit number
+  startedAt: Date;
+  lastAt: Date;
+  pages: Array<{ path: string; at: Date }>;
+  referrer: string;
+  ip: string;
+  geo: GeoFields;
+  device: DeviceFields;
+  kind: 'human' | 'bot' | 'automated';
+  reasons: string[];
+  engaged: boolean;
+};
+export type SettingsDoc = { _id: string; value: unknown; updatedAt: Date; updatedBy: string };
+/** Telegram alerts waiting for the next digest. */
+export type AlertQueueDoc = {
+  _id?: import('mongodb').ObjectId;
+  event: string;
+  text: string; // Telegram HTML, already escaped
+  at: Date;
+};
+export type PushDeviceDoc = {
+  _id: string; // SHA-256 of the FCM token
+  token: string;
+  label: string;
+  createdAt: Date;
+  lastOkAt: Date | null;
+  createdBy: string;
+};
 
 export async function col<T extends Document>(name: (typeof C)[keyof typeof C]): Promise<Collection<T>> {
   return (await db()).collection<T>(name);

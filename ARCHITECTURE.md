@@ -57,7 +57,11 @@ Error format: `{ "error": { "code": "VALIDATION_FAILED", "message": "…", "fiel
 |---|---|---|
 | GET `/api/v1/health` | none | Quick database ping: `{ ok, db }` |
 | POST `/api/v1/contact` | none + Turnstile + rate limit | Store the message, then send email and Telegram |
-| POST `/api/v1/analytics/hit` | none + rate limit | Increment daily counters (path, kind) |
+| POST `/api/v1/analytics/visit` | same-origin + rate limit | Visit beacon (Phase 5): records the visitor, session and page, updates daily counters; an "engaged" event may send a genuine-visitor alert |
+| GET `/api/v1/admin/visitors`, `/visitors/stats`, GET/PATCH/DELETE `/visitors/[id]` | owner | Analytics: list, aggregates, detail, tag, erase |
+| GET/PUT `/api/v1/admin/alerts`, POST `/alerts/test`, `/alerts/flush` | owner | Alert settings, test sends, digest now |
+| GET/POST `/api/v1/admin/push-devices`, DELETE `/push-devices/[id]` | owner | Phone notification devices (FCM) |
+| POST `/api/v1/internal/alerts` | `CRON_SECRET` | Hourly digest (scheduled function `alert-digest`) |
 | GET `/api/v1/resume/[id]` | none | Count the download, redirect to the file |
 | GET `/api/v1/admin/me` | admin | Who am I and my claims |
 | GET/PUT `/api/v1/admin/content/draft` | admin | Read or replace the draft (optimistic `version`) |

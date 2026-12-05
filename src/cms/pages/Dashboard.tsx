@@ -244,7 +244,9 @@ export function Dashboard() {
       <div className="c-card">
         <div className="c-card-h">
           <h3 className="c-h3">Visitors, last 7 days</h3>
-          <span className="c-pill">No cookies · no IPs stored</span>
+          <button type="button" className="c-link" onClick={() => N.go('analytics')}>
+            Open Analytics
+          </button>
         </div>
         {stats.err ? (
           <p className="c-err">{stats.err}</p>

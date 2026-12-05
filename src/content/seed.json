@@ -1487,14 +1487,6 @@
   "theme": "Light",
   "doodles": true,
   "motion": true,
-  "aiTone": "Professional",
-  "alerts": {
-   "master": true,
-   "contact": true,
-   "publish": true,
-   "resumeDownloads": false,
-   "backups": true,
-   "failures": true
-  }
+  "aiTone": "Professional"
  }
 }

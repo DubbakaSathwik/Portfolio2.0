@@ -14,6 +14,7 @@ import { NAV, Nav, parseHash, toHash, type AiTarget, type NavState, type Page } 
 import { SECTIONS_UI } from './schema-ui';
 import { CmsProvider, useCms } from './store';
 import { usingEmulator } from './firebase';
+import { registerCmsWorker } from './push';
 import { Dashboard } from './pages/Dashboard';
 import { ContentArea } from './pages/Content';
 import { BotStudio } from './pages/Bot';
@@ -26,6 +27,8 @@ import { AiPage } from './pages/Ai';
 import { SettingsPage } from './pages/Settings';
 import { SystemPage } from './pages/System';
 import { PublishPage } from './pages/Publish';
+import { AnalyticsPage } from './pages/Analytics';
+import { AlertsPage } from './pages/Alerts';
 
 const CMS_DARK = 'ds-cms-dark';
 const isSection = (k: string): k is SectionKey => (SECTION_KEYS as readonly string[]).includes(k);
@@ -54,6 +57,9 @@ function Shell() {
   const [more, setMore] = useState(false);
   const [ai, setAi] = useState<AiTarget | null>(null);
 
+  // installable CMS (service worker); also lets Chrome offer "Install app"
+  useEffect(() => registerCmsWorker(), []);
+
   // deep links: #section/projects/<id>, #bot/tour …
   useEffect(() => {
     const read = () => {
@@ -76,7 +82,7 @@ function Shell() {
       setMore(false);
       setAi(null);
       setQ('');
-      apply({ ...nav, item: null, aiq: undefined, ...extra, page });
+      apply({ ...nav, item: null, aiq: undefined, visitor: undefined, ...extra, page });
       document.querySelector('.c-main')?.scrollTo(0, 0);
       window.scrollTo(0, 0);
     },
@@ -104,9 +110,18 @@ function Shell() {
     const n = NAV.find((x) => x.id === id)!;
     return { ...n, cls: 'c-tab' + (pageOf === id ? ' on' : ''), go: () => go(id), short: n.short ?? n.label };
   });
-  const moreOn = ['media', 'messages', 'backup', 'ai', 'seo', 'settings', 'system', 'publish'].includes(
-    pageOf,
-  );
+  const moreOn = [
+    'media',
+    'messages',
+    'analytics',
+    'alerts',
+    'backup',
+    'ai',
+    'seo',
+    'settings',
+    'system',
+    'publish',
+  ].includes(pageOf);
   const pageTitle =
     nav.page === 'section' ? SECTIONS_UI[nav.sec].name : (NAV.find((n) => n.id === nav.page)?.label ?? '');
 
@@ -265,6 +280,8 @@ function Shell() {
                 {nav.page === 'media' && <MediaPage />}
                 {nav.page === 'notes' && <NotesPage />}
                 {nav.page === 'messages' && <MessagesPage />}
+                {nav.page === 'analytics' && <AnalyticsPage />}
+                {nav.page === 'alerts' && <AlertsPage />}
                 {nav.page === 'backup' && <BackupPage />}
                 {nav.page === 'seo' && <SeoPage />}
                 {nav.page === 'ai' && <AiPage />}
@@ -317,6 +334,8 @@ function Shell() {
                 [
                   ['media', 'image', 'Media'],
                   ['messages', 'inbox', 'Messages'],
+                  ['analytics', 'chart', 'Analytics'],
+                  ['alerts', 'bell', 'Alerts'],
                   ['backup', 'archive', 'Backup & import'],
                   ['ai', 'spark', 'AI assistant'],
                   ['seo', 'globe', 'SEO & discovery'],

@@ -99,6 +99,8 @@ export function CmsProvider({ children }: { children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // the save loop re-runs itself through this ref (edits made while a save was in flight)
   const rerun = useRef<() => void>(() => {});
+  // set by signIn(): the next owner token records the sign-in (activity log + security alert)
+  const justSignedIn = useRef(false);
   const toastT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const toast = useCallback((m: string) => {
@@ -233,6 +235,10 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       if (t.claims.admin === true) {
         setAuth('in');
         setAuthMsg('');
+        if (justSignedIn.current) {
+          justSignedIn.current = false;
+          void api('me?signin=1').catch(() => {});
+        }
       } else {
         setAuth('denied');
         setAuthMsg(`${u.email ?? 'This account'} is not the owner of this site.`);
@@ -256,6 +262,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (emulatorEmail?: string) => {
     setAuthMsg('');
     try {
+      justSignedIn.current = true;
       if (usingEmulator && emulatorEmail) {
         // The emulator accepts an unsigned Google credential; this path does not exist in production builds.
         const claims = {

@@ -8,7 +8,8 @@ import path from 'node:path';
 import type { Db } from 'mongodb';
 import { siteContentSchema } from '@/lib/content/schema';
 import { upgradeContent } from '@/lib/content/upgrade';
-import { INDEXES, VALIDATORS } from './validators';
+import { DEFAULT_ALERT_SETTINGS, type AlertSettings } from '@/lib/alerts';
+import { INDEXES, INDEXES_0004, VALIDATORS } from './validators';
 
 export type Migration = { id: string; description: string; up: (db: Db) => Promise<string> };
 
@@ -95,7 +96,66 @@ export const MIGRATIONS: Migration[] = [
       return `messages:validator, ${changed} documents upgraded`;
     },
   },
+  {
+    id: '0004_visitors_alerts_push',
+    description:
+      'Visitor analytics (180-day TTL), alert settings moved out of content, Telegram digest queue, push devices',
+    async up(db) {
+      const out: string[] = [];
+      for (const name of ['visitors', 'visits', 'settings', 'alert_queue', 'push_devices'])
+        out.push(`${name}:${await ensureCollection(db, name, VALIDATORS[name]!)}`);
+      for (const [name, specs] of Object.entries(INDEXES_0004))
+        for (const s of specs)
+          await db.collection(name).createIndex(s.key, {
+            name: s.name,
+            ...(s.expireAfterSeconds !== undefined ? { expireAfterSeconds: s.expireAfterSeconds } : {}),
+          });
+      // carry the owner's existing switches over, then remove them from content and restore points
+      const pub = await db
+        .collection<{ _id: string; data: { settings?: { alerts?: unknown } } }>('content')
+        .findOne({ _id: 'published' });
+      const seeded = await db.collection<{ _id: string }>('settings').updateOne(
+        { _id: 'alerts' },
+        {
+          $setOnInsert: {
+            value: alertsFromLegacy(pub?.data.settings?.alerts),
+            updatedAt: new Date(),
+            updatedBy: 'system:migration',
+          },
+        },
+        { upsert: true },
+      );
+      out.push(`alerts:${seeded.upsertedCount ? 'seeded' : 'kept'}`);
+      let cleaned = 0;
+      for (const name of ['content', 'snapshots'] as const) {
+        const r = await db
+          .collection(name)
+          .updateMany(
+            { 'data.settings.alerts': { $exists: true } },
+            { $unset: { 'data.settings.alerts': '' } },
+          );
+        cleaned += r.modifiedCount;
+      }
+      out.push(`${cleaned} documents cleaned`);
+      return out.join(', ');
+    },
+  },
 ];
+
+/** Old content alert switches → the new alert settings (only when the new settings don't exist yet). */
+export function alertsFromLegacy(a: unknown): AlertSettings {
+  const s = structuredClone(DEFAULT_ALERT_SETTINGS);
+  if (!a || typeof a !== 'object') return s;
+  const o = a as Record<string, unknown>;
+  const b = (k: string, d: boolean) => (typeof o[k] === 'boolean' ? (o[k] as boolean) : d);
+  s.telegram = b('master', true);
+  s.events.contact.telegram = b('contact', true);
+  s.events.cms.telegram = b('publish', true);
+  s.events.resume.telegram = b('resumeDownloads', true);
+  s.events.backup.telegram = b('backups', true);
+  s.events.failure.telegram = b('failures', true);
+  return s;
+}
 
 export async function runMigrations(db: Db, opts: { dryRun?: boolean; log?: (m: string) => void } = {}) {
   const log = opts.log ?? (() => {});

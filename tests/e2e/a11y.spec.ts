@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-for (const path of ['/', '/projects/intelli-query', '/blog/does-not-exist']) {
+for (const path of ['/', '/projects/intelli-query', '/blog/does-not-exist', '/privacy']) {
   test(`no WCAG A/AA violations on ${path}`, async ({ page }) => {
     await page.goto(path);
     await page.waitForTimeout(800);
@@ -37,5 +37,23 @@ test('no WCAG A/AA violations on the CMS lock screen and dashboard', async ({ pa
   expect(await scan(page)).toEqual([]);
   await signIn(page, 'e2e-owner@example.com');
   await page.waitForTimeout(800);
+  expect(await scan(page)).toEqual([]);
+});
+
+test('no WCAG A/AA violations on Analytics, a visitor and Alerts', async ({ page }) => {
+  await page.goto('/');
+  await page.mouse.wheel(0, 400);
+  await page.waitForTimeout(500);
+  const vid = await page.evaluate(() => localStorage.getItem('ds-vid'));
+  await signIn(page, 'e2e-owner@example.com');
+  await page.goto('/cms#analytics');
+  await expect(page.getByRole('heading', { name: 'Visits per day' })).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await scan(page)).toEqual([]);
+  await page.goto(`/cms#analytics/${vid}`);
+  await expect(page.getByRole('heading', { name: 'Erase this visitor' })).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+  await page.goto('/cms#alerts');
+  await expect(page.getByRole('heading', { name: 'What to send where' })).toBeVisible();
   expect(await scan(page)).toEqual([]);
 });

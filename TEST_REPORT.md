@@ -6,6 +6,18 @@
 - **Firebase Auth emulator** (`firebase-tools@15.38.1`, project `demo-portfolio`). Tokens are real emulator-signed ID tokens.
 - Third-party HTTP (Resend, Telegram, Turnstile, Gemini) is stubbed at the `fetch` boundary. This proves our request and response handling, **not** connectivity to those services.
 
+## Phase 5 (2026-12-05): analytics, alerts, installable CMS
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` · `npx eslint src tests` · Prettier | ✅ clean |
+| `npx vitest run --coverage` | ✅ **153 / 153**: unit 57, integration 96. Coverage lines 91.4 % · statements 89.3 % · functions 93 % · branches 73.5 % (thresholds 85 / 82 / 85 / 68, unchanged) |
+| `npx playwright test` (production build) | ✅ **28 / 28**, including axe scans of `/privacy`, Analytics, a visitor and Alerts |
+| `npm run migrate` (dev database) | ✅ 0004 applied (old alert switches carried over, 24 documents cleaned) |
+
+New tests: `tests/unit/visitor-and-alerts.test.ts` (user agents, bot/automation check, Netlify geo header, India-time day, alert settings, HTML escaping and every alert design, digest size limit) and `tests/integration/visitors-alerts.test.ts` (visit beacon, once-per-day / first / every rules, bots never alert, switches, test sends, digest queue + flush + overdue + scheduled endpoint, security alerts throttled, push devices with the FCM client stubbed and dead tokens removed, Analytics list/stats/detail/tag/erase, publish summary, migration 0004). Bugs they found and fixed: macOS versions written with dots (Firefox) were cut short; an "engaged" signal could arrive before its page view was stored (the browser now waits for the view); inner-element scrolls did not count as interaction.
+
+**Not verified here (needs the live services):** Netlify's location header, real Telegram delivery of the new designs, FCM delivery to a real phone, Chrome's install prompt on a phone.
+
 ## Commands and results (Phase 1)
 | Command | Result |
 |---|---|

@@ -29,14 +29,14 @@ No secret values appear in this repository.
 | Endpoint | Protections |
 |---|---|
 | POST `/api/v1/contact` | Same-origin check · strict schema · rate limit 5/hour/visitor · server-side **Firebase App Check** verification (reCAPTCHA v3, limited-use token consumed on verify, so no replay) · honeypot · message stored before delivery · email and Telegram sent as **plain text** |
-| POST `/api/v1/analytics/hit` | Same-origin · only known page paths accepted · 120/minute/visitor · no cookies, IPs or user agents stored |
+| POST `/api/v1/analytics/visit` | Same-origin · strict schema (visitor/session IDs, known page paths only, bounded strings) · 120/minute/visitor · stores visitor detail as described on /privacy (Phase 5) |
 | GET `/api/v1/resume/:id` | Redirects only to files listed in published content · 30/10 minutes for counting |
 | GET `/media/*` | Only server-generated keys that exist in `media` · `nosniff` · `Content-Security-Policy: default-src 'none'; sandbox` · SVG and HTML uploads are never accepted |
 | POST `/api/v1/internal/backup` | `CRON_SECRET` (≥32 chars), constant-time comparison |
 
 **Rate limiting:**
 - Stored in MongoDB, keyed by `HMAC-SHA256(IP_HASH_SECRET, client IP)`.
-- Raw IPs are never stored (tested).
+- Raw IPs are never stored in rate-limit counters (tested). Visitor analytics do store the IP (Phase 5, see below).
 - The client IP comes from Netlify's `x-nf-client-connection-ip`.
 
 ## Uploads (Netlify Blobs)
@@ -107,3 +107,14 @@ axe-core WCAG 2.1 A/AA scans run in e2e: home page (light and dark), a detail pa
 | Google's sign-in popup could not be exercised in the sandbox (no access to `apis.google.com`) | Verify on the first deploy |
 
 These controls reduce risk; they do not make the site invulnerable.
+
+## Visitor data and alerts (Phase 5)
+- **Personal data stored:** IP address, approximate location, device details and pages visited (`visitors`, `visits`). Disclosed on `/privacy`, linked from every footer. Retention is 180 days after the last visit (TTL indexes). The owner can erase a visitor (and all their visits) from CMS → Analytics; requests arrive through the contact form.
+- **No cookies, no third-party trackers.** The visitor ID is random (not a fingerprint) and lives in localStorage; clearing site data resets it.
+- **Referrers** keep host and path only; query strings (which can carry tokens or emails) are dropped. The site's own origin is never recorded as a referrer.
+- **Alert content is untrusted:** names, messages, user agents and referrers are HTML-escaped before Telegram's HTML mode (tested with injected tags). Notification links can only open `/cms` pages (service worker check).
+- **Alert flooding:** security alerts are throttled to one per kind per source per 30 minutes; visitor alerts need a real interaction, are never sent for bots or automated browsers, and default to once per visitor per day.
+- **Push tokens** are stored server-side only (keyed by their SHA-256) and never sent back to the browser; invalid tokens are deleted when FCM reports them.
+- **Admin endpoints added:** `/admin/visitors` (list, stats, detail, tag, erase with revocation check), `/admin/alerts` (+ `test`, `flush`), `/admin/push-devices`. All owner-only through `adminRoute`. `/internal/alerts` (digest) requires `CRON_SECRET` with a constant-time compare.
+- **CSP additions:** FCM endpoints (`fcmregistrations`, `firebaseinstallations`, `fcm.googleapis.com`) in `connect-src` only. The service worker is same-origin and served with `Cache-Control: no-cache`.
+

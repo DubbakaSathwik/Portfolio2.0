@@ -18,9 +18,15 @@ A0 Next.js Route Handlers on Netlify · B1 Netlify · C1 Atlas free (existing cl
 | 1: Backend | ☑ complete (2026-12-05): `docs/handoffs/PHASE-1.md` |
 | 2: Frontend (site + CMS UI) | ☑ complete (2026-12-05): `docs/handoffs/PHASE-2.md` |
 | 3: Integration | ◐ complete except live-service checks (blocked: keys): `docs/handoffs/PHASE-3.md` |
-| 4: Test, security, CI/CD, handoff | ☑ complete (2026-12-05): `docs/handoffs/PHASE-4.md`. **Ready to deploy; not deployed.** |
+| 4: Test, security, CI/CD, handoff | ☑ complete (2026-12-05): `docs/handoffs/PHASE-4.md`. |
+| 5: Analytics, alerts, installable CMS (owner request) | ☑ complete (2026-12-05): `docs/handoffs/PHASE-5.md`. **Ready to deploy; not deployed.** |
 
-## Latest verification (2026-12-05, end of Phase 4)
+## Latest verification (2026-12-05, end of Phase 5)
+- `tsc` 0 errors · ESLint 0 problems · Prettier clean · `npm run build` OK.
+- Vitest **153/153** (57 unit + 96 integration on real MongoDB 7 and the Auth emulator); coverage lines 91.4 % · statements 89.3 % · functions 93 % · branches 73.5 %.
+- Playwright **28/28** (functional + accessibility) on a production build; 0 console errors on the new pages.
+
+## Earlier verification (end of Phase 4)
 - `tsc` 0 errors · ESLint 0 problems · Prettier clean.
 - Vitest **99/99** (33 unit + 66 integration on real MongoDB 7 and the Auth emulator); coverage 89 % lines.
 - Playwright **23/23** (18 functional + 5 accessibility) on a production build; smoke test 12/12 (`npm run smoke`).
@@ -29,7 +35,7 @@ A0 Next.js Route Handlers on Netlify · B1 Netlify · C1 Atlas free (existing cl
 - Accessibility: axe-core WCAG 2.1 AA, 0 violations on 5 scanned pages.
 
 ## Migration status
-- `portfolio2_dev` (local Docker): 0001–0003 applied.
+- `portfolio2_dev` (local Docker): 0001–0004 applied.
 - `portfolio2_test`: rebuilt per test run.
 - `portfolio2_prod`: **not created**; no credentials yet.
 

@@ -46,6 +46,12 @@ const schema = z
     NEXT_PUBLIC_RECAPTCHA_PROVIDER: z.enum(['enterprise', 'v3']).default('enterprise'),
     /** Development only: App Check debug mode for localhost (true, or a registered debug token). */
     NEXT_PUBLIC_APPCHECK_DEBUG: opt,
+    /**
+     * Phone notifications (installed CMS): Firebase console → Project settings → Cloud Messaging →
+     * Web Push certificates → key pair (public, built into the CMS), and the project's sender ID.
+     */
+    NEXT_PUBLIC_FIREBASE_VAPID_KEY: opt,
+    NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: opt,
   })
   .superRefine((e, ctx) => {
     if (e.APP_ENV === 'production') {

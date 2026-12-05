@@ -4,6 +4,7 @@
  * variant; per the handoff, events, creative pieces, certificates and articles use the same layout
  * with their own labels.
  */
+import { trackVisit } from '@/components/site/visit';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { Detail } from '@/lib/site/view';
@@ -87,18 +88,7 @@ export function DetailPage({
     }, 3600);
     return () => clearInterval(iv);
   }, [ns]);
-  useEffect(() => {
-    try {
-      void fetch('/api/v1/analytics/hit', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ path, unique: false }),
-        keepalive: true,
-      }).catch(() => {});
-    } catch {
-      /* ignore */
-    }
-  }, [path]);
+  useEffect(() => trackVisit(path), [path]);
 
   const share = async () => {
     try {
@@ -475,7 +465,9 @@ export function DetailPage({
         </main>
         <footer className="pp-foot">
           <div className="pp-wrap">
-            <span>{copy}</span>
+            <span>
+              {copy} · <Link href="/privacy">Privacy</Link>
+            </span>
             <Link href="/">Back to the portfolio</Link>
           </div>
         </footer>

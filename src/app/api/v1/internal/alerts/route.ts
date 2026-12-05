@@ -1,0 +1,18 @@
+import { timingSafeEqual } from 'node:crypto';
+import { ApiError, json, route } from '@/server/http/errors';
+import { flushDigest } from '@/server/services/alerts';
+
+export const dynamic = 'force-dynamic';
+
+function authorized(req: Request): boolean {
+  const secret = process.env.CRON_SECRET ?? '';
+  const got = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/, '');
+  if (secret.length < 32 || got.length !== secret.length) return false;
+  return timingSafeEqual(Buffer.from(got), Buffer.from(secret));
+}
+
+/** Called by the alert-digest scheduled function: sends an overdue Telegram digest. */
+export const POST = route('internal.alerts', async (req) => {
+  if (!authorized(req)) throw new ApiError('UNAUTHENTICATED', 'Not allowed.');
+  return json(await flushDigest(false));
+});

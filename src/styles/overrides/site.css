@@ -183,3 +183,10 @@
   font-size: 12px;
   margin-top: 8px;
 }
+
+/* Footer privacy link */
+.scr-main .footer .bottom a.foot-privacy {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

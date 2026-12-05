@@ -21,6 +21,15 @@ export async function rateLimit(req: Request, name: keyof typeof LIMITS, subject
   const r = await rateLimits.consume(`${name}:${subject ?? ipKey(req)}`, max, windowSec);
   if (!r.ok) {
     log.warn('ratelimit.hit', { route: name });
+    if (name === 'contact' || name === 'analytics') {
+      const { securityEvent } = await import('./alerts');
+      await securityEvent(
+        req,
+        `ratelimit-${name}`,
+        name === 'contact' ? 'Contact form flooding' : 'Visit beacon flooding',
+        `More than ${max} requests in ${Math.round(windowSec / 60)} min from one address; extra requests are refused`,
+      );
+    }
     throw new ApiError('RATE_LIMITED', 'Too many requests. Please wait a moment and try again.', undefined, {
       'retry-after': String(r.retryAfter),
     });

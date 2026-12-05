@@ -3,6 +3,7 @@
  * The 12 page sections, ported from design/handoff/design-source/Main.dc.html (same markup and
  * class names, so the design CSS applies unchanged) and bound to published content.
  */
+import Link from 'next/link';
 import { Fragment, useMemo, useState } from 'react';
 import type { SiteContent } from '@/lib/content/schema';
 import type { SiteView } from '@/lib/site/view';
@@ -1541,7 +1542,12 @@ export function Footer({ s, nav, onReplay }: { s: S; nav: SiteView['nav']; onRep
           </div>
         </div>
         <div className="bottom">
-          <span>{f.copy}</span>
+          <span>
+            {f.copy} ·{' '}
+            <Link className="foot-privacy" href="/privacy">
+              Privacy
+            </Link>
+          </span>
           <span>{f.credit}</span>
         </div>
       </div>
