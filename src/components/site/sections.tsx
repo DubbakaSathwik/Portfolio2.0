@@ -1309,7 +1309,7 @@ export function Resume({ s, v }: { s: S; v: SiteView }) {
                     </span>
                     <span>
                       <strong>{x.title}</strong>
-                      <small>{x.note || x.fileName || 'PDF coming soon'}</small>
+                      <small>{x.note || x.fileName || 'Available on request'}</small>
                     </span>
                   </button>
                 ))}

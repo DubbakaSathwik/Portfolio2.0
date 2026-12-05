@@ -360,7 +360,18 @@ export function DetailModal({
                       <div className="md-ph">
                         <b>{d.word}</b>
                         {!d.shots[k] && (
-                          <small>{d.kind === 'blog' ? 'Article' : 'Screenshot coming soon'}</small>
+                          <small>
+                            {
+                              {
+                                proj: 'Project',
+                                cre: 'Creative work',
+                                jour: 'Milestone',
+                                ev: 'Event',
+                                cert: 'Certificate',
+                                blog: 'Article',
+                              }[d.kind]
+                            }
+                          </small>
                         )}
                       </div>
                       {d.shots[k] && (

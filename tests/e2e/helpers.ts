@@ -24,3 +24,25 @@ export async function signIn(page: Page, email: string, admin = true) {
   }
   await expect(page.locator('.c-hello')).toBeVisible();
 }
+
+/**
+ * Clears rate-limit counters in the database the app under test uses (local dev or the CI
+ * service), so repeated runs do not hit the 5-per-hour contact limit. Refuses production.
+ */
+export async function resetRateLimits() {
+  const nextEnv = await import('@next/env');
+  (nextEnv.loadEnvConfig ?? nextEnv.default.loadEnvConfig)(process.cwd());
+  const uri = process.env.MONGODB_URI;
+  const db = process.env.MONGODB_DB ?? '';
+  if (!uri || db.includes('prod')) throw new Error('e2e refuses to touch a production database');
+  const { MongoClient } = await import('mongodb');
+  const c = new MongoClient(uri);
+  try {
+    await c.db(db).collection('rate_limits').deleteMany({});
+  } finally {
+    await c.close();
+  }
+}
+
+export const skipLoader = (page: Page) =>
+  page.addInitScript(() => sessionStorage.setItem('ds-loader-seen', '1'));

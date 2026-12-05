@@ -257,7 +257,18 @@ export function DetailPage({
                     ) : (
                       <>
                         <b>{word}</b>
-                        <small>{d.kind === 'blog' ? 'Article' : 'Screenshot coming soon'}</small>
+                        <small>
+                          {
+                            {
+                              proj: 'Project',
+                              cre: 'Creative work',
+                              jour: 'Milestone',
+                              ev: 'Event',
+                              cert: 'Certificate',
+                              blog: 'Article',
+                            }[d.kind]
+                          }
+                        </small>
                       </>
                     )}
                   </div>
