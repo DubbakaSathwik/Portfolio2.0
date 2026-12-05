@@ -28,8 +28,8 @@ import { BotOverlay } from '@/bot/BotOverlay';
 
 /**
  * Runs while the HTML is parsed (before first paint): applies the visitor's saved theme and hides
- * the loader for repeat visits / reduced motion, so neither flashes. Its SHA-256 is allowed by the
- * Content-Security-Policy (src/lib/security/csp.ts), so it must stay byte-identical.
+ * the loader for repeat visits / reduced motion, so neither flashes. Inline scripts are allowed by
+ * the Content-Security-Policy; see src/lib/security/csp.ts for why.
  */
 export const PRE_PAINT = `(function(){try{var p=document.currentScript.parentElement,t=localStorage.getItem('${THEME_KEY}');if(t==='dark')p.classList.add('dark');else if(t==='light')p.classList.remove('dark');if(sessionStorage.getItem('${LOADER_KEY}')||matchMedia('(prefers-reduced-motion: reduce)').matches)p.classList.add('ld-skip')}catch(e){}})();`;
 

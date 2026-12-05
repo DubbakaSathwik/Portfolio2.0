@@ -1,11 +1,9 @@
 import type { NextConfig } from 'next';
+import { buildCsp } from './src/lib/security/csp';
 
-/**
- * Baseline security headers for every response (REQ-205). The full Content-Security-Policy is
- * added in Phase 2, once the page's real script/style/frame sources (Firebase sign-in, Turnstile,
- * fonts) are wired, so it can be tested rather than guessed.
- */
+/** Security headers for every response (REQ-205); the CSP is explained in src/lib/security/csp.ts. */
 const securityHeaders = [
+  { key: 'Content-Security-Policy', value: buildCsp(process.env, process.env.NODE_ENV === 'development') },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
