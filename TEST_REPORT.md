@@ -6,6 +6,10 @@
 - **Firebase Auth emulator** (`firebase-tools@15.38.1`, project `demo-portfolio`). Tokens are real emulator-signed ID tokens.
 - Third-party HTTP (Resend, Telegram, Turnstile, Gemini) is stubbed at the `fetch` boundary. This proves our request and response handling, **not** connectivity to those services.
 
+## After Phase 5 (2026-12-05): usage panel, photo order, popup arrows
+- Vitest **156 / 156** (`tests/integration/usage.test.ts`: counters count only accepted sends, India-time month, the report's database/files/month/history, owner-only).
+- Playwright **30 / 30** (new: popup previous/next with wrap-around; Media cover, ‹ › and drag-and-drop order).
+
 ## Phase 5 (2026-12-05): analytics, alerts, installable CMS
 | Command | Result |
 |---|---|

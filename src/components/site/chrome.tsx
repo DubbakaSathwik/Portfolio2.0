@@ -273,6 +273,7 @@ export function DetailModal({
     setShotState((st) => ({ for: index, n: typeof f === 'function' ? f(st.for === index ? st.n : 0) : f }));
   const hold = useRef(false);
   const t0 = useRef(0);
+  const swipe = useRef<number | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const si = shot % nShot;
@@ -346,7 +347,18 @@ export function DetailModal({
           >
             <span className="md-orb" />
             <span className="md-grid" />
-            <div className="md-shots">
+            <div
+              className="md-shots"
+              onTouchStart={(e) => (swipe.current = e.touches[0]?.clientX ?? null)}
+              onTouchEnd={(e) => {
+                const x0 = swipe.current;
+                swipe.current = null;
+                const x1 = e.changedTouches[0]?.clientX;
+                if (x0 === null || x1 === undefined || nShot < 2 || Math.abs(x1 - x0) < 40) return;
+                setShot(x1 < x0 ? si + 1 : si - 1 + nShot);
+                t0.current = Date.now();
+              }}
+            >
               <div className="md-track" style={{ transform: `translateX(${-si * 100}%)` }}>
                 {Array.from({ length: nShot }, (_, k) => (
                   <div key={k} className="md-shot">
@@ -388,6 +400,61 @@ export function DetailModal({
               </div>
             </div>
             <span className="md-kick">{d.kicker}</span>
+            {nShot > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="md-snav l"
+                  aria-label="Previous image"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShot(si - 1 + nShot);
+                    t0.current = Date.now();
+                  }}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  className="md-snav r"
+                  aria-label="Next image"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShot(si + 1);
+                    t0.current = Date.now();
+                  }}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+                <span className="md-shotpos" aria-live="polite">
+                  {si + 1} / {nShot}
+                </span>
+              </>
+            )}
             {nShot > 1 && (
               <div className="md-dots">
                 {Array.from({ length: nShot }, (_, k) => (

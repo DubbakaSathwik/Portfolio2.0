@@ -190,3 +190,59 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Popup image navigation (owner request): previous / next and position, like the detail page */
+.scr-main .md-snav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(17, 26, 33, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.scr-main .md-snav:hover,
+.scr-main .md-snav:focus-visible {
+  background: #ff9b51;
+  color: #25343f;
+}
+.scr-main .md-snav.l {
+  left: 14px;
+}
+.scr-main .md-snav.r {
+  right: 14px;
+}
+.scr-main .md-shotpos {
+  position: absolute;
+  right: 14px;
+  bottom: 16px; /* top right holds the close button */
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(17, 26, 33, 0.55);
+  color: #fff;
+  font: 500 12px var(--mono, monospace);
+}
+@media (max-width: 640px) {
+  .scr-main .md-snav {
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+  }
+  .scr-main .md-snav.l {
+    left: 8px;
+  }
+  .scr-main .md-snav.r {
+    right: 8px;
+  }
+}

@@ -163,39 +163,11 @@ export function MediaPage() {
                     />
                   </label>
                 </div>
-                <div className="c-shots">
-                  {shots.map((u, j) => (
-                    <div key={u + j} className="c-shot" style={{ backgroundImage: `url("${u}")` }}>
-                      {j > 0 && (
-                        <button
-                          type="button"
-                          className="c-ib sm"
-                          style={{ left: 6, right: 'auto' }}
-                          onClick={() =>
-                            setShots(tab, it.id, title, (s) => [s[j]!, ...s.filter((_, k) => k !== j)])
-                          }
-                          aria-label={`Make screenshot ${j + 1} the cover`}
-                          title="Make this the cover"
-                        >
-                          ★
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="c-ib sm"
-                        onClick={() => setShots(tab, it.id, title, (s) => s.filter((_, k) => k !== j))}
-                        aria-label={`Remove screenshot ${j + 1}`}
-                      >
-                        <X />
-                      </button>
-                    </div>
-                  ))}
-                  {!shots.length && (
-                    <div className="c-shot empty">
-                      <span>16:9 screenshots</span>
-                    </div>
-                  )}
-                </div>
+                <ShotList
+                  shots={shots}
+                  title={title}
+                  change={(fn, what) => setShots(tab, it.id, `${title} · ${what}`, fn)}
+                />
               </div>
             );
           })}
@@ -241,6 +213,128 @@ export function MediaPage() {
             })}
           </div>
         </div>
+      )}
+    </>
+  );
+}
+
+/** Moves item `from` to position `to`. */
+export const moveItem = <T,>(list: T[], from: number, to: number): T[] => {
+  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;
+  const next = [...list];
+  const [x] = next.splice(from, 1);
+  next.splice(to, 0, x!);
+  return next;
+};
+
+/**
+ * An item's screenshots in the order visitors see them. The first one is the cover (cards,
+ * popups, link previews). Reorder by dragging (computer) or with the arrow buttons (any device).
+ */
+function ShotList({
+  shots,
+  title,
+  change,
+}: {
+  shots: string[];
+  title: string;
+  change: (fn: (s: string[]) => string[], what: string) => void;
+}) {
+  const [drag, setDrag] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
+  if (!shots.length)
+    return (
+      <div className="c-shots">
+        <div className="c-shot empty">
+          <span>16:9 screenshots</span>
+        </div>
+      </div>
+    );
+  return (
+    <>
+      <div className="c-shots">
+        {shots.map((u, j) => (
+          <div
+            key={u + j}
+            className={
+              'c-shot' +
+              (j === 0 ? ' cover' : '') +
+              (drag === j ? ' drag' : '') +
+              (over === j && drag !== j ? ' over' : '')
+            }
+            style={{ backgroundImage: `url("${u}")` }}
+            draggable
+            onDragStart={(e) => {
+              setDrag(j);
+              e.dataTransfer.effectAllowed = 'move';
+            }}
+            onDragOver={(e) => {
+              if (drag === null) return;
+              e.preventDefault();
+              setOver(j);
+            }}
+            onDragLeave={() => setOver((o) => (o === j ? null : o))}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (drag !== null && drag !== j) change((s) => moveItem(s, drag, j), 'photo order');
+              setDrag(null);
+              setOver(null);
+            }}
+            onDragEnd={() => {
+              setDrag(null);
+              setOver(null);
+            }}
+          >
+            <span className={'c-shot-n' + (j === 0 ? ' cover' : '')}>{j === 0 ? '★ Cover' : j + 1}</span>
+            {j > 0 && (
+              <button
+                type="button"
+                className="c-ib sm c-shot-star"
+                onClick={() => change((s) => moveItem(s, j, 0), 'cover')}
+                aria-label={`Make photo ${j + 1} of ${title} the cover`}
+                title="Make this the cover"
+              >
+                ★
+              </button>
+            )}
+            <button
+              type="button"
+              className="c-ib sm"
+              onClick={() => change((s) => s.filter((_, k) => k !== j), 'photo removed')}
+              aria-label={`Remove photo ${j + 1} of ${title}`}
+            >
+              <X />
+            </button>
+            {shots.length > 1 && (
+              <span className="c-shot-mv">
+                <button
+                  type="button"
+                  disabled={j === 0}
+                  onClick={() => change((s) => moveItem(s, j, j - 1), 'photo order')}
+                  aria-label={`Move photo ${j + 1} of ${title} earlier`}
+                  title="Move earlier"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  disabled={j === shots.length - 1}
+                  onClick={() => change((s) => moveItem(s, j, j + 1), 'photo order')}
+                  aria-label={`Move photo ${j + 1} of ${title} later`}
+                  title="Move later"
+                >
+                  ›
+                </button>
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+      {shots.length > 1 && (
+        <p className="c-mut sm c-shot-tip">
+          The ★ Cover photo is shown first on cards and popups. Drag photos, or use ‹ ›, to set the order
+          visitors see.
+        </p>
       )}
     </>
   );
