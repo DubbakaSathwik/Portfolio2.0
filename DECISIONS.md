@@ -77,3 +77,14 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Press** hides itself while it has no items; the design's bracketed placeholders are never shown to visitors.
 - **Certificates and Blog** use the same "View all" toggle the design gave Projects, instead of placeholder pagination.
 - **Wilder engine:** the design's 132 KB bot engine is kept as a vendored JavaScript module (`src/bot/engine.js`) with a TypeScript declaration file, instead of a manual rewrite. A rewrite would risk changing its tuned behaviour. It is linted, and its content (tour, FAQ, lines, resumes, skills evidence, section settings) is supplied from the CMS. The design's debug-only menu items (test recovery, demo speed) are removed.
+- **CMS built on the real API in Phase 2** (not on local demo state first). There is no demo data layer to remove later; Phase 3 becomes live-service verification plus end-to-end tests.
+- **Content-Security-Policy** (`src/lib/security/csp.ts`): public pages are static/ISR, so a visit costs no Netlify function time. Next.js inlines per-page bootstrap scripts that hashes cannot cover, and a nonce would force every visit to render on demand. So `script-src` allows inline scripts plus only Turnstile and Google sign-in. Everything else is locked down: `object-src 'none'`, `frame-ancestors 'none'`, `base-uri`/`form-action 'self'`, and limited connect/frame sources. XSS defence rests on never rendering content as HTML (REQ-005). Revisit if Next.js ships hash support for its inline scripts.
+- **Emulator-only sign-in form** on the CMS lock screen. Google's popup needs `apis.google.com`, which sandboxes and CI cannot reach. When `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` is set, the lock screen also offers an email form that signs in to the Auth emulator with an unsigned Google credential. Production refuses that variable (env.ts), so the form cannot exist there.
+- **"Discard all"** (Publish page) got a real endpoint, `POST /api/v1/admin/content/discard`: the draft becomes the published content again, after saving a restore point.
+- **Design controls without behaviour were made honest, not faked:**
+  - "Show on phones" for Wilder is shown disabled with the reason (the bot is wide-screen only by design);
+  - "Change theme only when a visitor asks" became "Let visitors switch the theme from his menu" and now controls that menu item;
+  - the per-page "Show on Google" switch is not shown (the content model has no per-item noindex);
+  - the backup "include" toggles and the "automatic backup frequency" selector are replaced by what the server actually does (one full backup format; weekly on Mondays);
+  - the AI provider picker became a status line (Gemini, configured on the server).
+- **Telegram "failed delivery" alert** is now sent when the email copy of a contact message fails (the setting existed but had no code path).

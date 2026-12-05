@@ -76,3 +76,27 @@
 ## Not yet run / limitations
 - **Real external services** (Atlas cluster, the Firebase project, Resend, Telegram, Gemini, Turnstile, Netlify Blobs) have not been tested; no credentials have been supplied yet.
 - **Not in this phase:** browser end-to-end tests and visual comparison (Phases 2–4), and CI on GitHub (Phase 4; not yet run).
+
+## Phase 2 results (2026-12-05)
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ 0 errors |
+| `npx eslint .` | ✅ 0 problems (React Compiler rules on; no suppressions added) |
+| `npx prettier --check .` | ✅ clean (the vendored bot engine is excluded on purpose) |
+| `npx vitest run --coverage` | ✅ **99 / 99**: unit 33, integration 66. Lines 89.2 % · Statements 86.7 % · Functions 91.5 % · Branches 68.7 % (thresholds 85 / 82 / 85 / 68) |
+| `npx playwright test` | ✅ **2 / 2** on a production build + real MongoDB + Auth emulator: a non-owner is refused; edit → autosave → publish → visible on `/` without a redeploy |
+| `npm run build` | ✅ |
+| `npm audit` | ✅ 0 vulnerabilities |
+
+**Visual review** against `design/handoff/screenshots`, using `scripts/dev/shots.mjs` (site) and `scripts/dev/cms-shots.mjs` (CMS):
+- public site at 1440 / 834 / 390, plus the project page, popup, 404 and the Wilder bot;
+- CMS at 1440 and 390: every page, including the lock screen and the new System check page.
+- All runs report **0 console errors and 0 CSP violations**.
+
+Differences from the design are intentional and listed in `docs/handoffs/PHASE-2.md` (F).
+
+**Bugs found and fixed in this phase:**
+- a stale "discard" request left a stray restore point;
+- the "failed delivery" Telegram alert had no code path;
+- the CMS sidebar was widened by a long account email;
+- the System check reported the emulator's missing web config as a production problem.
