@@ -323,6 +323,7 @@ export class WBot extends WBotBase {
     this.begin('wake');
     this.nextFree = Date.now() + this.freeGap();
     this.react('wave', 'happy', wakeLine(a) || 'Oh, hi!', 2400);
+    this.walkBack(2600);
   }
   wakeUp() {
     this.begin('wake', { keepBed: true });
@@ -339,6 +340,18 @@ export class WBot extends WBotBase {
   endAct() {
     this.begin('idle');
     this.nextFree = Date.now() + this.freeGap();
+    this.walkBack();
+  }
+  // After any activity (coffee, game, coding, party…) he walks back to his usual spot.
+  walkBack(wait) {
+    const st = this.state, p = st.pos || PARK;
+    if (st.gone || st.home !== 'out' || st.mode !== 'free') return;
+    if (Math.abs(p.x - PARK.x) + Math.abs(p.y - PARK.y) <= 8) return;
+    this.later(() => {
+      const s2 = this.state;
+      if (s2.act || s2.gone || s2.home !== 'out' || s2.mode !== 'free') return;
+      this.moveTo(PARK, null);
+    }, wait || 700);
   }
   runAct(name) {
     const keepVr = name === 'sleep' && !!this.state.vrDark;
@@ -1182,7 +1195,14 @@ export class WBot extends WBotBase {
     const isGuide = (mode === 'intro' || mode === 'tour') && !st.walk && st.text.length > 0;
     const isQuip = !isGuide && !!st.quip && mode !== 'chat' && !st.gone;
     const bubLeft = st.pos.x > 620;
-    const bub = { x: bubLeft ? st.pos.x - (isGuide ? 338 : 250) : st.pos.x + 128, y: Math.max(76, Math.min(780, st.pos.y - (isGuide ? 110 : 40))) };
+    // Above his head (owner request): beside him it covered the text being read. Near the top of
+    // the stage there is no room above, so it goes beside him as before.
+    const bw = isGuide ? 320 : 250, headX = st.pos.x + Math.round(78 * S), headY = st.pos.y - 10;
+    const room = headY > (isGuide ? 300 : 150);
+    const bx = Math.max(8, Math.min(1432 - bw, headX - bw / 2));
+    const bub = room
+      ? { x: bx, y: headY, up: true, ax: Math.max(18, Math.min(bw - 18, headX - bx)) }
+      : { x: bubLeft ? st.pos.x - (isGuide ? 338 : 250) : st.pos.x + 128, y: Math.max(76, Math.min(780, st.pos.y - (isGuide ? 110 : 40))), up: false, ax: 0 };
     let acts = [];
     if (mode === 'intro' && !typing) acts = [
       TOUR.length ? { label: 'Yes, show me', cls: 'sb acc', run: () => this.startTour() } : null,
@@ -1257,7 +1277,7 @@ export class WBot extends WBotBase {
         const s1 = this.state;
         if (s1.mode === 'free' && s1.home === 'out' && !s1.gone) { this.emote('surprised', 1500); this.quip(d ? 'Who turned off the lights?! 😱' : 'Ahh, so bright! ☀️', 2000); }
       },
-      bubCls: 'bub ' + (bubLeft ? 'l' : 'r') + (isQuip ? ' q' : '') + (isGuide || isQuip ? '' : ' hide'), bub,
+      bubCls: 'bub ' + (bub.up ? 'up' : bubLeft ? 'l' : 'r') + (isQuip ? ' q' : '') + (isGuide || isQuip ? '' : ' hide'), bub,
       stepLabel: mode === 'tour' ? 'Tour ' + (st.step + 1) + ' / ' + TOUR.length : 'Guide',
       typed: isGuide ? st.text.slice(0, st.chars) : st.quip, typing: isGuide && typing,
       acts, inTour: mode === 'tour',

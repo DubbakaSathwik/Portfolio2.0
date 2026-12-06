@@ -246,3 +246,70 @@
     right: 8px;
   }
 }
+
+/* Popup photos fit inside their frame (owner request): the whole image is shown, never cropped;
+   a soft blurred copy fills any space beside it. */
+.scr-main .md-img {
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--img) center / contain no-repeat;
+}
+.scr-main .md-img::before {
+  content: '';
+  position: absolute;
+  inset: -30px;
+  z-index: -1;
+  background: var(--img) center / cover no-repeat;
+  filter: blur(26px) brightness(0.55) saturate(1.2);
+}
+
+/* GitHub card: rows and the "Recent commits" tab are real links (owner request) */
+.scr-main a.gh-row {
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.scr-main a.gh-row:hover,
+.scr-main a.gh-row:focus-visible {
+  background: rgba(255, 155, 81, 0.1);
+}
+.scr-main a.gh-row:hover .t {
+  color: #ffb57e;
+}
+.scr-main a.gh-tab {
+  color: inherit;
+  text-decoration: none;
+}
+.scr-main a.gh-tab:hover {
+  color: #ffb57e;
+}
+
+/* Streak bands: background layer sized by fx.ts (see there) instead of inset:-145% */
+.scr-main .streak-bg {
+  overflow: hidden;
+  contain: strict;
+}
+.scr-main .streak[data-sd] .streak-bg::before {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: var(--sd);
+  height: var(--sd);
+  margin: calc(var(--sd) / -2) 0 0 calc(var(--sd) / -2);
+  will-change: background-position;
+}
+
+/* Wilder's speech bubble sits above his head (owner request); the tail points down at him */
+.scr-main .wbx .bub.up {
+  translate: 0 -100%;
+}
+.scr-main .wbx .bub.q.up {
+  width: 250px;
+  max-width: 250px;
+  text-align: center;
+}
+.scr-main .wbx .bub.up::before {
+  bottom: -8px;
+  left: calc(var(--ax, 50%) - 7px);
+  transform: rotate(-45deg);
+}

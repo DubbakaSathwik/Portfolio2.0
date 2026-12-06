@@ -119,3 +119,14 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Photo order:** the first photo of an item is its cover (cards, popups, link previews). CMS → Media marks it "★ Cover"; any photo can be made the cover, moved with ‹ › buttons, or dragged into place.
 - **Popup photo navigation:** previous/next buttons, an "n / total" counter and swipe on phones, like the project page. The arrow keys still move between items.
 
+## 2026-12-05: website polish (owner requests, pull request A)
+- **Card sections turn pages like a 3D cube** instead of growing (`src/components/site/cube.tsx`): Projects, Creative, Certificates 6 per page; Events, Leadership, Press and Blog 3 per page; 3 per page on phones. Arrows, dots and swipe; a filter returns to page 1; short rows are centred. "View all" buttons are gone.
+- **Reveals:** the design's tilt rule replaced the reveal transitions, so cards popped in; both are combined now. Cards rise out of depth with a light sweep; the page enters in a staggered rise as the loader lifts (or on load when the loader is skipped). Reduced motion turns all of it off.
+- **Journey:** cards are blurred until the reading line reaches them, then clear line by line (only when the reading line runs, so cards are never hidden without it).
+- **Theme switch in stages:** 2–3 pieces, then about half, then the whole page, each faster. Colours swap instantly per piece with a short glow, because cross-fading text and background colours makes text unreadable half way.
+- **Contact/Press flicker:** their animated background layer was about 24 M pixels (inset −145 % and rotated), too big for the GPU, so Chrome showed white/black tiles. It is now sized to just cover the section and paused off screen.
+- **Highlights:** light-mode orange raised from `#9A4A12` to `#B84A06` (still 4.5:1 on the page background) with a soft marker underneath; brighter in dark mode.
+- **Popup photos** are shown whole (contain) with a blurred copy behind, never cropped.
+- **GitHub card:** each row links to its repository; "Recent commits" opens the GitHub profile from Contact → links.
+- **Wilder:** speech bubble above his head (beside him only near the top of the stage); he walks back to his spot after every activity; the VR party turns the site dark and back; the party has beams, a disco ball, floor spots and a soft strobe (no strobe under reduced motion).
+

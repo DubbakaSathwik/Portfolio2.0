@@ -6,6 +6,9 @@ import { MainPage } from '@/components/site/MainPage';
 import { getPublishedContent } from '@/server/services/content';
 import '@/styles/design/main.css';
 import '@/styles/overrides/site.css';
+import '@/styles/overrides/cube.css';
+import '@/styles/overrides/fx.css';
+import '@/styles/overrides/party.css';
 
 export const revalidate = 3600;
 

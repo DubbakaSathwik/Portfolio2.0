@@ -1,0 +1,190 @@
+/* Card pages that turn like a 3D cube (src/components/site/cube.tsx). */
+.scr-main .cube-view {
+  display: grid;
+  perspective: 1800px;
+  overflow: clip;
+  overflow-clip-margin: 48px;
+  padding: 6px 0 12px;
+}
+.scr-main .cube-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* short rows sit in the middle */
+  align-items: stretch;
+  gap: 24px;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+.scr-main .cube-cell {
+  display: flex;
+  flex: 0 0 calc((100% - (var(--cols, 3) - 1) * 24px) / var(--cols, 3));
+  min-width: 0;
+}
+.scr-main .cube-cell > * {
+  flex: 1;
+  min-width: 0;
+}
+.scr-main .cube-out-l {
+  transform-origin: 100% 50%;
+  animation: cubeOutL 0.85s both cubic-bezier(0.55, 0, 0.35, 1);
+  pointer-events: none;
+}
+.scr-main .cube-in-l {
+  transform-origin: 0% 50%;
+  animation: cubeInL 0.85s both cubic-bezier(0.55, 0, 0.35, 1);
+}
+.scr-main .cube-out-r {
+  transform-origin: 0% 50%;
+  animation: cubeOutR 0.85s both cubic-bezier(0.55, 0, 0.35, 1);
+  pointer-events: none;
+}
+.scr-main .cube-in-r {
+  transform-origin: 100% 50%;
+  animation: cubeInR 0.85s both cubic-bezier(0.55, 0, 0.35, 1);
+}
+/* cards on the incoming face settle one after another */
+.scr-main .cube-in-l .cube-cell,
+.scr-main .cube-in-r .cube-cell {
+  animation: cubeCell 0.9s both cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-delay: calc(0.25s + var(--ci, 0) * 60ms);
+}
+@keyframes cubeOutL {
+  50% {
+    transform: translateX(-50%) translateZ(-260px) rotateY(-45deg);
+    filter: brightness(0.85);
+  }
+  100% {
+    transform: translateX(-100%) rotateY(-90deg);
+    opacity: 0.2;
+    filter: brightness(0.6);
+  }
+}
+@keyframes cubeInL {
+  0% {
+    transform: translateX(100%) rotateY(90deg);
+    opacity: 0.2;
+    filter: brightness(0.6);
+  }
+  50% {
+    transform: translateX(50%) translateZ(-260px) rotateY(45deg);
+    filter: brightness(0.85);
+  }
+}
+@keyframes cubeOutR {
+  50% {
+    transform: translateX(50%) translateZ(-260px) rotateY(45deg);
+    filter: brightness(0.85);
+  }
+  100% {
+    transform: translateX(100%) rotateY(90deg);
+    opacity: 0.2;
+    filter: brightness(0.6);
+  }
+}
+@keyframes cubeInR {
+  0% {
+    transform: translateX(-100%) rotateY(-90deg);
+    opacity: 0.2;
+    filter: brightness(0.6);
+  }
+  50% {
+    transform: translateX(-50%) translateZ(-260px) rotateY(-45deg);
+    filter: brightness(0.85);
+  }
+}
+@keyframes cubeCell {
+  from {
+    translate: 0 18px;
+    scale: 0.96;
+  }
+}
+
+.scr-main .cube-nav {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+.scr-main .cube-status {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.scr-main .cube-arrow {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s;
+}
+.scr-main .cube-arrow:hover,
+.scr-main .cube-arrow:focus-visible {
+  background: #ff9b51;
+  color: #25343f;
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 10px 24px rgba(255, 155, 81, 0.35);
+}
+.scr-main .cube-arrow:active {
+  transform: scale(0.92);
+}
+.scr-main .cube-dots {
+  display: flex;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+}
+.scr-main .cube-dots button {
+  width: 22px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.scr-main .cube-dots i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--line);
+  transition:
+    width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.3s;
+}
+.scr-main .cube-dots .on i {
+  width: 24px;
+  background: #ff9b51;
+}
+/* dark bands (press) */
+.scr-main .streak .cube-arrow,
+.scr-main .streak .cube-dots {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(191, 201, 209, 0.3);
+  color: #eaefef;
+}
+.scr-main .streak .cube-status {
+  color: #bfc9d1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scr-main .cube-face,
+  .scr-main .cube-cell {
+    animation: none !important;
+  }
+}

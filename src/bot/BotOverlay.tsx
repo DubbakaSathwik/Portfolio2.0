@@ -110,7 +110,8 @@ function Wilder({ bot, nav, dark, setDark, content, resumes }: Props) {
 
     // Only Wilder's explicit "lights off" request changes the site theme, and it is undone afterwards.
     const syncDark = () => {
-      const want = !!w.state.userDark;
+      // the VR party also turns the site dark (and back afterwards): it never runs in light mode
+      const want = !!w.state.userDark || !!w.state.vrDark;
       if (want === lastD) return;
       lastD = want;
       const cur = live.current.dark;
@@ -234,8 +235,17 @@ function Wilder({ bot, nav, dark, setDark, content, resumes }: Props) {
           <i></i>
           <i></i>
           <i></i>
+          <i></i>
           <b></b>
           <b></b>
+          <b></b>
+          <b></b>
+          <b></b>
+          <span className="pl-ball">
+            <span className="pl-spots" />
+          </span>
+          <span className="pl-floor" />
+          <span className="pl-strobe" />
         </div>
 
         <div
@@ -1043,7 +1053,13 @@ function Wilder({ bot, nav, dark, setDark, content, resumes }: Props) {
           </span>
         </div>
 
-        <div className={w.bubCls} style={{ transform: `translate(${w.bub.x}px, ${w.bub.y}px)` }}>
+        <div
+          className={w.bubCls}
+          style={{
+            transform: `translate(${w.bub.x}px, ${w.bub.y}px)`,
+            ['--ax' as string]: `${w.bub.ax ?? 0}px`,
+          }}
+        >
           <div className="who">
             <span>Wilder</span>
             <span>{w.stepLabel}</span>

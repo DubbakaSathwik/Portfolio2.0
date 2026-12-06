@@ -1,4 +1,99 @@
 /**
+ * Light ⇄ dark switch in stages (owner request 2026-12-05): 2–3 big elements change first, then
+ * about half of what is on screen, then the whole page, each step faster than the one before.
+ * `commit` applies the real theme at the end. Reduced motion: instant.
+ */
+let shifting = false;
+/**
+ * Chrome keeps the old colours of gradient-clipped text (the hero name) until something visibly
+ * changes, so the gradient is dropped for two frames and put back.
+ */
+const repaintText = (el: HTMLElement) => {
+  const hs = [...el.querySelectorAll<HTMLElement>('h1')];
+  hs.forEach((h) => (h.style.backgroundImage = 'none'));
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => hs.forEach((h) => h.style.removeProperty('background-image'))),
+  );
+};
+export function themeShift(root: HTMLElement | null, toDark: boolean, commit: () => void): void {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!root || reduce || shifting) {
+    commit();
+    return;
+  }
+  shifting = true;
+  const cls = toDark ? 'dark' : 'ds-lt';
+  const vis = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+  };
+  const big = [
+    ...root.querySelectorAll<HTMLElement>(
+      '.hdr, .hero2 .row > div, .cube-cell > *, .t-card, .gh-wrap, .form-panel, .story2 > .box, .pf2, .skill-cat',
+    ),
+  ].filter(vis);
+  const small = [
+    ...root.querySelectorAll<HTMLElement>('.csh, .filters, .channel, .wheel, .cube-nav, .pf-f, .hs-c, .ldr'),
+  ].filter(vis);
+  const shuffle = <T>(a: T[]) =>
+    a
+      .map((x) => [Math.random(), x] as const)
+      .sort((x, y) => x[0] - y[0])
+      .map((x) => x[1]);
+  const touched: HTMLElement[] = [];
+  const turn = (els: HTMLElement[], ms: number) =>
+    els.forEach((el) => {
+      if (el.classList.contains(cls)) return;
+      el.style.setProperty('--dsd', ms + 'ms');
+      el.classList.add(cls, 'ds-shift');
+      touched.push(el);
+      repaintText(el);
+    });
+  // .site keeps a constant React className, so classes added here survive the re-render
+  const site = root.querySelector<HTMLElement>('.site');
+  // 1) a few big pieces, slowly
+  turn(shuffle(big).slice(0, Math.min(3, Math.max(2, Math.ceil(big.length / 3)))), 700);
+  // 2) about half of everything on screen, faster
+  setTimeout(() => {
+    const rest = shuffle([...big, ...small].filter((el) => !touched.includes(el)));
+    turn(rest.slice(0, Math.ceil(rest.length / 2)), 420);
+  }, 900);
+  // 3) everything, fastest
+  setTimeout(() => {
+    commit();
+    site?.classList.add('ds-final');
+    setTimeout(() => {
+      touched.forEach((el) => {
+        el.classList.remove(cls, 'ds-shift');
+        el.style.removeProperty('--dsd');
+      });
+      repaintText(root);
+      setTimeout(() => {
+        site?.classList.remove('ds-final');
+        shifting = false;
+      }, 300);
+    }, 60);
+  }, 1350);
+}
+
+/** How long the page entrance runs (see fx.css, `html.ds-enter`). */
+export const ENTRANCE_MS = 2600;
+/**
+ * The page entrance after the loader (owner request): header, hero and side wheel arrive in a
+ * staggered rise instead of appearing all at once. Repeat visits without the loader get the same
+ * entrance from PRE_PAINT (MainPage). Skipped under reduced motion.
+ */
+export function startEntrance(): void {
+  if (typeof window === 'undefined') return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const h = document.documentElement;
+  h.classList.remove('ds-enter');
+  void h.offsetWidth; // restart the animations on a replay
+  h.classList.add('ds-enter');
+  setTimeout(() => h.classList.remove('ds-enter'), ENTRANCE_MS);
+}
+
+/**
  * Site-wide motion (REQ-010), ported from the design's `fxInit()` (Main.dc.html):
  * scroll progress bar, cursor glow, reveal-on-enter with stagger, count-up numbers, the journey
  * reading line, 3D card tilt, magnetic buttons and click ripples. Imperative DOM work on purpose:
@@ -50,6 +145,8 @@ export function startFx(root: HTMLElement): () => void {
   const tl = () => {
     const t = root.querySelector<HTMLElement>('.timeline');
     if (!t) return;
+    // marks that the reading line runs, so the journey blur (fx.css) never hides cards without it
+    if (!t.hasAttribute('data-tl')) t.setAttribute('data-tl', '1');
     const r = t.getBoundingClientRect();
     const mark = innerHeight * 0.55;
     const pr = Math.max(0, Math.min(1, (mark - r.top) / Math.max(1, r.height)));
@@ -69,9 +166,29 @@ export function startFx(root: HTMLElement): () => void {
   cleanups.push(() => clearInterval(tlT));
   tl();
 
+  // Streak bands (contact, press): the design's rotated background was ~4x the section in each
+  // direction (24 M px), too big for the GPU, so Chrome showed white/black tiles while scrolling.
+  // Size it to just cover the section, and pause it off screen.
+  const streaks = [...root.querySelectorAll<HTMLElement>('.streak')];
+  const sizeStreaks = () =>
+    streaks.forEach((st) => {
+      const d = Math.ceil((st.offsetWidth + st.offsetHeight) / Math.SQRT2) + 60;
+      st.style.setProperty('--sd', d + 'px');
+      st.setAttribute('data-sd', '1');
+    });
+  sizeStreaks();
+  on(window, 'resize', sizeStreaks, { passive: true });
+  if ('IntersectionObserver' in window) {
+    const so = new IntersectionObserver((es) =>
+      es.forEach((e) => e.target.classList.toggle('paused', !e.isIntersecting)),
+    );
+    streaks.forEach((st) => so.observe(st));
+    cleanups.push(() => so.disconnect());
+  }
+
   const skip = (el: Element) => el.closest('.wbx,.hdr,.wbhold,.md-wrap,.ld-overlay');
   const REV =
-    '.hs-c,.csh,.grid>*,.skill-cat,.p-card,.story2>.box,.pf2,.pf-f,.pf-stats>a,.pf-side>*,.channel,.field,.xp,.pr,.filters,.chips>*,.tags>*,.pf-tags>span';
+    '.hs-c,.csh,.grid>*,.cube-cell,.skill-cat,.story2>.box,.pf2,.pf-f,.pf-stats>a,.pf-side>*,.channel,.field,.xp,.filters,.chips>*,.pf-tags>span';
   const count = (el: Element | null) => {
     if (!el || reduce) return;
     const t = (el.textContent ?? '').trim();
@@ -108,6 +225,10 @@ export function startFx(root: HTMLElement): () => void {
     if (io) {
       root.querySelectorAll<HTMLElement>(REV).forEach((el) => {
         if (el.hasAttribute('data-rv') || skip(el)) return;
+        if (el.closest('.cube-anim')) {
+          el.setAttribute('data-rv', '1');
+          return;
+        }
         const sib = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
         el.style.setProperty('--rvd', Math.min(sib, 8) * 70 + 'ms');
         if (el.matches('.story2>.box')) el.classList.add(sib % 2 ? 'fx-r' : 'fx-l');

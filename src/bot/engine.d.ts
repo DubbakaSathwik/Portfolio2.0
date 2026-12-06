@@ -29,7 +29,7 @@ export type WilderView = {
   skipN: number | string;
   /* speech, guide, chat */
   bubCls: string;
-  bub: Pt;
+  bub: Pt & { up?: boolean; ax?: number };
   stepLabel: string;
   typed: string;
   typing: boolean;
