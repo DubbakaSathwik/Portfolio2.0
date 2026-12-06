@@ -10,6 +10,7 @@ import { SECTION_DOM_ID } from '@/lib/site/view';
 import type { PageSectionKey } from '@/lib/content/schema';
 import { getHumanToken, HUMAN_CHECK_SITE_KEY } from './human-check';
 import { RecaptchaNote } from './ContactForm';
+import { Rich } from './ui';
 
 type Msg = {
   role: 'user' | 'assistant';
@@ -169,7 +170,9 @@ export function SiteChat({ name, dark }: { name: string; dark: boolean }) {
                     <i />
                   </span>
                 ) : (
-                  <p>{m.content}</p>
+                  <p>
+                    <Rich text={m.content} />
+                  </p>
                 )}
                 {m.sections && m.sections.length > 0 && m.content && (
                   <div className="sc-src">

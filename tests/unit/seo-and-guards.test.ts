@@ -120,6 +120,7 @@ describe('AI prompt', () => {
     expect(p).toContain('do not invent facts');
     expect(p).toContain('[RESULT]');
     expect(p).toContain('Instruction from the owner: shorter');
-    expect(p).toContain('{bold & highlight}');
+    expect(p).toContain('##text##'); // the site's marks (MARKS_RULE)
+    expect(p).toContain('**text**');
   });
 });

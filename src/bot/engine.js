@@ -1197,11 +1197,13 @@ export class WBot extends WBotBase {
     const bubLeft = st.pos.x > 620;
     // Above his head (owner request): beside him it covered the text being read. Near the top of
     // the stage there is no room above, so it goes beside him as before.
-    const bw = isGuide ? 320 : 250, headX = st.pos.x + Math.round(78 * S), headY = st.pos.y - 10;
+    // The bubble sizes itself to its text (CSS); `x` is its centre, kept on stage for its widest
+    // size, and `ax` is how far his head is from that centre, so the tail still points at him.
+    const maxW = isGuide ? 320 : 280, headX = st.pos.x + Math.round(78 * S), headY = st.pos.y - 10;
     const room = headY > (isGuide ? 300 : 150);
-    const bx = Math.max(8, Math.min(1432 - bw, headX - bw / 2));
+    const cx = Math.max(8 + maxW / 2, Math.min(1432 - maxW / 2, headX));
     const bub = room
-      ? { x: bx, y: headY, up: true, ax: Math.max(18, Math.min(bw - 18, headX - bx)) }
+      ? { x: cx, y: headY, up: true, ax: headX - cx }
       : { x: bubLeft ? st.pos.x - (isGuide ? 338 : 250) : st.pos.x + 128, y: Math.max(76, Math.min(780, st.pos.y - (isGuide ? 110 : 40))), up: false, ax: 0 };
     let acts = [];
     if (mode === 'intro' && !typing) acts = [

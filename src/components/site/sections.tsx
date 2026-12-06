@@ -4,12 +4,14 @@
  * class names, so the design CSS applies unchanged) and bound to published content.
  */
 import Link from 'next/link';
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import type { SiteContent } from '@/lib/content/schema';
 import type { SiteView } from '@/lib/site/view';
 import { ArrowRight, Fancy, Photo, Rich } from './ui';
 import { ContactForm } from './ContactForm';
 import { Cube } from './cube';
+import { useTypeIn } from './typein';
+import { SocialIcon, socialKind } from './social-icons';
 
 type S = SiteContent['sections'];
 type Open = (kind: string, id: string) => void;
@@ -269,6 +271,13 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
   const pull = philosophy.length > 1 ? philosophy.pop()! : '';
   const name = s.header.fields.name;
   const github = v.github.url;
+  // the quote and the two story cards appear blank, then type in (owner request)
+  const quoteRef = useRef<HTMLElement>(null);
+  const journeyRef = useRef<HTMLDivElement>(null);
+  const philoRef = useRef<HTMLDivElement>(null);
+  useTypeIn(quoteRef, 'quote');
+  useTypeIn(journeyRef, 'journey');
+  useTypeIn(philoRef, 'philosophy');
   return (
     <section className="band" id="about">
       <div className="wrap">
@@ -455,7 +464,7 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
           </div>
         </div>
         {f.quote && (
-          <figure className="ab-quote">
+          <figure className="ab-quote" ref={quoteRef}>
             <svg className="ab-qm" viewBox="0 0 48 48" aria-hidden="true">
               <path
                 d="M8 34c0-8 4-14 12-18l2 4c-4 2-6 5-6 8h6v10H8zm20 0c0-8 4-14 12-18l2 4c-4 2-6 5-6 8h6v10H28z"
@@ -472,7 +481,7 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
           </figure>
         )}
         <div className="story2">
-          <div className={'box ab-col' + (openJ ? ' open' : '')}>
+          <div className={'box ab-col' + (openJ ? ' open' : '')} ref={journeyRef}>
             <p className="ab-num">01 · Story</p>
             <h3>My Journey</h3>
             <div className="ab-body" id="ab-journey">
@@ -493,7 +502,7 @@ export function About({ s, v, email, resumeHref }: { s: S; v: SiteView; email: s
               <Chevron />
             </button>
           </div>
-          <div className={'box inv ab-col' + (openP ? ' open' : '')}>
+          <div className={'box inv ab-col' + (openP ? ' open' : '')} ref={philoRef}>
             <p className="ab-num">02 · Mindset</p>
             <h3>My Philosophy</h3>
             <div className="ab-body" id="ab-philosophy">
@@ -1000,15 +1009,19 @@ export function Events({ s, v, open }: { s: S; v: SiteView; open: Open }) {
                 <span className="badge">{e.role}</span>
               </div>
               <div className="ev-b">
-                <small>{[e.date, e.place].filter(Boolean).join(' · ')}</small>
+                {e.date && <span className="ev-date">{e.date}</span>}
                 <h3>
                   <button type="button" className="card-open">
                     {e.title}
                   </button>
                 </h3>
+                {e.place && <small className="ev-place">{e.place}</small>}
                 <p>
                   <Rich parts={e.sp} />
                 </p>
+                <span className="ev-go">
+                  View details <ArrowRight />
+                </span>
               </div>
             </article>
           )}
@@ -1366,12 +1379,6 @@ const CUBES = (() => {
 
 export function Contact({ s, onSent }: { s: S; onSent?: () => void }) {
   const f = s.contact.fields;
-  const chip = {
-    background: 'rgba(255,255,255,.06)',
-    color: '#EAEFEF',
-    borderColor: 'rgba(191,201,209,.3)',
-    textDecoration: 'none',
-  };
   const tel = useMemo(() => f.phone.replace(/[^\d+]/g, ''), [f.phone]);
   return (
     <section className="streak contact-band" id="contact" style={{ padding: '96px 0' }}>
@@ -1454,17 +1461,17 @@ export function Contact({ s, onSent }: { s: S; onSent?: () => void }) {
               <p style={{ color: '#BFC9D1', fontWeight: 600, fontSize: 14, margin: '24px 0 10px' }}>
                 Follow &amp; connect
               </p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div className="follow-grid">
                 {f.links.map((l) => (
                   <a
                     key={l.label}
-                    className="chip"
+                    className={`follow-btn f-${socialKind(l.label, l.url)}`}
                     href={l.url}
                     target="_blank"
                     rel="noopener noreferrer me"
-                    style={chip}
                   >
-                    {l.label}
+                    <SocialIcon label={l.label} url={l.url} />
+                    <span>{l.label}</span>
                   </a>
                 ))}
               </div>

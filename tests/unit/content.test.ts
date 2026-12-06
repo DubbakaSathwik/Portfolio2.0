@@ -21,6 +21,21 @@ describe('rich text', () => {
       { t: 'D', c: 'bd' },
     ]);
   });
+  it('understands **bold**, ##highlight## and __underline__ (owner request)', () => {
+    expect(parseRich('I build **fast** ##AI apps## with __care__.')).toEqual([
+      { t: 'I build ', c: 'tx' },
+      { t: 'fast', c: 'bd' },
+      { t: ' ', c: 'tx' },
+      { t: 'AI apps', c: 'hl' },
+      { t: ' with ', c: 'tx' },
+      { t: 'care', c: 'ul' },
+      { t: '.', c: 'tx' },
+    ]);
+    expect(plainText('**a** ##b## __c__ {bold}d{bold}')).toBe('a b c d');
+    // a blog "### heading" is not a highlight
+    expect(toBlocks('### Title\nText').map((b) => b.kind)).toEqual(['h', 'p']);
+    expect(plainText('### Title')).toBe('### Title');
+  });
   it('accepts the typo variants found in the legacy backup', () => {
     expect(parseRich('{bold &highlight}x{bold &highlight}')).toEqual([{ t: 'x', c: 'hl' }]);
     expect(parseRich('{highlight}y{highlight}')).toEqual([{ t: 'y', c: 'hl' }]);

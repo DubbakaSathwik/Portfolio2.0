@@ -1487,6 +1487,7 @@
   "theme": "Light",
   "doodles": true,
   "motion": true,
+  "cursor": "doodles",
   "aiTone": "Professional"
  }
 }

@@ -18,6 +18,7 @@ import { SECTION_KEYS, type SectionKey } from '@/lib/content/schema';
 import { THEME_KEY, usePref, writePref } from '@/components/site/prefs';
 import { api, busyNow, busySubscribe, errMsg } from './api';
 import { Icon } from './icons';
+import { CmsLogo } from './Logo';
 import { NAV, Nav, parseHash, toHash, type AiTarget, type NavState, type Page } from './nav';
 import { SECTIONS_UI } from './schema-ui';
 import { CmsProvider, useCms } from './store';
@@ -183,7 +184,7 @@ function Shell() {
         <ActivityBar saving={S.save === 'saving'} />
         <aside className="c-side">
           <Link className="c-brand" href="/">
-            <span className="c-mark">DS</span>
+            <CmsLogo size={40} />
             <span>
               <b>Portfolio CMS</b>
               <small>{D ? D.seo.domain.replace(/^https?:\/\//, '') : ''}</small>
@@ -220,7 +221,7 @@ function Shell() {
         <div className="c-main">
           <header className="c-top">
             <div className="c-top-l">
-              <span className="c-mark sm">DS</span>
+              <CmsLogo size={34} className="sm" />
               <h1>{pageTitle}</h1>
             </div>
             <div className="c-search">
@@ -550,7 +551,7 @@ function Lock() {
     <div className="cms">
       <div className="c-lock">
         <div className="c-lock-b">
-          <span className="c-mark lg">DS</span>
+          <CmsLogo size={72} className="lg" />
           <h2>Portfolio CMS</h2>
           <p className="c-mut">{busy ? 'Checking your sign-in…' : 'Sign in to edit your portfolio'}</p>
           {!busy && (
@@ -628,8 +629,7 @@ const AI_INSTRUCTION: Record<string, string> = {
   Shorten: 'Make it noticeably shorter. Keep the key facts.',
   'More professional': 'Rewrite in a more professional, recruiter-friendly tone.',
   'Write for me': 'Write it from scratch from the context. Use [BRACKETS] for facts you do not know.',
-  'Add highlights':
-    'Keep the text; wrap the 1–3 most impressive phrases in {bold & highlight}…{bold & highlight}.',
+  'Add highlights': 'Keep the text; wrap the 1–3 most impressive phrases in ##…## (highlight).',
   'Suggest tags': 'Suggest short, relevant tags (technologies, tools or skills).',
 };
 

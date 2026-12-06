@@ -275,9 +275,23 @@ export function DetailModal({
   const hold = useRef(false);
   const t0 = useRef(0);
   const swipe = useRef<number | null>(null);
+  // each photo's own shape (width / height), so its frame fits it exactly
+  const [ratio, setRatio] = useState<Record<string, number>>({});
+  // the photo shown enlarged over everything (index), or null
+  const [zoomState, setZoomState] = useState<{ for: number; k: number | null }>({ for: index, k: null });
+  const zoom = zoomState.for === index ? zoomState.k : null;
+  const setZoom = (k: number | null) => setZoomState({ for: index, k });
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const si = shot % nShot;
+  // the key handler is bound once per item; these keep it current
+  const zoomRef = useRef<number | null>(null);
+  const nShotRef = useRef(nShot);
+  useEffect(() => {
+    zoomRef.current = zoom;
+    nShotRef.current = nShot;
+    if (zoom !== null) hold.current = true; // no auto-advance behind the enlarged photo
+  });
 
   useEffect(() => {
     t0.current = Date.now();
@@ -303,6 +317,14 @@ export function DetailModal({
   }, [nShot, index]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (zoomRef.current !== null) {
+        if (e.key === 'Escape') setZoomState((z) => ({ ...z, k: null }));
+        else if (e.key === 'ArrowRight')
+          setZoomState((z) => ({ ...z, k: ((z.k ?? 0) + 1) % nShotRef.current }));
+        else if (e.key === 'ArrowLeft')
+          setZoomState((z) => ({ ...z, k: ((z.k ?? 0) - 1 + nShotRef.current) % nShotRef.current }));
+        return;
+      }
       if (e.key === 'Escape') onClose();
       else if (e.key === 'ArrowRight' && list.length > 1) onGo((index + 1) % list.length);
       else if (e.key === 'ArrowLeft' && list.length > 1) onGo((index - 1 + list.length) % list.length);
@@ -363,16 +385,21 @@ export function DetailModal({
               <div className="md-track" style={{ transform: `translateX(${-si * 100}%)` }}>
                 {Array.from({ length: nShot }, (_, k) => (
                   <div key={k} className="md-shot">
-                    <div className="md-frame">
+                    <div
+                      className={'md-frame' + (d.shots[k] ? ' fit' : '')}
+                      style={
+                        d.shots[k] ? { ['--r' as string]: String(ratio[d.shots[k]!] ?? 16 / 9) } : undefined
+                      }
+                    >
                       <div className="md-bar">
                         <i />
                         <i />
                         <i />
                         <span>{d.title.slice(0, 40)}</span>
                       </div>
-                      <div className="md-ph">
-                        <b>{d.word}</b>
-                        {!d.shots[k] && (
+                      {!d.shots[k] && (
+                        <div className="md-ph">
+                          <b>{d.word}</b>
                           <small>
                             {
                               {
@@ -385,15 +412,32 @@ export function DetailModal({
                               }[d.kind]
                             }
                           </small>
-                        )}
-                      </div>
+                        </div>
+                      )}
                       {d.shots[k] && (
-                        <div
-                          className="md-img"
-                          role="img"
-                          aria-label={`${d.title}, image ${k + 1}`}
-                          style={{ ['--img' as string]: `url("${encodeURI(d.shots[k])}")` }}
-                        />
+                        <button
+                          type="button"
+                          className="md-zoomable"
+                          aria-label={`Enlarge ${d.title}, image ${k + 1}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setZoom(k);
+                          }}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            className="md-imgel"
+                            src={d.shots[k]}
+                            alt={`${d.title}, image ${k + 1}`}
+                            decoding="async"
+                            onLoad={(e) => {
+                              const im = e.currentTarget;
+                              const r = im.naturalWidth / Math.max(1, im.naturalHeight);
+                              const src = d.shots[k]!;
+                              if (r > 0) setRatio((m) => (m[src] === r ? m : { ...m, [src]: r }));
+                            }}
+                          />
+                        </button>
                       )}
                     </div>
                   </div>
@@ -607,6 +651,93 @@ export function DetailModal({
           </div>
         )}
       </div>
+      {zoom !== null && d.shots[zoom] && (
+        <div
+          className="md-zoom"
+          role="dialog"
+          aria-label={`${d.title}, image ${zoom + 1}`}
+          onClick={() => setZoom(null)}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={d.shots[zoom]}
+            alt={`${d.title}, image ${zoom + 1}`}
+            onClick={(e) => e.stopPropagation()}
+          />
+          <button
+            type="button"
+            className="md-zoom-x"
+            aria-label="Close the enlarged image"
+            onClick={() => setZoom(null)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+          {d.shots.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="md-snav l"
+                aria-label="Previous image"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setZoom((zoom - 1 + d.shots.length) % d.shots.length);
+                }}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="md-snav r"
+                aria-label="Next image"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setZoom((zoom + 1) % d.shots.length);
+                }}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+              <span className="md-shotpos">
+                {zoom + 1} / {d.shots.length}
+              </span>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

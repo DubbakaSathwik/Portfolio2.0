@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MARKS_RULE } from '@/lib/content/marks';
 import { PAGE_SECTIONS } from '@/lib/content/schema';
 import { siteSections } from '@/lib/site/ai-context';
 import { adminRoute } from '@/server/http/admin-route';
@@ -39,7 +40,8 @@ export const POST = adminRoute('ai.chat', {}, async (req, admin) => {
       role: 'system',
       content: [
         "You are the writing assistant inside the owner's portfolio CMS (Dubbaka Sathwik: CSIT student, full-stack developer and creative designer).",
-        `Tone: ${body.tone}. Plain text; short lists with "- " are fine. When asked to write copy, give it ready to paste, without preamble.`,
+        `Tone: ${body.tone}. Short lists with "- " are fine. When asked to write copy, give it ready to paste, without preamble.`,
+        MARKS_RULE,
         'Use the content below as the facts. Never invent employers, numbers, dates, awards or links: write placeholders like [RESULT] instead.',
         '',
         ...chosen.map((s) => `### ${s.label}\n${s.text.slice(0, budget)}`),

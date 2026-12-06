@@ -145,7 +145,7 @@
 .scr-main {
   --muted: #556474;
 }
-.scr-main .pg:not(.dark) :is(.hl, .bd, .pf2 .pf-role em, .md-meta) {
+.scr-main .pg:not(.dark) :is(.bd, .pf2 .pf-role em, .md-meta) {
   color: #9a4a12;
 }
 .scr-main .pg:not(.dark) .footer h4 {
@@ -247,20 +247,100 @@
   }
 }
 
-/* Popup photos fit inside their frame (owner request): the whole image is shown, never cropped;
-   a soft blurred copy fills any space beside it. */
-.scr-main .md-img {
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--img) center / contain no-repeat;
+/* Popup photos (owner requests): each photo's frame takes the photo's own shape and fits the
+   space, so the photo fills it exactly (no crop, no blurred fill). Tap a photo to enlarge it. */
+.scr-main .md-shot {
+  container-type: size;
+  display: grid;
+  place-items: center;
 }
-.scr-main .md-img::before {
-  content: '';
+.scr-main .md-frame.fit {
+  width: min(100cqw, calc(100cqh * var(--r, 1.7778)));
+  height: auto;
+  aspect-ratio: var(--r, 1.7778);
+  max-height: 100cqh;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.scr-main .md-frame.fit .md-bar {
   position: absolute;
-  inset: -30px;
-  z-index: -1;
-  background: var(--img) center / cover no-repeat;
-  filter: blur(26px) brightness(0.55) saturate(1.2);
+  inset: 0 0 auto;
+  z-index: 2;
+  background: rgba(17, 26, 33, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.scr-main .md-zoomable {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  cursor: zoom-in;
+}
+.scr-main .md-zoomable:focus-visible {
+  outline: 3px solid #ff9b51;
+  outline-offset: -3px;
+}
+.scr-main .md-imgel {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+/* enlarged photo */
+.scr-main .md-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 4vh 4vw;
+  background: rgba(10, 15, 20, 0.92);
+  cursor: zoom-out;
+  animation: mdZoomIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.scr-main .md-zoom img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  cursor: default;
+  animation: mdZoomImg 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.scr-main .md-zoom-x {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(17, 26, 33, 0.6);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.scr-main .md-zoom-x:hover {
+  background: #ff9b51;
+  color: #25343f;
+}
+@keyframes mdZoomIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mdZoomImg {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scr-main .md-zoom,
+  .scr-main .md-zoom img {
+    animation: none;
+  }
 }
 
 /* GitHub card: rows and the "Recent commits" tab are real links (owner request) */
@@ -299,17 +379,102 @@
   will-change: background-position;
 }
 
-/* Wilder's speech bubble sits above his head (owner request); the tail points down at him */
+/* Wilder's speech bubble (owner requests): above his head, frosted glass so the page shows
+   through, and as wide as its text (up to a maximum). The tail points at his head. */
+.scr-main .wbx .bub {
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border-color: color-mix(in srgb, var(--line) 70%, transparent);
+  box-shadow: 0 12px 34px rgba(17, 26, 33, 0.14);
+}
+.scr-main .wbx .bub::before {
+  display: none;
+}
+.scr-main .wbx .bub::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  bottom: 22px;
+}
+.scr-main .wbx .bub.r::after {
+  left: -16px;
+  border-right-color: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+.scr-main .wbx .bub.l::after {
+  right: -16px;
+  border-left-color: color-mix(in srgb, var(--surface) 75%, transparent);
+}
 .scr-main .wbx .bub.up {
-  translate: 0 -100%;
+  width: max-content;
+  max-width: 320px;
+  translate: -50% -100%;
 }
 .scr-main .wbx .bub.q.up {
-  width: 250px;
-  max-width: 250px;
+  max-width: 280px;
+  padding: 10px 14px;
   text-align: center;
 }
-.scr-main .wbx .bub.up::before {
-  bottom: -8px;
-  left: calc(var(--ax, 50%) - 7px);
-  transform: rotate(-45deg);
+.scr-main .wbx .bub.up::after {
+  bottom: -16px;
+  left: calc(50% + var(--ax, 0px) - 8px);
+  border-top-color: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+
+/* Dark mode: the active tab is orange, and so was its icon, so the icon vanished (owner report) */
+.scr-main .dark .top2 a.on:before {
+  color: #1b2731;
+}
+
+/* Follow & connect: 3 per row (2 on phones), each with the app's icon (owner request) */
+.scr-main .follow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 520px;
+}
+.scr-main .follow-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(191, 201, 209, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eaefef;
+  text-decoration: none;
+  font: 600 14px var(--font);
+  min-width: 0;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s;
+}
+.scr-main .follow-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scr-main .follow-btn svg {
+  flex: none;
+  color: #ff9b51;
+  transition: scale 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.scr-main .follow-btn:hover,
+.scr-main .follow-btn:focus-visible {
+  translate: 0 -2px;
+  background: rgba(255, 155, 81, 0.14);
+  border-color: rgba(255, 155, 81, 0.6);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+.scr-main .follow-btn:hover svg {
+  scale: 1.15;
+}
+@media (max-width: 760px) {
+  .scr-main .follow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
