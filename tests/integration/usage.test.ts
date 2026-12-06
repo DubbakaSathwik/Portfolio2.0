@@ -57,7 +57,7 @@ describe('usage counters', () => {
         match: /^https:\/\/generativelanguage\.googleapis\.com\//,
         respond: () =>
           ok({
-            candidates: [{ content: { parts: [{ text: JSON.stringify({ options: ['a', 'b', 'c'] }) }] } }],
+            choices: [{ message: { content: JSON.stringify({ options: ['a', 'b', 'c'] }) } }],
           }),
       },
     ]);
@@ -83,7 +83,7 @@ describe('usage counters', () => {
     ).toBe(204);
     await usage.bump('push', 0); // nothing delivered: no change
     const [m] = await usage.months(1);
-    expect(m).toEqual({ month: usageMonth(), email: 1, telegram: 1, push: 0, ai: 1, beacon: 1 });
+    expect(m).toEqual({ month: usageMonth(), email: 1, telegram: 1, push: 0, ai: 1, beacon: 1, siteai: 0 });
   });
 
   it('the month is India time', () => {
@@ -134,7 +134,15 @@ describe('usage report (System check → Usage)', () => {
       pageViews: 1,
       emailLimit: 3000,
     });
-    expect(u.history.at(-1)).toEqual({ month: '2026-01', telegram: 7, email: 0, push: 0, ai: 0, beacon: 0 });
+    expect(u.history.at(-1)).toEqual({
+      month: '2026-01',
+      telegram: 7,
+      email: 0,
+      push: 0,
+      ai: 0,
+      beacon: 0,
+      siteai: 0,
+    });
     const user = bearer((await tokenFor()).token);
     expect((await call(usageRoute.GET, { headers: user })).status).toBe(403);
   });

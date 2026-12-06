@@ -312,4 +312,10 @@ export const rateLimits = {
     const n = r?.n ?? 1;
     return { ok: n <= limit, retryAfter: Math.max(1, Math.ceil((expiresAt.getTime() - now) / 1000)) };
   },
+  /** How many times `key` was consumed in the current window (default: one day). */
+  async count(key: string, windowSec = 86_400): Promise<number> {
+    const start = Math.floor(Date.now() / (windowSec * 1000)) * windowSec * 1000;
+    const d = await (await col<RateLimitDoc>(C.rateLimits)).findOne({ _id: `${key}:${start}` });
+    return d?.n ?? 0;
+  },
 };

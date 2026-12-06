@@ -86,7 +86,11 @@ export function Dashboard() {
       ? { t: 'The database is not reachable', a: 'Run system check', go: () => N.go('system') }
       : null,
     integ && !integ.ai
-      ? { t: 'Ask AI is off: no Gemini key on the server', a: 'How to connect', go: () => N.go('system') }
+      ? {
+          t: 'Ask AI is off: no AI key on the server (Groq, NVIDIA or Gemini)',
+          a: 'How to connect',
+          go: () => N.go('system'),
+        }
       : null,
     integ && (!integ.email || !integ.telegram)
       ? {

@@ -110,7 +110,8 @@ export function integrationStatus() {
   return {
     email: Boolean(e.RESEND_API_KEY && e.MAIL_FROM && e.MAIL_TO),
     telegram: Boolean(e.TELEGRAM_BOT_TOKEN && e.TELEGRAM_CHAT_ID),
-    ai: Boolean(e.GEMINI_API_KEY),
+    ai: Boolean(e.GROQ_API_KEY || e.NVIDIA_API_KEY || e.GEMINI_API_KEY),
+    siteAi: Boolean(e.NVIDIA_API_KEY || e.GROQ_API_KEY || e.GEMINI_API_KEY),
     humanCheck: Boolean(e.NEXT_PUBLIC_RECAPTCHA_SITE_KEY),
     storage: e.STORAGE_DRIVER,
   };

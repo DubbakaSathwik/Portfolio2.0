@@ -28,6 +28,7 @@ import { ENTRANCE_MS, startFx } from './fx';
 import { blindsSwitch } from './blinds';
 import { flushSync } from 'react-dom';
 import { BotOverlay } from '@/bot/BotOverlay';
+import { SiteChat } from './SiteChat';
 
 /**
  * Runs while the HTML is parsed (before first paint): applies the visitor's saved theme and hides
@@ -38,7 +39,16 @@ export const PRE_PAINT = `(function(){try{var p=document.currentScript.parentEle
 
 type Kind = Detail['kind'];
 
-export function MainPage({ content, view }: { content: SiteContent; view: SiteView }) {
+export function MainPage({
+  content,
+  view,
+  siteAi = false,
+}: {
+  content: SiteContent;
+  view: SiteView;
+  /** show the AI chat (switched on in the CMS and a provider key set) */
+  siteAi?: boolean;
+}) {
   const s = content.sections;
   const nav = view.nav;
   const stored = useStoredTheme();
@@ -226,6 +236,7 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
           <Loader key={loader.run} f={s.loader.fields} name={s.header.fields.name} onDone={endLoader} />
         )}
       </div>
+      {siteAi && <SiteChat name={s.header.fields.name} dark={dark} />}
       <BotOverlay
         bot={content.bot}
         nav={nav}

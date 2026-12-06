@@ -3,6 +3,7 @@ import { MIGRATIONS } from '../migrations';
 import { siteContentSchema, type SiteContent } from '@/lib/content/schema';
 import { upgradeContent } from '@/lib/content/upgrade';
 import { fetchFailure } from '../http/fetch-error';
+import { PROVIDER_LABEL, provider, type ProviderId } from './llm';
 import { usage } from '../repositories/usage';
 import { detailEntries } from '@/lib/seo';
 import type { AdminContext } from '../auth/admin';
@@ -43,6 +44,84 @@ const ok = (detail: string) => ({ status: 'ok' as const, detail });
 const warn = (detail: string, fix: string[] = []) => ({ status: 'warn' as const, detail, fix });
 const fail = (detail: string, fix: string[] = []) => ({ status: 'fail' as const, detail, fix });
 const skip = (detail: string, fix: string[] = []) => ({ status: 'skip' as const, detail, fix });
+
+/**
+ * One AI provider: the key is accepted (model list) and a tiny real request is timed — the
+ * same path the CMS and the website AI use.
+ */
+function aiCheck(
+  id: ProviderId,
+  label: string,
+  keyVar: 'NVIDIA_API_KEY' | 'GROQ_API_KEY' | 'GEMINI_API_KEY',
+  modelVar: 'NVIDIA_MODEL' | 'GROQ_MODEL' | 'GEMINI_MODEL',
+  link: { label: string; href: string },
+): Check {
+  return {
+    id,
+    group: 'AI',
+    label,
+    link,
+    async run() {
+      const p = provider(id, id === 'nvidia' ? 'site-answer' : 'cms');
+      if (!p)
+        return skip(`Not set up (${keyVar} is empty).`, [
+          `${link.label}: create a key.`,
+          `Set ${keyVar} in .env.local and in ${NETLIFY_ENV}.`,
+        ]);
+      const name = PROVIDER_LABEL[id];
+      let r: Response;
+      try {
+        r = await fetch(`${p.url}/models`, {
+          headers: { authorization: `Bearer ${p.key}` },
+          signal: T(8000),
+        });
+      } catch (err) {
+        return fail(fetchFailure(err, name, 8).message, [
+          'Check the internet connection of the computer or server running the site.',
+          'A VPN, proxy, firewall or antivirus can block the AI service: allow it or turn it off and re-check.',
+        ]);
+      }
+      if (r.status === 401 || r.status === 403)
+        return fail(`${name} rejected the API key.`, [
+          `Create a new key (${link.label}) and update ${keyVar}.`,
+        ]);
+      const t0 = Date.now();
+      try {
+        const g = await fetch(`${p.url}/chat/completions`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${p.key}` },
+          body: JSON.stringify({
+            model: p.model,
+            messages: [{ role: 'user', content: 'Reply with the single word OK.' }],
+            max_tokens: 64,
+          }),
+          signal: T(25_000),
+        });
+        await usage.bump('ai');
+        const secs = ((Date.now() - t0) / 1000).toFixed(1);
+        if (g.status === 404)
+          return fail(`The model "${p.model}" does not exist (renamed or retired).`, [
+            `Pick a current model id and set ${modelVar}.`,
+          ]);
+        if (g.status === 429)
+          return warn(`The key works, but the ${name} quota is used up for now.`, ['Wait and re-check.']);
+        if (!g.ok)
+          return fail(`${name} refused a test request (${g.status}).`, [`Re-check the key and ${modelVar}.`]);
+        if (Date.now() - t0 > 15_000)
+          return warn(`Works, but slowly: ${p.model} answered in ${secs} s.`, [
+            'Requests over about 25 s fail (Netlify stops functions at about 26 s).',
+            `Try a faster model in ${modelVar}.`,
+          ]);
+        return ok(`Key works · ${p.model} answered a test request in ${secs} s`);
+      } catch (err) {
+        return fail(fetchFailure(err, name, 25).message, [
+          `If it timed out: try again, or set ${modelVar} to a faster model.`,
+          'If the connection failed: check the internet connection, VPN, proxy, firewall or antivirus.',
+        ]);
+      }
+    },
+  };
+}
 
 const CHECKS: Check[] = [
   /* ---------------- Core ---------------- */
@@ -375,73 +454,18 @@ const CHECKS: Check[] = [
     },
   },
   /* ---------------- AI ---------------- */
-  {
-    id: 'gemini',
-    group: 'AI',
-    label: 'Ask AI (Gemini)',
-    link: { label: 'Google AI Studio → API keys', href: 'https://aistudio.google.com/apikey' },
-    async run() {
-      const e = env();
-      if (!e.GEMINI_API_KEY)
-        return skip('Not configured: "Ask AI" buttons explain that AI is not connected.', [
-          'aistudio.google.com → Get API key.',
-          `Set GEMINI_API_KEY in ${NETLIFY_ENV}.`,
-        ]);
-      const base = `https://generativelanguage.googleapis.com/v1beta/models/${e.GEMINI_MODEL}`;
-      let r: Response;
-      try {
-        r = await fetch(base, { headers: { 'x-goog-api-key': e.GEMINI_API_KEY }, signal: T(8000) });
-      } catch (err) {
-        return fail(fetchFailure(err, 'Gemini', 8).message, [
-          'Check the internet connection of the computer or server running the site.',
-          'A VPN, proxy, firewall or antivirus that inspects HTTPS can block generativelanguage.googleapis.com: allow it or turn it off and re-check.',
-        ]);
-      }
-      if (r.status === 404)
-        return fail(`The model "${e.GEMINI_MODEL}" does not exist (renamed or retired).`, [
-          'Pick a current model id from ai.google.dev/gemini-api/docs/models and set GEMINI_MODEL.',
-        ]);
-      if (r.status === 400 || r.status === 401 || r.status === 403)
-        return fail('Google rejected the API key.', [
-          'Create a new key in Google AI Studio and update GEMINI_API_KEY.',
-        ]);
-      if (!r.ok) return warn(`Gemini answered ${r.status}.`, ['Try again later.']);
-      // A real (tiny) request, timed: the same path "Ask AI" uses.
-      const t0 = Date.now();
-      try {
-        const g = await fetch(`${base}:generateContent`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-goog-api-key': e.GEMINI_API_KEY },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: 'Reply with the single word OK.' }] }],
-            generationConfig: { maxOutputTokens: 512 },
-          }),
-          signal: T(25_000),
-        });
-        await usage.bump('ai');
-        const secs = ((Date.now() - t0) / 1000).toFixed(1);
-        if (g.status === 429)
-          return warn('The key works, but the Gemini quota is used up for now.', [
-            'Wait and re-check, or see your limits in Google AI Studio.',
-          ]);
-        if (!g.ok)
-          return fail(`Gemini refused a test request (${g.status}).`, [
-            'Re-check the key and the model in Google AI Studio.',
-          ]);
-        if (Date.now() - t0 > 15_000)
-          return warn(`Works, but slowly: model ${e.GEMINI_MODEL} answered in ${secs} s.`, [
-            'Requests over about 25 s fail (and Netlify stops functions at about 26 s).',
-            'Try a faster model in GEMINI_MODEL (a "flash" or "flash-lite" model).',
-          ]);
-        return ok(`Key works · model ${e.GEMINI_MODEL} answered a test request in ${secs} s`);
-      } catch (err) {
-        return fail(fetchFailure(err, 'Gemini', 25).message, [
-          'If it timed out: try again, or set GEMINI_MODEL to a faster model.',
-          'If the connection failed: check the internet connection, VPN, proxy, firewall or antivirus.',
-        ]);
-      }
-    },
-  },
+  aiCheck('nvidia', 'Website AI · NVIDIA Nemotron', 'NVIDIA_API_KEY', 'NVIDIA_MODEL', {
+    label: 'build.nvidia.com → API keys',
+    href: 'https://build.nvidia.com/settings/api-keys',
+  }),
+  aiCheck('groq', 'CMS AI · Groq', 'GROQ_API_KEY', 'GROQ_MODEL', {
+    label: 'console.groq.com → API keys',
+    href: 'https://console.groq.com/keys',
+  }),
+  aiCheck('gemini', 'AI backup · Google Gemini (optional)', 'GEMINI_API_KEY', 'GEMINI_MODEL', {
+    label: 'Google AI Studio → API keys',
+    href: 'https://aistudio.google.com/apikey',
+  }),
   /* ---------------- Content & SEO ---------------- */
   {
     id: 'content',

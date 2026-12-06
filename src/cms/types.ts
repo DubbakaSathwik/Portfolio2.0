@@ -45,7 +45,14 @@ export type Health = {
   storage: 'ok' | 'error';
   /** e.g. "weekly/2026-12-01.json" (sorted, so the last is the newest) */
   lastBackup: string | null;
-  integrations: { email: boolean; telegram: boolean; ai: boolean; humanCheck: boolean; storage: string };
+  integrations: {
+    email: boolean;
+    telegram: boolean;
+    ai: boolean;
+    siteAi?: boolean;
+    humanCheck: boolean;
+    storage: string;
+  };
   messages: { unread: number; total: number } | null;
   content: {
     draftVersion: number | null;

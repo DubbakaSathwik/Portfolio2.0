@@ -123,11 +123,13 @@ export function MediaPage() {
                     <b className="c-mt">{title}</b>
                     <small className="c-mut sm">
                       {SECTIONS_UI[tab].list!.one} ·{' '}
-                      {busy === it.id
-                        ? 'Uploading…'
-                        : shots.length
-                          ? `${shots.length} added`
-                          : 'No screenshots yet'}
+                      {busy === it.id ? (
+                        <span className="c-spin">Uploading…</span>
+                      ) : shots.length ? (
+                        `${shots.length} added`
+                      ) : (
+                        'No screenshots yet'
+                      )}
                     </small>
                   </div>
                   <label

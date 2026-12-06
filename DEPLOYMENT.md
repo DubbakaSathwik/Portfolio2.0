@@ -24,7 +24,7 @@ Publishing content from the CMS never needs a deploy.
 | Spam check: Firebase App Check + Fraud Defense (reCAPTCHA Enterprise) (**required**) | 1) Google Cloud console → project `dubbakasathwikportfolio` → **Security → Fraud Defense (reCAPTCHA)** → **Create key**: platform *Website*, domains `dubbakasathwik.in`, your Netlify domain and `localhost`. 2) Firebase console → **App Check** → Apps → your web app → **Fraud Defense (formerly reCAPTCHA Enterprise)** → paste the **site key** → Save. No secret is involved. (Enforcement can stay off: the server checks every message itself.) | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` (the same site key). For a classic reCAPTCHA v3 key instead, also set `NEXT_PUBLIC_RECAPTCHA_PROVIDER=v3` and paste its secret in App Check → reCAPTCHA. |
 | Resend (email copy of contact messages) | resend.com → Domains (verify `dubbakasathwik.in` DNS) → API Keys | `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO` |
 | Telegram alerts | Talk to @BotFather → `/newbot` for the token; message your bot, then open `https://api.telegram.org/bot<token>/getUpdates` to find your chat id | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
-| Gemini (Ask AI in the CMS) | aistudio.google.com → Get API key | `GEMINI_API_KEY`, optional `GEMINI_MODEL` |
+| AI: website chat + CMS assistant (any one is enough) | NVIDIA: build.nvidia.com → API keys. Groq: console.groq.com → API keys. Gemini (optional backup): aistudio.google.com → Get API key. | `NVIDIA_API_KEY` (+ `NVIDIA_MODEL`, `NVIDIA_ROUTER_MODEL`), `GROQ_API_KEY` (+ `GROQ_MODEL`), `GEMINI_API_KEY` (+ `GEMINI_MODEL`). After adding keys, redeploy so the chat button appears; turn it on/off and set the daily cap in CMS → Settings → Website AI. |
 | Phone notifications (installed CMS) | Firebase console → **Project settings → Cloud Messaging**: under *Web configuration → Web Push certificates* click **Generate key pair** and copy the public key; copy the **Sender ID** shown on the same page. The Cloud Messaging API is on by default for new projects. | `NEXT_PUBLIC_FIREBASE_VAPID_KEY`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` (both public; they are built into the CMS page) |
 
 ## 4. Netlify site
@@ -41,7 +41,7 @@ Publishing content from the CMS never needs a deploy.
 | `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | from step 2.3 |
 | `IP_HASH_SECRET`, `CRON_SECRET` | two different random values: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
 | `STORAGE_DRIVER` | `blobs` |
-| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, Resend, Telegram, Gemini, phone notifications | from step 3 (never set `NEXT_PUBLIC_APPCHECK_DEBUG` on Netlify) |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, Resend, Telegram, AI keys, phone notifications | from step 3 (never set `NEXT_PUBLIC_APPCHECK_DEBUG` on Netlify) |
 
 **Never set** `FIREBASE_AUTH_EMULATOR_HOST` or `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` on Netlify; the app refuses to start in production if either is set.
 

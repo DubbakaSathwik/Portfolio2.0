@@ -74,10 +74,20 @@ export function ContentArea() {
   const D = S.c!;
   const all: SectionKey[] = ['loader', 'header', ...D.order, 'footer'];
 
-  const tog = (k: SectionKey) =>
-    S.edit(`${SECTIONS_UI[k].name} › ${D.sections[k].on ? 'hidden' : 'shown'}`, (d) => {
+  const tog = (k: SectionKey) => {
+    const hide = D.sections[k].on;
+    S.edit(`${SECTIONS_UI[k].name} › ${hide ? 'hidden' : 'shown'}`, (d) => {
       d.sections[k].on = !d.sections[k].on;
     });
+    // switches change the draft: visitors see it after Publish (owner report: "not affecting the site")
+    S.toast(
+      `${SECTIONS_UI[k].name} will be ${hide ? 'hidden from' : 'shown on'} the site when you publish.`,
+      {
+        label: 'Publish',
+        run: () => N.go('publish'),
+      },
+    );
+  };
   const move = (k: PageSectionKey, dir: -1 | 1) =>
     S.edit('Section order', (d) => {
       const i = d.order.indexOf(k);

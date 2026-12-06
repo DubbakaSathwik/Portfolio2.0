@@ -4,11 +4,14 @@ import { ldJson, personJsonLd } from '@/lib/seo';
 import { buildView } from '@/lib/site/view';
 import { MainPage } from '@/components/site/MainPage';
 import { getPublishedContent } from '@/server/services/content';
+import { siteAiSettings } from '@/server/repositories/siteai';
+import { siteAiReady } from '@/server/services/site-ai';
 import '@/styles/design/main.css';
 import '@/styles/overrides/site.css';
 import '@/styles/overrides/cube.css';
 import '@/styles/overrides/fx.css';
 import '@/styles/overrides/party.css';
+import '@/styles/overrides/sitechat.css';
 
 export const revalidate = 3600;
 
@@ -37,13 +40,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const content = await getPublishedContent();
   const view = buildView(content);
+  // the AI chat button shows only when it is switched on and a provider key is set
+  const siteAi = siteAiReady() && (await siteAiSettings.get().catch(() => ({ enabled: false }))).enabled;
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: ldJson(personJsonLd(content)) }}
       />
-      <MainPage content={content} view={view} />
+      <MainPage content={content} view={view} siteAi={siteAi} />
     </>
   );
 }

@@ -1,14 +1,11 @@
 import 'server-only';
-import { usage } from '../repositories/usage';
 import { z } from 'zod';
-import { env } from '../env';
 import { ApiError } from '../http/errors';
-import { fetchFailure } from '../http/fetch-error';
-import { log } from '../log';
+import { complete, firstJson } from './llm';
 
 /**
- * "Ask AI" writing suggestions for the CMS (REQ-112), via the Gemini REST API
- * (generateContent, structured JSON output). Admin-only and rate-limited by the route.
+ * "Ask AI" writing suggestions for the CMS (REQ-112), through the provider chain in llm.ts
+ * (Groq first, then NVIDIA, then Gemini). Admin-only and rate-limited by the route.
  * The model is told to keep placeholders in [BRACKETS] instead of inventing facts.
  */
 /** Netlify functions stop after about 26 seconds, so the request must finish before that. */
@@ -51,68 +48,20 @@ export function buildPrompt(r: AiRequest): string {
 }
 
 export async function suggest(r: AiRequest): Promise<string[]> {
-  const e = env();
-  if (!e.GEMINI_API_KEY)
-    throw new ApiError(
-      'NOT_CONFIGURED',
-      'AI is not connected yet. Add a Gemini API key in the site settings.',
-    );
-  let res: Response;
-  try {
-    res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${e.GEMINI_MODEL}:generateContent`,
+  const { text } = await complete(
+    'cms',
+    [
       {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': e.GEMINI_API_KEY },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: buildPrompt(r) }] }],
-          generationConfig: {
-            temperature: 0.8,
-            maxOutputTokens: 2_048,
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: { options: { type: 'ARRAY', items: { type: 'STRING' } } },
-              required: ['options'],
-            },
-          },
-        }),
-        signal: AbortSignal.timeout(AI_TIMEOUT_SEC * 1000),
+        role: 'system',
+        content:
+          'You are a careful copywriter. Answer with JSON only, exactly {"options": ["…", "…", "…"]}: three alternatives, no other keys, no prose.',
       },
-    );
-  } catch (err) {
-    const f = fetchFailure(err, 'Gemini', AI_TIMEOUT_SEC);
-    log.error('ai.unreachable', err, { code: f.code });
-    throw new ApiError(
-      'UPSTREAM_FAILED',
-      `${f.message} ${
-        f.code === 'TIMEOUT'
-          ? 'Try again; if it keeps happening, run System check → Ask AI, or set GEMINI_MODEL to a faster model.'
-          : 'Check your connection and run System check → Ask AI.'
-      }`,
-    );
-  }
-  await usage.bump('ai'); // every request Gemini answered counts toward its quota
-
-  if (!res.ok) {
-    log.warn('ai.rejected', { status: res.status });
-    throw new ApiError(
-      'UPSTREAM_FAILED',
-      res.status === 429
-        ? 'The AI quota is used up for now. Try again later.'
-        : res.status === 404
-          ? `The model "${e.GEMINI_MODEL}" does not exist any more. Set GEMINI_MODEL to a current model (System check → Ask AI).`
-          : res.status === 400 || res.status === 401 || res.status === 403
-            ? 'Google refused the request: check GEMINI_API_KEY (System check → Ask AI).'
-            : `The AI service returned an error (${res.status}). Try again in a moment.`,
-    );
-  }
-  const body = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
+      { role: 'user', content: buildPrompt(r) },
+    ],
+    { maxTokens: 1600, temperature: 0.8, timeoutMs: AI_TIMEOUT_SEC * 1000, json: true },
+  );
   try {
-    return outSchema.parse(JSON.parse(text)).options.map((o) => o.trim());
+    return outSchema.parse(firstJson(text)).options.map((o) => o.trim());
   } catch {
     throw new ApiError('UPSTREAM_FAILED', 'The AI answer could not be read. Try again.');
   }

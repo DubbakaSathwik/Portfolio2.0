@@ -96,7 +96,7 @@ export function PublishPage() {
           <div className="c-prog">
             <i></i>
           </div>
-          <p className="c-mut sm">Publishing…</p>
+          <p className="c-mut sm c-spin">Publishing…</p>
         </>
       )}
       {state === 'done' && <p className="c-ok">{msg}</p>}

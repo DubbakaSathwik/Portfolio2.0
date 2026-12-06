@@ -527,3 +527,260 @@
 .scr-cms .c-shot-tip {
   margin: 8px 0 0;
 }
+
+/* ---------- feedback: activity bar, button press, busy buttons, toast action ---------- */
+.scr-cms .c-actbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 100;
+  height: 3px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.scr-cms .c-actbar.on {
+  opacity: 1;
+}
+.scr-cms .c-actbar::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #ff9b51, #ffb57e, transparent);
+  animation: cActbar 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes cActbar {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 260% 0;
+  }
+}
+.scr-cms :is(.c-btn, .c-chip, .c-ib, .c-switch, .c-mi, .c-nav-i, .c-tab) {
+  transition:
+    scale 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.25s;
+}
+.scr-cms :is(.c-btn, .c-chip, .c-ib, .c-mi, .c-nav-i, .c-tab):active:not(:disabled) {
+  scale: 0.95;
+}
+.scr-cms .c-btn.pri:not(:disabled):hover {
+  box-shadow: 0 8px 22px rgba(255, 155, 81, 0.35);
+}
+/* a disabled button that says it is working ("Saving…", "Sending…") shows a spinner */
+.scr-cms .c-btn[aria-busy='true']::before,
+.scr-cms .c-spin::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: cSpin 0.7s linear infinite;
+  flex: none;
+}
+.scr-cms .c-spin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@keyframes cSpin {
+  to {
+    rotate: 360deg;
+  }
+}
+.scr-cms .c-toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.scr-cms .c-toast-act {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 12px;
+  background: #ff9b51;
+  color: #25343f;
+  font: 700 13px var(--font, inherit);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scr-cms .c-actbar::before {
+    animation-duration: 3s;
+  }
+  .scr-cms .c-btn[aria-busy='true']::before,
+  .scr-cms .c-spin::before {
+    animation: none;
+  }
+}
+
+/* ---------- AI assistant: chat (pages/Ai.tsx) ---------- */
+.scr-cms .c-ai {
+  display: grid;
+  gap: 14px;
+}
+.scr-cms .c-ai-ctx {
+  display: grid;
+  gap: 8px;
+}
+.scr-cms .c-ai-chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 460px;
+  height: calc(100vh - 300px);
+  border-radius: 20px;
+  border: 1px solid var(--soft);
+  background: var(--surface);
+  overflow: hidden;
+}
+.scr-cms .c-ai-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.scr-cms .c-ai-hello {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.scr-cms .c-ai-hello p {
+  margin: 4px 0 12px;
+}
+.scr-cms .c-ai-av {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #ff9b51, #ffb57e);
+  color: #25343f;
+}
+.scr-cms .c-ai-msg {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 86%;
+  animation: cAiIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes cAiIn {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.scr-cms .c-ai-msg.user {
+  align-self: flex-end;
+}
+.scr-cms .c-ai-bub p {
+  margin: 0;
+  padding: 11px 15px;
+  border-radius: 16px;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 14.5px;
+  background: var(--bg);
+  border-top-left-radius: 4px;
+}
+.scr-cms .c-ai-msg.user .c-ai-bub p {
+  background: #25343f;
+  color: #fff;
+  border-top-left-radius: 16px;
+  border-bottom-right-radius: 4px;
+}
+.scr-cms .cms.dark .c-ai-msg.user .c-ai-bub p {
+  background: #ff9b51;
+  color: #1b2731;
+}
+.scr-cms .c-ai-msg.err .c-ai-bub p {
+  background: rgba(179, 38, 30, 0.1);
+  color: #b3261e;
+}
+.scr-cms .cms.dark .c-ai-msg.err .c-ai-bub p {
+  color: #ff8a80;
+}
+.scr-cms .c-ai-acts,
+.scr-cms .c-ai-use {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.scr-cms .c-ai-use {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+}
+.scr-cms .c-ai-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg);
+}
+.scr-cms .c-ai-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mut);
+  animation: cAiDot 1s ease-in-out infinite;
+}
+.scr-cms .c-ai-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.scr-cms .c-ai-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes cAiDot {
+  50% {
+    translate: 0 -5px;
+    opacity: 0.5;
+  }
+}
+.scr-cms .c-ai-form {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  padding: 12px;
+  border-top: 1px solid var(--soft);
+}
+.scr-cms .c-ai-form textarea {
+  flex: 1;
+  resize: none;
+  min-height: 48px;
+}
+.scr-cms .c-ai-fbtns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+@media (max-width: 760px) {
+  .scr-cms .c-ai-chat {
+    height: calc(100vh - 260px);
+    min-height: 380px;
+  }
+  .scr-cms .c-ai-msg {
+    max-width: 96%;
+  }
+  .scr-cms .c-ai-ctx .c-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scr-cms .c-ai-msg,
+  .scr-cms .c-ai-typing i {
+    animation: none;
+  }
+}
