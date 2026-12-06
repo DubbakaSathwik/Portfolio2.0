@@ -289,42 +289,6 @@ html.ds-enter .scr-main .doodles {
   }
 }
 
-/* ---------- staged light ⇄ dark switch (fx.ts themeShift) ---------- */
-/* light tokens for pieces that turn light before the page does */
-.scr-main .ds-lt {
-  color-scheme: light;
-  --bg: #eaefef;
-  --surface: #f7f9f9;
-  --surface-2: #dfe6e8;
-  --line: #bfc9d1;
-  --line-soft: #d4dce1;
-  --ink: #25343f;
-  --ink-2: #4c5d6a;
-  --muted: #556474;
-  --accent-deep: #b85a17;
-  --on-accent: #25343f;
-  --screen: #1b2731;
-  --screen-2: #22303b;
-}
-.scr-main .ds-shift {
-  /* colours swap at once (no cross-fade: text would be unreadable half way); a short glow covers it */
-  animation: dsPulse var(--dsd, 400ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-@keyframes dsPulse {
-  from {
-    filter: brightness(1.35) blur(3px);
-    scale: 0.992;
-  }
-}
-.scr-main .hero2 .row > div.ds-shift,
-.scr-main .csh.ds-shift {
-  background-color: var(--bg);
-}
-/* the final step: the whole page, quickly */
-.scr-main .site.ds-final {
-  animation: dsPulse 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
 /* theme switch: the sun spins up, the moon swings in */
 .scr-main .tswitch button svg {
   transition:
@@ -354,4 +318,13 @@ html.ds-enter .scr-main .doodles {
   60% {
     rotate: -18deg;
   }
+}
+
+/* Light ⇄ dark: vertical blinds (blinds.ts). The browser's default cross-fade is turned off; the
+   new theme is revealed only by the strips' clip-path, over the old snapshot. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

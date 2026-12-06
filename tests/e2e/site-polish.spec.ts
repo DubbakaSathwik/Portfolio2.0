@@ -44,26 +44,34 @@ test('journey cards stay blurred until the reading line reaches them', async ({ 
   await expect(last).toHaveAttribute('data-read', /.+/);
 });
 
-test('dark mode arrives in stages: a few pieces, then half, then everything', async ({ page }) => {
+test('light/dark switches behind 10 vertical blinds, without layout shift', async ({ page }) => {
   await page.goto('/');
   await page.waitForTimeout(2800); // entrance finished
-  const stages = await page.evaluate(async () => {
-    const out: Array<[number, boolean]> = [];
+  const r = await page.evaluate(async () => {
+    const before = document.querySelector('.hero2 h1')!.getBoundingClientRect().top;
     (document.querySelector('[aria-label="Dark mode"]') as HTMLElement).click();
-    const t0 = performance.now();
-    for (const t of [200, 1100, 1700]) {
-      await new Promise((r) => setTimeout(r, t - (performance.now() - t0)));
-      out.push([
-        document.querySelectorAll('.ds-shift').length,
-        document.querySelector('.pg')!.classList.contains('dark'),
-      ]);
-    }
-    return out;
+    await new Promise((res) => setTimeout(res, 150));
+    const anims = document.documentElement
+      .getAnimations({ subtree: true })
+      .filter((a) => (a.effect as KeyframeEffect | null)?.pseudoElement === '::view-transition-new(root)');
+    const kf = (anims[0]?.effect as KeyframeEffect | undefined)?.getKeyframes() ?? [];
+    const timing = anims[0]?.effect?.getTiming();
+    await new Promise((res) => setTimeout(res, 1100));
+    return {
+      n: anims.length,
+      duration: timing?.duration,
+      // 4 corners per strip
+      strips: (String(kf.at(-1)?.clipPath ?? '').match(/%/g)?.length ?? 0) / 8,
+      dark: document.querySelector('.pg')!.classList.contains('dark'),
+      shift: Math.abs(document.querySelector('.hero2 h1')!.getBoundingClientRect().top - before),
+      left: document.documentElement.getAnimations({ subtree: true }).length,
+    };
   });
-  expect(stages[0]![0]).toBeGreaterThanOrEqual(1);
-  expect(stages[0]![0]).toBeLessThanOrEqual(3);
-  expect(stages[1]![0]).toBeGreaterThan(stages[0]![0]);
-  expect(stages[2]).toEqual([0, true]);
+  expect(r.n).toBe(1);
+  expect(r.duration).toBe(950);
+  expect(r.strips).toBe(10);
+  expect(r.dark).toBe(true);
+  expect(r.shift).toBe(0);
 });
 
 test('popup photos fit their frame instead of being cropped', async ({ page }) => {
