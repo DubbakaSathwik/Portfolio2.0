@@ -1,6 +1,6 @@
 /**
  * Light ⇄ dark switch as vertical blinds (owner request 2026-12-06): the viewport is cut into 10
- * equal vertical strips; each strip opens from its centre to show the incoming theme, one after
+ * equal vertical strips; each strip drops from the top down to show the incoming theme, one after
  * another with a 55 ms stagger, finishing in about 950 ms.
  *
  * How: the View Transitions API snapshots the page before and after the theme changes, and the
@@ -24,13 +24,12 @@ export function blindsPolygon(t: number, fromRight = false): string {
   for (let k = 0; k < strips; k++) {
     const i = fromRight ? strips - 1 - k : k; // stagger order
     const p = ease(Math.min(1, Math.max(0, (t - k * stagger) / each)));
-    const c = i * w + w / 2;
-    const half = (w / 2) * p;
-    // Open strips overlap their neighbours by a hair: edges that only touch can show an
-    // anti-aliased seam. The first starts at 0 % and the last ends at 100 %.
-    const l = p >= 1 ? Math.max(0, i * w - SEAM) : c - half;
-    const r = p >= 1 ? Math.min(100, (i + 1) * w + SEAM) : c + half;
-    pts[i] = `${pct(l)} 0%, ${pct(l)} 100%, ${pct(r)} 100%, ${pct(r)} 0%`;
+    // Each strip drops from the top edge down to the bottom (owner request 2026-12-06).
+    // Strips overlap their neighbours by a hair: edges that only touch can show a seam.
+    const l = Math.max(0, i * w - SEAM);
+    const r = Math.min(100, (i + 1) * w + SEAM);
+    const h = p * 100;
+    pts[i] = `${pct(l)} 0%, ${pct(l)} ${pct(h)}, ${pct(r)} ${pct(h)}, ${pct(r)} 0%`;
   }
   return `polygon(${pts.join(', ')})`;
 }
