@@ -131,7 +131,7 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Wilder:** speech bubble above his head (beside him only near the top of the stage); he walks back to his spot after every activity; the VR party turns the site dark and back; the party has beams, a disco ball, floor spots and a soft strobe (no strobe under reduced motion).
 
 ## 2026-12-06: light ⇄ dark as vertical blinds (owner request)
-- Replaces the staged switch completely. The viewport is cut into **10 equal vertical strips** that open from their centres, one after another with a **55 ms** stagger, finishing in **~950 ms** (`src/components/site/blinds.ts`). Light → dark runs left to right, dark → light right to left.
+- Replaces the staged switch completely. The viewport is cut into **10 equal vertical strips** that drop from the top down (owner follow-up: "strips go down from up"), one after another with a **55 ms** stagger, finishing in **~950 ms** (`src/components/site/blinds.ts`). Light → dark runs left to right, dark → light right to left.
 - Built on the View Transitions API: the browser snapshots the page before and after the theme changes, and the new snapshot is revealed by one animated `clip-path` polygon (all strips in one shape, in %, so it fits every screen size). Clipping happens on the compositor: no layout shift. Fully open strips overlap by 0.08 % so no seam can show between them.
 - Browsers without View Transitions, and visitors who ask for reduced motion, get an instant switch. Wilder's party uses the same path.
 - The pasted spec mentioned "ThemeLab" with five other animations; this site has no ThemeLab and had a single transition, so there was nothing else to preserve.
