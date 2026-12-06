@@ -173,20 +173,38 @@ html.ds-enter .scr-main .doodles {
   }
 }
 
-/* ---------- brighter highlights ({bold & highlight}) ---------- */
-.scr-main .pg:not(.dark) .hl {
-  color: #b84a06;
-  background: linear-gradient(
-    transparent 64%,
-    rgba(255, 155, 81, 0.32) 64%,
-    rgba(255, 155, 81, 0.32) 92%,
-    transparent 92%
-  );
+/* ---------- highlight (##text## / {bold & highlight}): glowing text, no marker (owner: #e85d04).
+   The text colour is the nearest shade of #e85d04 that keeps WCAG AA contrast in each mode;
+   the glow itself is #e85d04. ---------- */
+.scr-main .hl {
+  font-weight: 700;
+  background: none;
+  padding: 0;
+}
+.scr-main .pg:not(.dark) .hl,
+.scr-main .sc:not(.dark) .hl {
+  color: #b74903;
+  text-shadow:
+    0 0 10px rgba(232, 93, 4, 0.45),
+    0 0 22px rgba(232, 93, 4, 0.25);
 }
 .scr-main .pg.dark .hl,
+.scr-main .sc.dark .hl,
 .scr-main .inv .hl {
-  color: #ffac68;
-  text-shadow: 0 0 18px rgba(255, 155, 81, 0.35);
+  color: #fc8336;
+  text-shadow:
+    0 0 10px rgba(232, 93, 4, 0.75),
+    0 0 26px rgba(232, 93, 4, 0.45);
+}
+/* underline (__text__) and bold (**text**) */
+.scr-main .ul {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(232, 93, 4, 0.7);
+}
+.scr-main .bd {
+  font-weight: 700;
 }
 
 /* ---------- buttons ---------- */
@@ -327,4 +345,166 @@ html.ds-enter .scr-main .doodles {
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* ---------- Events & leadership: taller, richer cards (owner request) ---------- */
+.scr-main .ev {
+  display: flex;
+  flex-direction: column;
+  min-height: 470px;
+  border-radius: 22px;
+  position: relative;
+  isolation: isolate;
+}
+.scr-main .ev::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  z-index: 3;
+  background: linear-gradient(90deg, #e85d04, #ff9b51, #ffd3ad);
+  transform: scaleX(0.18);
+  transform-origin: left;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.scr-main .ev:hover::before {
+  transform: scaleX(1);
+}
+.scr-main .ev-art {
+  aspect-ratio: auto;
+  height: 250px;
+  overflow: hidden;
+}
+.scr-main .ev-art > :is(img, picture, .ph) {
+  transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.scr-main .ev:hover .ev-art > :is(img, picture, .ph),
+.scr-main .ev:hover .ev-art b {
+  scale: 1.06;
+}
+.scr-main .ev-art b {
+  font-size: 64px;
+  transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.scr-main .ev-art::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(17, 26, 33, 0.45));
+  pointer-events: none;
+}
+.scr-main .ev-b {
+  flex: 1;
+  padding: 22px 22px 20px;
+  gap: 8px;
+  align-content: start;
+  grid-template-rows: auto auto auto 1fr auto;
+}
+.scr-main .ev-date {
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #ff9b51 16%, transparent);
+  color: var(--ink);
+  font: 600 12.5px var(--font);
+}
+.scr-main .ev-b h3 {
+  font-size: 21px;
+  line-height: 1.25;
+}
+.scr-main .ev-place {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.scr-main .ev-b p {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.scr-main .ev-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 14px var(--font);
+  color: var(--ink);
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.scr-main .ev-go {
+  white-space: nowrap;
+}
+.scr-main .ev-go svg {
+  transition: translate 0.3s;
+}
+.scr-main .ev:hover .ev-go svg {
+  translate: 4px 0;
+}
+.scr-main .ldr {
+  min-height: 170px;
+  padding: 24px;
+  border-radius: 20px;
+  align-items: flex-start;
+  background: radial-gradient(circle at 100% 0%, rgba(255, 155, 81, 0.14), transparent 55%), var(--surface);
+  transition:
+    translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s;
+}
+.scr-main .ld-ic {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #e85d04, #ffb57e);
+  box-shadow: 0 10px 22px rgba(232, 93, 4, 0.3);
+}
+.scr-main .ldr h4 {
+  font-size: 18px;
+}
+@media (max-width: 760px) {
+  .scr-main .ev {
+    min-height: 0;
+  }
+  .scr-main .ev-art {
+    height: 200px;
+  }
+}
+
+/* About cards typing in (typein.ts): a soft caret while typing */
+.scr-main .ti-on :is(blockquote, .ab-body, h3) {
+  caret-color: transparent;
+}
+.scr-main .ti-on::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 9px;
+  height: 18px;
+  border-radius: 2px;
+  background: #ff9b51;
+  animation: tiCaret 0.6s steps(1) infinite;
+}
+.scr-main :is(.ab-quote, .story2 > .box) {
+  position: relative;
+}
+@keyframes tiCaret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* cursor effects canvas (cursor-fx.tsx): over the page, never catches clicks */
+.cursor-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 2147481500;
+  pointer-events: none;
+}
+.scr-main .ev-go {
+  white-space: nowrap;
+}
+.scr-main .ev-go svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }

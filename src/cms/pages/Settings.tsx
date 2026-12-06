@@ -96,6 +96,25 @@ export function SettingsPage() {
         </div>
         <div className="c-row">
           <span className="c-row-l">
+            Cursor effect
+            <br />
+            <small className="c-mut">On computers only (phones have no cursor).</small>
+          </span>
+          <select
+            className="c-in sm"
+            value={SS.cursor ?? 'doodles'}
+            onChange={(e) =>
+              set('Cursor effect', (s) => void (s.cursor = e.target.value as 'none' | 'doodles' | 'trail'))
+            }
+            aria-label="Cursor effect"
+          >
+            <option value="doodles">Falling doodles</option>
+            <option value="trail">Orange line trail</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div className="c-row">
+          <span className="c-row-l">
             Animations
             <br />
             <small className="c-mut">Visitors who ask for reduced motion never get them.</small>

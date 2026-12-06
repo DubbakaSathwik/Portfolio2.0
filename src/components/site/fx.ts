@@ -17,10 +17,10 @@ export function startEntrance(): void {
 
 /**
  * Site-wide motion (REQ-010), ported from the design's `fxInit()` (Main.dc.html):
- * scroll progress bar, cursor glow, reveal-on-enter with stagger, count-up numbers, the journey
+ * scroll progress bar, reveal-on-enter with stagger, count-up numbers, the journey
  * reading line, 3D card tilt, magnetic buttons and click ripples. Imperative DOM work on purpose:
  * it decorates server-rendered markup without re-rendering React. Everything is skipped under
- * `prefers-reduced-motion` (reveals then show immediately) and tilt/glow are pointer-only.
+ * `prefers-reduced-motion` (reveals then show immediately) and tilt is pointer-only.
  * Returns a cleanup function.
  */
 export function startFx(root: HTMLElement): () => void {
@@ -48,12 +48,9 @@ export function startFx(root: HTMLElement): () => void {
   // Fixed overlays live inside the scoped root so the scoped design CSS applies to them.
   const bar = document.createElement('div');
   bar.className = 'fx-progress';
-  const glow = document.createElement('div');
-  glow.className = 'fx-glow';
-  root.append(bar, glow);
+  root.append(bar); // (the cursor glow was removed on owner request: cursor effects are in cursor-fx.ts)
   cleanups.push(() => {
     bar.remove();
-    glow.remove();
   });
 
   const onSc = () => {
@@ -204,9 +201,6 @@ export function startFx(root: HTMLElement): () => void {
         if (raf) return;
         raf = requestAnimationFrame(() => {
           raf = 0;
-          glow.classList.add('on');
-          glow.style.setProperty('--gx', lx + 'px');
-          glow.style.setProperty('--gy', ly + 'px');
           const t = document.elementFromPoint(lx, ly);
           const c = (t?.closest('.fx-tilt') as HTMLElement | null) ?? null;
           if (card && card !== c) {
@@ -241,7 +235,6 @@ export function startFx(root: HTMLElement): () => void {
       },
       { passive: true },
     );
-    onDoc('mouseleave', () => glow.classList.remove('on'));
     cleanups.push(() => cancelAnimationFrame(raf));
   }
   if (!reduce) {

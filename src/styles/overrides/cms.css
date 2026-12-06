@@ -784,3 +784,23 @@
     animation: none;
   }
 }
+.scr-cms .cms .ul {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* CMS logo (Logo.tsx) */
+.scr-cms .c-logo {
+  flex: none;
+  border-radius: 24%;
+  box-shadow: 0 6px 16px rgba(17, 26, 33, 0.25);
+}
+.scr-cms .c-logo.sm {
+  display: none;
+}
+@media (max-width: 760px) {
+  .scr-cms .c-logo.sm {
+    display: block;
+  }
+}

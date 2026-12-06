@@ -29,6 +29,7 @@ import { blindsSwitch } from './blinds';
 import { flushSync } from 'react-dom';
 import { BotOverlay } from '@/bot/BotOverlay';
 import { SiteChat } from './SiteChat';
+import { CursorFx } from './cursor-fx';
 
 /**
  * Runs while the HTML is parsed (before first paint): applies the visitor's saved theme and hides
@@ -237,6 +238,7 @@ export function MainPage({
         )}
       </div>
       {siteAi && <SiteChat name={s.header.fields.name} dark={dark} />}
+      {content.settings.motion !== false && <CursorFx mode={content.settings.cursor ?? 'doodles'} />}
       <BotOverlay
         bot={content.bot}
         nav={nav}

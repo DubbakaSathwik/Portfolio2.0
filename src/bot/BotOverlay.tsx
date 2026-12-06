@@ -138,6 +138,9 @@ function Wilder({ bot, nav, dark, setDark, content, resumes }: Props) {
       lock = Date.now() + 1900;
       clearTimeout(tSync);
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Wilder's stage moves with the page: during the tour he was left on Home (owner report)
+      clearTimeout(tShow);
+      tShow = after(() => setHold(holdFor(i)), 350);
       after(() => {
         w.silent = true;
         w.hostSync(viewIdx());

@@ -98,6 +98,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   theme: 'Light',
   doodles: true,
   motion: true,
+  cursor: 'doodles',
   aiTone: 'Professional',
 };
 

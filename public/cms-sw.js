@@ -4,8 +4,8 @@
  * ({ title, body, url, tag }), so every notification looks the same on every device.
  * No caching: the CMS always needs the live server, and stale owner pages would be worse than none.
  */
-const ICON = '/legacy-brand/favicon-192x192.png';
-const BADGE = '/legacy-brand/favicon-96x96.png';
+const ICON = '/cms-icons/icon-192.png';
+const BADGE = '/cms-icons/badge-96.png';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));

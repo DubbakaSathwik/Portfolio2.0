@@ -180,7 +180,10 @@ export function FieldEditor({ f, value, set, title, context, path }: FieldProps)
     const a = ta.selectionStart;
     const b = ta.selectionEnd;
     if (a === b) {
-      toast('Select some words first, then tap ' + (mk === '{bold}' ? 'Bold' : 'Highlight'));
+      toast(
+        'Select some words first, then tap ' +
+          (mk === '**' ? 'Bold' : mk === '__' ? 'Underline' : 'Highlight'),
+      );
       return;
     }
     set(str.slice(0, a) + mk + str.slice(a, b) + mk + str.slice(b));
@@ -236,11 +239,14 @@ export function FieldEditor({ f, value, set, title, context, path }: FieldProps)
       {f.type === 'rich' && (
         <div className="c-rich">
           <div className="c-rbar">
-            <button type="button" className="c-rb" onMouseDown={wrap('{bold}')}>
+            <button type="button" className="c-rb" onMouseDown={wrap('**')} title="**text**">
               <b>B</b> Bold
             </button>
-            <button type="button" className="c-rb hl" onMouseDown={wrap('{bold & highlight}')}>
+            <button type="button" className="c-rb hl" onMouseDown={wrap('##')} title="##text##">
               <b>A</b> Highlight
+            </button>
+            <button type="button" className="c-rb" onMouseDown={wrap('__')} title="__text__">
+              <u>U</u> Underline
             </button>
             <button type="button" className="c-rb" onClick={() => set(plainText(str))}>
               Clear marks

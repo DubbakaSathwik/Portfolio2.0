@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import { ApiError } from '../http/errors';
 import { complete, firstJson } from './llm';
+import { MARKS_RULE } from '@/lib/content/marks';
 
 /**
  * "Ask AI" writing suggestions for the CMS (REQ-112), through the provider chain in llm.ts
@@ -31,8 +32,10 @@ export function buildPrompt(r: AiRequest): string {
     r.kind === 'tags'
       ? 'Each option is a comma-separated list of short tags.'
       : r.kind === 'rich'
-        ? 'You may wrap the 1–3 most important phrases as {bold & highlight}phrase{bold & highlight}. No other markup.'
-        : 'Plain text only, no markdown.';
+        ? MARKS_RULE
+        : r.kind === 'text'
+          ? 'Plain text only: one line, no marks.'
+          : MARKS_RULE;
   return [
     'You write copy for the personal portfolio website of Dubbaka Sathwik, a CSIT student, full-stack developer and creative designer from Hyderabad, India.',
     `Write exactly 3 alternative versions of the field "${r.field}"${r.section ? ` in ${r.section}` : ''}.`,

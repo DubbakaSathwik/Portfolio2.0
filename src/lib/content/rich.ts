@@ -1,28 +1,34 @@
 /**
- * Rich-text tags used in content (handoff §4.2):
- *   {bold & highlight}text{bold & highlight}  → bold orange text (no highlighter background)
- *   {bold}text{bold}                          → bold text
+ * Rich-text marks used in content (owner request 2026-12-06, the AI is told to use them too):
+ *   **text**   → bold
+ *   ##text##   → highlight (glowing orange text)
+ *   __text__   → underline
+ * The original tags keep working (handoff §4.2):
+ *   {bold & highlight}text{bold & highlight}  → highlight
+ *   {bold}text{bold}                          → bold
  * The legacy backup also contains typos such as `{bold &highlight}` and `{highlight}`;
  * these are accepted too. Output is a list of plain-text parts: callers render them as
  * React text nodes, so no HTML from content can ever be injected.
  */
-export type RichPart = { t: string; c: 'tx' | 'hl' | 'bd' };
+export type RichPart = { t: string; c: 'tx' | 'hl' | 'bd' | 'ul' };
 
-const HL = /\{\s*bold\s*&\s*highlight\s*\}|\{\s*highlight\s*\}/gi;
-const BD = /\{\s*bold\s*\}/gi;
+const HL = /\{\s*bold\s*&\s*highlight\s*\}|\{\s*highlight\s*\}|(?<!#)##(?!#)/gi;
+const BD = /\{\s*bold\s*\}|\*\*/gi;
+const UL = /__/g;
 
 export function parseRich(input: string | null | undefined): RichPart[] {
   const s = String(input ?? '')
     .replace(HL, '\u0001')
-    .replace(BD, '\u0002');
+    .replace(BD, '\u0002')
+    .replace(UL, '\u0003');
   const out: RichPart[] = [];
   let cur: RichPart['c'] = 'tx';
   let buf = '';
   for (const ch of s) {
-    if (ch === '\u0001' || ch === '\u0002') {
+    if (ch === '\u0001' || ch === '\u0002' || ch === '\u0003') {
       if (buf) out.push({ t: buf, c: cur });
       buf = '';
-      const mk = ch === '\u0001' ? 'hl' : 'bd';
+      const mk = ch === '\u0001' ? 'hl' : ch === '\u0002' ? 'bd' : 'ul';
       cur = cur === mk ? 'tx' : mk;
     } else {
       buf += ch;
@@ -36,7 +42,8 @@ export function parseRich(input: string | null | undefined): RichPart[] {
 export function plainText(input: string | null | undefined): string {
   return String(input ?? '')
     .replace(HL, '')
-    .replace(BD, '');
+    .replace(BD, '')
+    .replace(UL, '');
 }
 
 export function firstSentence(input: string | null | undefined): string {

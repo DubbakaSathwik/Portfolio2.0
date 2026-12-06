@@ -144,3 +144,25 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **System check → AI:** one check per provider: the key is accepted and a tiny real request is timed (warns over 15 s).
 - **CMS feedback:** a thin activity bar shows whenever anything loads or saves; buttons have press feedback and spinners while working; section on/off switches say the change goes live on Publish, with a Publish button in the message (the owner's "switches do nothing" report was the draft not being saved, then not published).
 
+
+## 2026-12-06: "almost final" polish (owner requests, 12 items)
+- **Tour fix:** when the tour moved to the next section, the page scrolled but Wilder's stage stayed in Home's slot. `hostNav` now moves the stage to the new section's slot after the scroll.
+- **Theme switch as a wave:** the same 10 strips and timing, but each strip's leading edge is a curve (9 points). The curve is deepest mid-drop and flat at the start and end, so the staggered strips ripple and the end is a clean cover.
+- **Text marks:** `**bold**`, `##highlight##` and `__underline__`. The old `{bold & highlight}` and `{bold}` still work. Every AI prompt (CMS field helpers, CMS chat, website chat) gets the same rule (`src/lib/content/marks.ts`), and the CMS toolbar inserts the new marks.
+- **Highlight is a glow:** an `#e85d04` text-shadow glow. The text itself is a nearby shade, because `#e85d04` as text fails WCAG AA (3.3:1 on light, 3.7:1 on dark): `#b74903` in light mode, `#fc8336` in dark mode (owner chose this, option b).
+- **Wilder's messages:** a frosted-glass bubble sized to its text (up to 320 px), with its tail pointing at him.
+- **Cursor:** the old glow is gone. CMS → Settings → Appearance → "Cursor effect" picks:
+  - falling doodles (the default);
+  - an orange line trail (after the owner's `useCanvasCursor`);
+  - none.
+
+  Mouse only (fine pointer), never under reduced motion, and it sleeps when idle.
+- **Popup photos:** no blurred fill. The frame takes the photo's own shape inside the space, and tapping the photo enlarges it full screen (arrows and Escape work; Escape closes only the enlarged photo).
+- **Events & leadership cards:** taller, with a larger picture, the date, the place and a "View details" line.
+- **Follow & connect:** 3 buttons per row (2 on phones), each with the app's icon.
+- **About cards type in:** the quote, "My Journey" and "My Philosophy" show blank, then type their text in about 1.2 s.
+  - Only the first time per visit (sessionStorage).
+  - The full text is in the server HTML, so search engines and screen readers are unaffected.
+  - Card heights are held, so nothing jumps.
+- **Dark mode nav:** the active button's icon was orange on orange; it is now dark.
+- **CMS logo:** a "DS" monogram in a rounded square with an orange pen nib. It appears in the app, on the sign-in screen, in the install icons (192/512/maskable/Apple) and in the notification badge.

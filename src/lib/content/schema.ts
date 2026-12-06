@@ -388,6 +388,8 @@ export const settingsSchema = z
     theme: z.enum(['Light', 'Dark']),
     doodles: z.boolean(),
     motion: z.boolean(),
+    /** cursor effect on desktops (owner request 2026-12-06): falling doodles, orange line trail, or none */
+    cursor: z.enum(['none', 'doodles', 'trail']).default('doodles'),
     aiTone: z.enum(['Professional', 'Friendly', 'Concise', 'Playful']),
     // Alert switches moved out of the content to the `settings` collection (lib/alerts.ts, migration 0004).
   })

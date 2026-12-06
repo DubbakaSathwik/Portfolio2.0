@@ -6,6 +6,7 @@
  * field. Answers stream in (Groq → NVIDIA → Gemini, on the server).
  */
 import { useEffect, useRef, useState } from 'react';
+import { parseRich } from '@/lib/content/rich';
 import { PAGE_SECTIONS, type PageSectionKey } from '@/lib/content/schema';
 import { apiStream, errMsg } from '../api';
 import { Spark } from '../fields';
@@ -232,7 +233,13 @@ export function AiPage() {
                     <i />
                   </span>
                 ) : (
-                  <p>{m.content}</p>
+                  <p>
+                    {parseRich(m.content).map((p, k) => (
+                      <span key={k} className={p.c}>
+                        {p.t}
+                      </span>
+                    ))}
+                  </p>
                 )}
                 {m.role === 'assistant' && m.content && !m.error && !(busy && i === chat.msgs.length - 1) && (
                   <div className="c-ai-acts">

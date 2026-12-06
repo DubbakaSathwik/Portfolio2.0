@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2c3d4a"/>
+      <stop offset="1" stop-color="#16212a"/>
+    </linearGradient>
+    <linearGradient id="or" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb57e"/>
+      <stop offset="1" stop-color="#e85d04"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.82" r="0.6">
+      <stop offset="0" stop-color="#ff9b51" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ff9b51" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <rect x="14" y="14" width="484" height="484" rx="104" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="4"/>
+  <!-- DS monogram -->
+  <text x="236" y="318" text-anchor="middle" font-family="Space Grotesk, Inter, Arial, sans-serif" font-weight="700" font-size="200" letter-spacing="-8" fill="#eaefef">DS</text>
+  <!-- edit underline -->
+  <rect x="96" y="352" width="190" height="16" rx="8" fill="url(#or)"/>
+  <!-- pen nib (the CMS: writing / editing) -->
+  <g transform="translate(372 372) rotate(45)">
+    <path d="M-22 -62 h44 v80 l-22 34 l-22 -34 z" fill="url(#or)"/>
+    <path d="M0 18 v22" stroke="#16212a" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="0" cy="14" r="6" fill="#16212a"/>
+    <rect x="-22" y="-84" width="44" height="16" rx="5" fill="#eaefef"/>
+  </g>
+</svg>

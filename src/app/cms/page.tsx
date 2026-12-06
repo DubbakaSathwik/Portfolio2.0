@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   // installable on phones and desktops (Chrome "Install app" / iOS "Add to Home Screen")
   manifest: '/cms.webmanifest',
   appleWebApp: { capable: true, title: 'CMS', statusBarStyle: 'black-translucent' },
-  icons: { apple: '/legacy-brand/apple-touch-icon.png' },
+  icons: { icon: '/cms-icons/icon-192.png', apple: '/cms-icons/apple-180.png' },
 };
 export const viewport: Viewport = { themeColor: '#0f141a' };
 

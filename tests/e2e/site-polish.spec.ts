@@ -60,8 +60,8 @@ test('light/dark switches behind 10 vertical blinds, without layout shift', asyn
     return {
       n: anims.length,
       duration: timing?.duration,
-      // 4 corners per strip
-      strips: (String(kf.at(-1)?.clipPath ?? '').match(/%/g)?.length ?? 0) / 8,
+      // 11 points per strip (2 top corners + a 9-point rounded edge), 2 numbers each
+      strips: (String(kf.at(-1)?.clipPath ?? '').match(/%/g)?.length ?? 0) / 22,
       dark: document.querySelector('.pg')!.classList.contains('dark'),
       shift: Math.abs(document.querySelector('.hero2 h1')!.getBoundingClientRect().top - before),
       left: document.documentElement.getAnimations({ subtree: true }).length,
@@ -74,10 +74,61 @@ test('light/dark switches behind 10 vertical blinds, without layout shift', asyn
   expect(r.shift).toBe(0);
 });
 
-test('popup photos fit their frame instead of being cropped', async ({ page }) => {
+test('popup photos fill a frame shaped like the photo, and enlarge on tap', async ({ page }) => {
   await page.goto('/#projects');
   await page.locator('#projects .card-open', { hasText: 'INTELLI-Query' }).click();
-  const img = page.getByRole('dialog').locator('.md-img').first();
+  const dlg = page.getByRole('dialog').first();
+  const img = dlg.locator('.md-imgel').first();
   await expect(img).toBeVisible();
-  expect(await img.evaluate((e) => getComputedStyle(e).backgroundSize)).toBe('contain');
+  expect(await img.evaluate((e) => getComputedStyle(e).objectFit)).toBe('contain');
+  // the frame takes the photo's own shape (no empty bands, no blurred fill)
+  await expect
+    .poll(async () =>
+      img.evaluate((e) => {
+        const im = e as HTMLImageElement;
+        const f = im.closest('.md-frame')!.getBoundingClientRect();
+        return Math.abs(f.width / f.height - im.naturalWidth / im.naturalHeight) < 0.03;
+      }),
+    )
+    .toBe(true);
+  await dlg.getByRole('button', { name: /^Enlarge INTELLI-Query, image 1/ }).click();
+  const zoom = page.locator('.md-zoom');
+  await expect(zoom).toBeVisible();
+  await expect(zoom.locator('.md-shotpos')).toHaveText(/^1 \/ \d+$/);
+  await zoom.getByRole('button', { name: 'Next image' }).click();
+  await expect(zoom.locator('.md-shotpos')).toHaveText(/^2 \/ \d+$/);
+  await page.keyboard.press('Escape'); // closes the enlarged photo, not the popup
+  await expect(zoom).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+});
+
+test('Wilder follows the tour from section to section (he was left on Home)', async ({ page }) => {
+  await page.goto('/');
+  const stage = page.locator('#wb-stage');
+  await stage.getByRole('button', { name: 'Yes, show me' }).click({ timeout: 20_000 });
+  // the stage lives in the slot after the section he stands on
+  const section = () =>
+    page.evaluate(
+      () => document.getElementById('wb-stage')?.closest('.wbhold')?.previousElementSibling?.id ?? '',
+    );
+  const seen = new Set<string>();
+  for (let i = 0; i < 3; i++) {
+    await page
+      .locator('#wb-stage')
+      .getByRole('button', { name: 'Next', exact: true })
+      .click({ timeout: 15_000 });
+    await page.waitForTimeout(2500);
+    seen.add(await section());
+  }
+  seen.delete('home');
+  expect([...seen].length).toBeGreaterThan(0); // he moved on with the tour
+});
+
+test('About cards appear blank, then type their text in', async ({ page }) => {
+  await page.goto('/');
+  const q = page.locator('.ab-quote');
+  await q.scrollIntoViewIfNeeded();
+  await expect(q).toHaveClass(/ti-wait/);
+  await expect(q).not.toHaveClass(/ti-wait/, { timeout: 5_000 });
+  await expect(q.locator('blockquote')).not.toHaveText('');
 });
