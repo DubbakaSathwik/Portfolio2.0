@@ -118,3 +118,9 @@ These controls reduce risk; they do not make the site invulnerable.
 - **Admin endpoints added:** `/admin/visitors` (list, stats, detail, tag, erase with revocation check), `/admin/alerts` (+ `test`, `flush`), `/admin/push-devices`. All owner-only through `adminRoute`. `/internal/alerts` (digest) requires `CRON_SECRET` with a constant-time compare.
 - **CSP additions:** FCM endpoints (`fcmregistrations`, `firebaseinstallations`, `fcm.googleapis.com`) in `connect-src` only. The service worker is same-origin and served with `Cache-Control: no-cache`.
 
+## Website AI (pull request B)
+- `POST /api/v1/site-ai` is public: same-origin check, App Check token per question (consumed), 10 questions per visitor per hour (HMAC-keyed counter), and a global daily cap from the CMS. Over-limit answers are 429 with a plain message.
+- The AI only receives published, visible content as plain text (no links, ids, emails beyond what the Contact section shows publicly). Visitor messages are bounded (500 chars; at most 6 earlier turns of 1,500 chars) and the system prompt tells the model to ignore instructions inside them.
+- Provider keys are server-only environment variables, sent only in the `Authorization` header (tested); errors returned to visitors never include provider details.
+- The CMS chat (`/api/v1/admin/ai/chat`) is owner-only and shares the `ai` rate limit (30/hour).
+

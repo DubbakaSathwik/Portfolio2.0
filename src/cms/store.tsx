@@ -33,6 +33,7 @@ import { cmsAuth, configProblem, usingEmulator } from './firebase';
 export type AuthState = 'loading' | 'out' | 'denied' | 'in';
 export type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'invalid' | 'error' | 'conflict';
 export type Issue = { path: string; message: string };
+export type ToastAction = { label: string; run: () => void };
 export type ChangeEntry = { where: string; at: string };
 type Changes = { draftVersion: number; publishedVersion: number | null; changed: string[] };
 
@@ -57,8 +58,10 @@ type Ctx = {
   refreshChanges: () => Promise<void>;
   log: ChangeEntry[];
   clearLog: () => void;
-  toast: (m: string) => void;
+  toast: (m: string, action?: ToastAction) => void;
   toastMsg: string;
+  /** an optional button in the toast, e.g. { label: 'Publish', run } */
+  toastAction: ToastAction | null;
   unread: number;
   refreshUnread: () => Promise<void>;
 };
@@ -86,6 +89,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
   const [chg, setChg] = useState<Changes | null>(null);
   const [log, setLog] = useState<ChangeEntry[]>([]);
   const [toastMsg, setToastMsg] = useState('');
+  const [toastAction, setToastAction] = useState<ToastAction | null>(null);
   const [unread, setUnread] = useState(0);
 
   // live values for the async save loop
@@ -103,10 +107,17 @@ export function CmsProvider({ children }: { children: ReactNode }) {
   const justSignedIn = useRef(false);
   const toastT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const toast = useCallback((m: string) => {
+  const toast = useCallback((m: string, action?: ToastAction) => {
     clearTimeout(toastT.current);
     setToastMsg(m);
-    toastT.current = setTimeout(() => setToastMsg(''), 2600);
+    setToastAction(action ?? null);
+    toastT.current = setTimeout(
+      () => {
+        setToastMsg('');
+        setToastAction(null);
+      },
+      action ? 6000 : 2600,
+    );
   }, []);
 
   const refreshChanges = useCallback(async () => {
@@ -315,6 +326,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       clearLog: () => setLog([]),
       toast,
       toastMsg,
+      toastAction,
       unread,
       refreshUnread,
     }),
@@ -338,6 +350,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       log,
       toast,
       toastMsg,
+      toastAction,
       unread,
       refreshUnread,
     ],

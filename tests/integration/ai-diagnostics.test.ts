@@ -40,7 +40,7 @@ describe('Ask AI failure messages', () => {
     withGemini(() => {
       throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
     });
-    expect(await ask()).toMatch(/Gemini took longer than 25 seconds.*faster model/);
+    expect(await ask()).toMatch(/Gemini took longer than 2\d seconds.*System check/);
   });
   it('a network failure names its cause and code', async () => {
     withGemini(() => {
@@ -62,29 +62,29 @@ describe('Ask AI failure messages', () => {
   });
   it('a retired model, a refused key and other errors are told apart', async () => {
     withGemini(() => new Response('{}', { status: 404 }));
-    expect(await ask()).toMatch(/does not exist any more/);
+    expect(await ask()).toMatch(/model "[^"]+" does not exist/);
     restore();
     withGemini(() => new Response('{}', { status: 403 }));
-    expect(await ask()).toMatch(/check GEMINI_API_KEY/);
+    expect(await ask()).toMatch(/Gemini refused the API key/);
     restore();
     withGemini(() => new Response('{}', { status: 500 }));
-    expect(await ask()).toMatch(/returned an error \(500\)/);
+    expect(await ask()).toMatch(/Gemini answered 500/);
   });
 });
 
-describe('System check → Ask AI sends a real, timed request', () => {
+describe('System check → AI providers send a real, timed request', () => {
   const run = async () => {
     const r = await call(sc.POST, { method: 'POST', headers: H, body: { checks: ['gemini'] } });
     return (r.json as unknown as { results: Array<{ status: string; detail: string }> }).results[0]!;
   };
   it('reports how long Gemini took', async () => {
     const s = withGemini((url?: string) =>
-      ok(url?.includes(':generateContent') ? { candidates: [{ content: { parts: [{ text: 'OK' }] } }] } : {}),
+      ok(url?.includes('/chat/completions') ? { choices: [{ message: { content: 'OK' } }] } : {}),
     );
     const r = await run();
     expect(r.status).toBe('ok');
     expect(r.detail).toMatch(/answered a test request in \d+\.\d s/);
-    expect(s.calls.some((c) => c.url.endsWith(':generateContent'))).toBe(true);
+    expect(s.calls.some((c) => c.url.endsWith('/chat/completions'))).toBe(true);
   });
   it('explains a blocked connection, a timeout and a used-up quota', async () => {
     withGemini(() => {
@@ -93,7 +93,7 @@ describe('System check → Ask AI sends a real, timed request', () => {
     expect(await run()).toMatchObject({ status: 'fail', detail: expect.stringMatching(/ECONNRESET/) });
     restore();
     withGemini((url?: string) => {
-      if (url?.includes(':generateContent'))
+      if (url?.includes('/chat/completions'))
         throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
       return ok({});
     });
@@ -103,12 +103,12 @@ describe('System check → Ask AI sends a real, timed request', () => {
     });
     restore();
     withGemini((url?: string) =>
-      url?.includes(':generateContent') ? new Response('{}', { status: 429 }) : ok({}),
+      url?.includes('/chat/completions') ? new Response('{}', { status: 429 }) : ok({}),
     );
     expect(await run()).toMatchObject({ status: 'warn', detail: expect.stringMatching(/quota/) });
     restore();
     withGemini((url?: string) =>
-      url?.includes(':generateContent') ? new Response('{}', { status: 400 }) : ok({}),
+      url?.includes('/chat/completions') ? new Response('{}', { status: 400 }) : ok({}),
     );
     expect(await run()).toMatchObject({
       status: 'fail',

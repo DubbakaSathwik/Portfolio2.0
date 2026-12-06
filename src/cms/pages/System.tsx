@@ -156,15 +156,21 @@ export function SystemPage() {
     <>
       <p className="c-mut">
         Live tests of everything the site needs: database, sign-in, storage, email, Telegram, the bot check,
-        Gemini, backups and your content. Each problem says what is wrong and exactly where to get or change
-        the key. Key values are never shown.
+        the AI services, backups and your content. Each problem says what is wrong and exactly where to get or
+        change the key. Key values are never shown.
       </p>
       <div className="c-card">
         <div className="c-card-h">
           <div>
             <h3 className="c-h3">{headline}</h3>
             <small className="c-mut sm">
-              {report ? `Last run ${fmtWhen(report.ranAt)}` : busy ? 'Running…' : ''}
+              {report ? (
+                `Last run ${fmtWhen(report.ranAt)}`
+              ) : busy ? (
+                <span className="c-spin">Running…</span>
+              ) : (
+                ''
+              )}
             </small>
           </div>
           <div className="c-sec-a">
@@ -177,7 +183,7 @@ export function SystemPage() {
               onClick={() => void run()}
               disabled={busy !== null}
             >
-              {busy === 'all' ? 'Checking…' : 'Run all checks'}
+              {busy === 'all' ? <span className="c-spin">Checking…</span> : 'Run all checks'}
             </button>
           </div>
         </div>
@@ -242,7 +248,7 @@ export function SystemPage() {
                 onClick={() => void sendTest(ch)}
                 disabled={t === 'busy'}
               >
-                {t === 'busy' ? 'Sending…' : 'Send'}
+                {t === 'busy' ? <span className="c-spin">Sending…</span> : 'Send'}
               </button>
             </div>
           );
@@ -280,7 +286,7 @@ export function SystemPage() {
                     onClick={() => void run(r.id)}
                     disabled={busy !== null}
                   >
-                    {busy === r.id ? 'Checking…' : 'Re-check'}
+                    {busy === r.id ? <span className="c-spin">Checking…</span> : 'Re-check'}
                   </button>
                 </div>
                 {open[r.id] && r.fix.length > 0 && (
@@ -319,7 +325,13 @@ export function SystemPage() {
               onClick={() => void checkLinks()}
               disabled={linkBusy}
             >
-              {linkBusy ? 'Checking…' : links ? 'Check again' : 'Check all links'}
+              {linkBusy ? (
+                <span className="c-spin">Checking…</span>
+              ) : links ? (
+                'Check again'
+              ) : (
+                'Check all links'
+              )}
             </button>
           </div>
           <p className="c-mut sm">

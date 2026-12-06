@@ -4,11 +4,19 @@
  * ./pages; they read the draft from the store and change it with `edit()`, which autosaves.
  */
 import Link from 'next/link';
-import { Fragment, useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+} from 'react';
 import { parseRich } from '@/lib/content/rich';
 import { SECTION_KEYS, type SectionKey } from '@/lib/content/schema';
 import { THEME_KEY, usePref, writePref } from '@/components/site/prefs';
-import { api, errMsg } from './api';
+import { api, busyNow, busySubscribe, errMsg } from './api';
 import { Icon } from './icons';
 import { NAV, Nav, parseHash, toHash, type AiTarget, type NavState, type Page } from './nav';
 import { SECTIONS_UI } from './schema-ui';
@@ -172,6 +180,7 @@ function Shell() {
   return (
     <Nav.Provider value={navCtx}>
       <div className={'cms' + (dark ? ' dark' : '')}>
+        <ActivityBar saving={S.save === 'saving'} />
         <aside className="c-side">
           <Link className="c-brand" href="/">
             <span className="c-mark">DS</span>
@@ -384,12 +393,23 @@ function Shell() {
         {ai && <AiDrawer t={ai} close={() => setAi(null)} tone={D?.settings.aiTone ?? 'Professional'} />}
         {S.toastMsg && (
           <div className="c-toast" role="status">
-            {S.toastMsg}
+            <span>{S.toastMsg}</span>
+            {S.toastAction && (
+              <button type="button" className="c-toast-act" onClick={S.toastAction.run}>
+                {S.toastAction.label}
+              </button>
+            )}
           </div>
         )}
       </div>
     </Nav.Provider>
   );
+}
+
+/** A thin bar across the top while anything is loading or saving (owner request: feedback). */
+function ActivityBar({ saving }: { saving: boolean }) {
+  const busy = useSyncExternalStore(busySubscribe, busyNow, () => false);
+  return <div className={'c-actbar' + (busy || saving ? ' on' : '')} aria-hidden="true" />;
 }
 
 const initials = (s: string) =>
@@ -450,7 +470,11 @@ function SaveLine() {
           : save === 'idle'
             ? 'Draft is up to date'
             : 'Not saved: see the note above the page';
-  return <small aria-live="polite">{txt}</small>;
+  return (
+    <small aria-live="polite" className={save === 'saving' ? 'c-spin' : undefined}>
+      {txt}
+    </small>
+  );
 }
 
 /** Shown above every page while the draft cannot be saved, with the way out. */
@@ -592,7 +616,7 @@ function EmulatorSignIn() {
   );
 }
 
-/* ---------- Ask AI drawer (REQ-112): three options from Gemini, applied with one tap ---------- */
+/* ---------- Ask AI drawer (REQ-112): three options from the AI (Groq → NVIDIA → Gemini), applied with one tap ---------- */
 const AI_MODES: Record<AiTarget['kind'], string[]> = {
   text: ['Improve', 'Shorten', 'More professional', 'Write for me'],
   rich: ['Improve', 'Add highlights', 'Shorten', 'More professional', 'Write for me'],
@@ -686,7 +710,7 @@ function AiDrawer({ t, close, tone }: { t: AiTarget; close: () => void; tone: st
             <div className="c-prog">
               <i></i>
             </div>
-            <p className="c-mut sm">Asking Gemini…</p>
+            <p className="c-mut sm">Asking the AI…</p>
           </>
         )}
         {err && <p className="c-err">{err}</p>}
@@ -735,7 +759,7 @@ function AiDrawer({ t, close, tone }: { t: AiTarget; close: () => void; tone: st
           })}
         </div>
         <p className="c-mut sm">
-          Suggestions from Gemini. Words in [BRACKETS] are for you to fill in. Check facts before publishing.
+          Suggestions from the AI. Words in [BRACKETS] are for you to fill in. Check facts before publishing.
         </p>
       </div>
     </div>

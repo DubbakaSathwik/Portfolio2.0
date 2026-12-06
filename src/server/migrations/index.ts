@@ -148,6 +148,25 @@ export const MIGRATIONS: Migration[] = [
       return `usage:${await ensureCollection(db, 'usage', VALIDATORS.usage!)}`;
     },
   },
+  {
+    id: '0006_site_ai',
+    description: 'Website AI: usage counter for visitor questions (siteai) and its settings document',
+    async up(db) {
+      const v = await ensureCollection(db, 'usage', VALIDATORS.usage!);
+      const r = await db.collection<{ _id: string }>('settings').updateOne(
+        { _id: 'siteai' },
+        {
+          $setOnInsert: {
+            value: { enabled: true, dailyCap: 200 },
+            updatedAt: new Date(),
+            updatedBy: 'system:migration',
+          },
+        },
+        { upsert: true },
+      );
+      return `usage:${v}, siteai:${r.upsertedCount ? 'seeded' : 'kept'}`;
+    },
+  },
 ];
 
 /** Old content alert switches → the new alert settings (only when the new settings don't exist yet). */

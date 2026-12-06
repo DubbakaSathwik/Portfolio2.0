@@ -408,7 +408,7 @@ function Asset({ f, value, set }: { f: Field; value: string; set: (v: unknown) =
           aria-label={f.label}
         />
         <label className="c-btn ghost sm">
-          {busy ? 'Uploading…' : value ? 'Replace' : 'Upload'}
+          {busy ? <span className="c-spin">Uploading…</span> : value ? 'Replace' : 'Upload'}
           <input
             type="file"
             hidden

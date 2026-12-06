@@ -14,6 +14,7 @@ export const LIMITS = {
   syscheck: { max: 30, windowSec: 3600 },
   admin: { max: 600, windowSec: 600 },
   upload: { max: 60, windowSec: 3600 },
+  siteai: { max: 10, windowSec: 3600 }, // website AI: 10 questions per visitor per hour
 } as const;
 
 export async function rateLimit(req: Request, name: keyof typeof LIMITS, subject?: string): Promise<void> {

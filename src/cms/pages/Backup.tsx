@@ -292,7 +292,7 @@ export function BackupPage() {
                     onClick={() => void apply()}
                     disabled={busy === 'import'}
                   >
-                    {busy === 'import' ? 'Importing…' : 'Import'}
+                    {busy === 'import' ? <span className="c-spin">Importing…</span> : 'Import'}
                   </button>
                 </div>
               </div>
@@ -307,7 +307,7 @@ export function BackupPage() {
                 onClick={() => void saveNow()}
                 disabled={busy === 'snap'}
               >
-                {busy === 'snap' ? 'Saving…' : 'Save one now'}
+                {busy === 'snap' ? <span className="c-spin">Saving…</span> : 'Save one now'}
               </button>
             </div>
             {snaps.err && <p className="c-err">{snaps.err}</p>}
@@ -347,7 +347,13 @@ export function BackupPage() {
                   onClick={() => void restore(s)}
                   disabled={busy === s.id}
                 >
-                  {busy === s.id ? 'Restoring…' : confirm === s.id ? 'Tap to confirm' : 'Restore'}
+                  {busy === s.id ? (
+                    <span className="c-spin">Restoring…</span>
+                  ) : confirm === s.id ? (
+                    'Tap to confirm'
+                  ) : (
+                    'Restore'
+                  )}
                 </button>
               </div>
             ))}

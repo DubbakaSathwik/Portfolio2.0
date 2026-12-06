@@ -62,6 +62,9 @@ Error format: `{ "error": { "code": "VALIDATION_FAILED", "message": "…", "fiel
 | GET/PUT `/api/v1/admin/alerts`, POST `/alerts/test`, `/alerts/flush` | owner | Alert settings, test sends, digest now |
 | GET/POST `/api/v1/admin/push-devices`, DELETE `/push-devices/[id]` | owner | Phone notification devices (FCM) |
 | POST `/api/v1/internal/alerts` | `CRON_SECRET` | Hourly digest (scheduled function `alert-digest`) |
+| POST `/api/v1/site-ai` | same-origin + App Check + rate limits + daily cap | Website AI chat: picks sections, streams the answer (one JSON line, then text) |
+| GET/PUT `/api/v1/admin/site-ai` | owner | Website AI on/off, daily cap, providers, answered today |
+| POST `/api/v1/admin/ai/chat` | owner + rate limit | CMS AI assistant: streamed answer about the chosen draft sections |
 | GET `/api/v1/resume/[id]` | none | Count the download, redirect to the file |
 | GET `/api/v1/admin/me` | admin | Who am I and my claims |
 | GET/PUT `/api/v1/admin/content/draft` | admin | Read or replace the draft (optimistic `version`) |

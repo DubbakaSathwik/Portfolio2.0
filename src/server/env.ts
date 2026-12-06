@@ -36,6 +36,25 @@ const schema = z
       .regex(/^[a-z0-9.-]+$/)
       .default('gemini-3.8-flash'),
     /**
+     * AI providers (owner choice 2026-12-05). All optional; with none, AI features say they are
+     * not set up. NVIDIA Nemotron answers website visitors; Groq answers first in the CMS.
+     */
+    NVIDIA_API_KEY: opt,
+    NVIDIA_MODEL: z
+      .string()
+      .regex(/^[\w./:-]+$/)
+      .default('nvidia/nemotron-3-ultra-550b-a55b'),
+    /** the model that picks which sections a question is about (first step); default: NVIDIA_MODEL */
+    NVIDIA_ROUTER_MODEL: z
+      .string()
+      .regex(/^[\w./:-]*$/)
+      .default(''),
+    GROQ_API_KEY: opt,
+    GROQ_MODEL: z
+      .string()
+      .regex(/^[\w./:-]+$/)
+      .default('llama-3.3-70b-versatile'),
+    /**
      * Human check (REQ-014): Firebase App Check with reCAPTCHA (Fraud Defense / Enterprise by
      * default, or classic v3). Nothing secret is needed here: the provider is registered in the
      * Firebase console and the server verifies tokens with the service account. The site key is

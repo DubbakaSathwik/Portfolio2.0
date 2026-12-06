@@ -457,7 +457,7 @@ function VisitorList({ days, open }: { days: number; open: (id: string) => void 
       </div>
       {next && (
         <button type="button" className="c-btn ghost sm" onClick={() => void more()} disabled={busy}>
-          {busy ? 'Loading…' : 'Show more'}
+          {busy ? <span className="c-spin">Loading…</span> : 'Show more'}
         </button>
       )}
     </div>
@@ -597,7 +597,7 @@ function VisitorView({ id, back }: { id: string; back: () => void }) {
                   onClick={() => void saveLabel()}
                   disabled={saving || label === null || label === d.label}
                 >
-                  {saving ? 'Saving…' : 'Save tag'}
+                  {saving ? <span className="c-spin">Saving…</span> : 'Save tag'}
                 </button>
               </div>
             </div>

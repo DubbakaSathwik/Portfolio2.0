@@ -139,7 +139,7 @@ describe('notes', () => {
   });
 });
 
-describe('AI suggestions (Gemini stubbed at the HTTP boundary)', () => {
+describe('AI suggestions (provider stubbed at the HTTP boundary)', () => {
   const req = {
     field: 'Card summary',
     section: 'Projects › INTELLI-Query',
@@ -158,11 +158,7 @@ describe('AI suggestions (Gemini stubbed at the HTTP boundary)', () => {
       {
         match: /^https:\/\/generativelanguage\.googleapis\.com\//,
         respond: () =>
-          ok({
-            candidates: [
-              { content: { parts: [{ text: JSON.stringify({ options: ['One', 'Two', 'Three'] }) }] } },
-            ],
-          }),
+          ok({ choices: [{ message: { content: JSON.stringify({ options: ['One', 'Two', 'Three'] }) } }] }),
       },
     ]);
     restore = s.restore;
@@ -188,7 +184,7 @@ describe('AI suggestions (Gemini stubbed at the HTTP boundary)', () => {
     const s2 = stubFetch([
       {
         match: /^https:\/\/generativelanguage\.googleapis\.com\//,
-        respond: () => ok({ candidates: [{ content: { parts: [{ text: 'not json' }] } }] }),
+        respond: () => ok({ choices: [{ message: { content: 'not json' } }] }),
       },
     ]);
     restore = s2.restore;

@@ -176,7 +176,7 @@ export function AlertsPage() {
                 onClick={() => void flush()}
                 disabled={flushing || !d.queued}
               >
-                {flushing ? 'Sending…' : 'Send digest now'}
+                {flushing ? <span className="c-spin">Sending…</span> : 'Send digest now'}
               </button>
             </div>
           )}
@@ -405,7 +405,7 @@ function PhoneSetup({ serverReady }: { serverReady: boolean }) {
                 onClick={() => void enable()}
                 disabled={busy || !env}
               >
-                {busy ? 'Enabling…' : 'Enable on this device'}
+                {busy ? <span className="c-spin">Enabling…</span> : 'Enable on this device'}
               </button>
             </div>
             {err && <p className="c-err">{err}</p>}

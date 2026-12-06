@@ -22,6 +22,19 @@ export const setAuthFailHandler = (l: Listener) => {
   onAuthFail = l;
 };
 
+/* ---------- in-flight requests: drives the CMS activity bar ---------- */
+let inFlight = 0;
+const busyListeners = new Set<() => void>();
+const setBusy = (d: number) => {
+  inFlight = Math.max(0, inFlight + d);
+  busyListeners.forEach((f) => f());
+};
+export const busySubscribe = (f: () => void) => {
+  busyListeners.add(f);
+  return () => void busyListeners.delete(f);
+};
+export const busyNow = () => inFlight > 0;
+
 async function token(): Promise<string> {
   const u = cmsAuth().currentUser;
   if (!u) throw new CmsApiError(401, 'UNAUTHENTICATED', 'Please sign in again.');
@@ -47,15 +60,25 @@ export async function api<T>(
     headers['content-type'] = 'application/json';
   }
   let r: Response;
+  setBusy(1);
   try {
     r = await fetch(`/api/v1/admin/${path}`, { method: o.method ?? 'GET', headers, body, cache: 'no-store' });
   } catch {
+    setBusy(-1);
     throw new CmsApiError(
       0,
       'OFFLINE',
       'You seem to be offline. Your changes are kept on this page; try again.',
     );
   }
+  try {
+    return await readResponse<T>(r);
+  } finally {
+    setBusy(-1);
+  }
+}
+
+async function readResponse<T>(r: Response): Promise<T> {
   if (r.status === 401 || r.status === 403) onAuthFail(r.status);
   const ct = r.headers.get('content-type') ?? '';
   if (!r.ok) {
@@ -73,6 +96,48 @@ export async function api<T>(
   }
   if (ct.includes('json')) return (await r.json()) as T;
   return (await r.text()) as T;
+}
+
+/**
+ * POSTs JSON and reads a streamed text answer, calling `onText` with each piece. Errors before the
+ * stream starts arrive as normal API errors.
+ */
+export async function apiStream(
+  path: string,
+  body: unknown,
+  onText: (piece: string) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const headers = { authorization: `Bearer ${await token()}`, 'content-type': 'application/json' };
+  setBusy(1);
+  try {
+    let r: Response;
+    try {
+      r = await fetch(`/api/v1/admin/${path}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+        signal,
+      });
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      throw new CmsApiError(0, 'OFFLINE', 'You seem to be offline. Try again.');
+    }
+    if (!r.ok || !r.body) {
+      await readResponse(r);
+      return;
+    }
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const t = dec.decode(value, { stream: true });
+      if (t) onText(t);
+    }
+  } finally {
+    setBusy(-1);
+  }
 }
 
 /** Downloads a GET endpoint's response as a file (exports). */

@@ -191,6 +191,7 @@ export const VALIDATORS: Record<string, object> = {
     push: int(0),
     ai: int(0),
     beacon: int(0),
+    siteai: int(0),
   }),
 };
 

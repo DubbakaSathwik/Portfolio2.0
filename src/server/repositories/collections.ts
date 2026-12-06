@@ -154,7 +154,7 @@ export type AlertQueueDoc = {
   at: Date;
 };
 /** Monthly usage counters (System check → Usage). `_id` is the month in India time, e.g. "2026-12". */
-export const USAGE_FIELDS = ['email', 'telegram', 'push', 'ai', 'beacon'] as const;
+export const USAGE_FIELDS = ['email', 'telegram', 'push', 'ai', 'beacon', 'siteai'] as const;
 export type UsageField = (typeof USAGE_FIELDS)[number];
 export type UsageDoc = { _id: string; updatedAt: Date } & Partial<Record<UsageField, number>>;
 

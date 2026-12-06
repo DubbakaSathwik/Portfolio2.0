@@ -9,7 +9,15 @@ import { useState } from 'react';
 import { fmtWhen, useApi } from '../types';
 
 type Coll = { name: string; count: number; dataBytes: number; storageBytes: number; indexBytes: number };
-type Counters = { month: string; email: number; telegram: number; push: number; ai: number; beacon: number };
+type Counters = {
+  month: string;
+  email: number;
+  telegram: number;
+  push: number;
+  ai: number;
+  beacon: number;
+  siteai: number;
+};
 type Report = {
   generatedAt: string;
   database: {
@@ -71,11 +79,17 @@ export function UsageCard() {
         <div>
           <h3 className="c-h3">Usage</h3>
           <small className="c-mut sm">
-            {u ? `Measured ${fmtWhen(u.generatedAt)}` : r.loading ? 'Measuring…' : ''}
+            {u ? (
+              `Measured ${fmtWhen(u.generatedAt)}`
+            ) : r.loading ? (
+              <span className="c-spin">Measuring…</span>
+            ) : (
+              ''
+            )}
           </small>
         </div>
         <button type="button" className="c-btn ghost sm" onClick={() => void r.reload()} disabled={r.loading}>
-          {r.loading ? 'Measuring…' : 'Refresh'}
+          {r.loading ? <span className="c-spin">Measuring…</span> : 'Refresh'}
         </button>
       </div>
       {r.err && <p className="c-err">{r.err}</p>}
@@ -137,7 +151,8 @@ export function UsageCard() {
                 [m.resumeDownloads, 'Resume downloads'],
                 [m.telegram, 'Telegram messages sent'],
                 [m.push, 'Phone notifications delivered'],
-                [m.ai, 'AI requests (Gemini)'],
+                [m.ai, 'AI requests (CMS)'],
+                [m.siteai, 'Website AI answers'],
                 [m.email, 'Emails sent'],
               ] as const
             ).map(([n, l]) => (
