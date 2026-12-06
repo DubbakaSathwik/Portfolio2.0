@@ -24,7 +24,9 @@ import {
 } from './sections';
 import { DetailModal, Header, Loader, Wheel, useDoodles } from './chrome';
 import { LOADER_KEY, THEME_KEY, useLoaderSkipped, useStoredTheme, writePref } from './prefs';
-import { ENTRANCE_MS, startFx, themeShift } from './fx';
+import { ENTRANCE_MS, startFx } from './fx';
+import { blindsSwitch } from './blinds';
+import { flushSync } from 'react-dom';
 import { BotOverlay } from '@/bot/BotOverlay';
 
 /**
@@ -50,9 +52,11 @@ export function MainPage({ content, view }: { content: SiteContent; view: SiteVi
   const navLock = useRef<{ to: number; until: number } | null>(null);
   const { layer: doodles, kickAt } = useDoodles(dark);
 
-  // the switch runs in stages (fx.ts themeShift); the bot's "lights off" uses the same path
+  // light ⇄ dark behind vertical blinds (blinds.ts); the bot's "lights off" uses the same path.
+  // flushSync: the View Transition must see the new theme in the DOM when its callback returns.
   const setDark = useCallback(
-    (d: boolean) => themeShift(root.current, d, () => writePref('local', THEME_KEY, d ? 'dark' : 'light')),
+    (d: boolean) =>
+      blindsSwitch(() => flushSync(() => writePref('local', THEME_KEY, d ? 'dark' : 'light')), d),
     [],
   );
 
