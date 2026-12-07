@@ -1,7 +1,7 @@
 # Project state
 
 - **Project:** Dubbaka Sathwik Portfolio 2.0 (public site + Portfolio CMS). Personal PO is out of scope.
-- **Repository / branch:** `DubbakaSathwik/Portfolio2.0` @ `claude/focused-darwin-ij96ct`
+- **Repository / branch:** `DubbakaSathwik/Portfolio2.0` @ `initia` (security remediations; based on `main`)
 - **Working mode:** stop after every phase with a §71 handoff in `docs/handoffs/PHASE-N.md` (owner, 2026-12-05)
 - **Stack (owner-confirmed twice):**
   - Next.js 16 App Router (TypeScript strict) with Route Handlers as the backend, on Netlify;
@@ -20,6 +20,15 @@ A0 Next.js Route Handlers on Netlify · B1 Netlify · C1 Atlas free (existing cl
 | 3: Integration | ◐ complete except live-service checks (blocked: keys): `docs/handoffs/PHASE-3.md` |
 | 4: Test, security, CI/CD, handoff | ☑ complete (2026-12-05): `docs/handoffs/PHASE-4.md`. |
 | 5: Analytics, alerts, installable CMS (owner request) | ☑ complete (2026-12-05): `docs/handoffs/PHASE-5.md`. **Ready to deploy; not deployed.** |
+| 6: Polish, AI and final changes | ☑ complete; PR #22 merged into `main` (2026-12-07). Not deployed. |
+| Security remediation | ◐ implemented on `initia`; local checks recorded below, hosted CI pending. |
+
+## Security remediation on `initia`
+- Pin link-checker HTTP requests to validated public DNS results; revalidate each redirect.
+- Add a 20-request daily website AI cap per source IP; stop logging raw exception messages.
+- Pin GitHub Actions to immutable commit SHAs and add regression coverage for these controls.
+- Adjust the E2E loader helper to dismiss the overlay without disabling motion assertions.
+- Docker is unavailable locally, so MongoDB/Auth integration and browser E2E checks require hosted CI or a local service environment.
 
 ## Latest verification (2026-12-05, end of Phase 5)
 - `tsc` 0 errors · ESLint 0 problems · Prettier clean · `npm run build` OK.

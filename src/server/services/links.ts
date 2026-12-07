@@ -1,6 +1,8 @@
 import 'server-only';
 import { lookup } from 'node:dns/promises';
-import { isIP } from 'node:net';
+import { isIP, type LookupFunction } from 'node:net';
+import { request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 
 /**
  * Link checker (REQ-117). Only http(s) URLs on public hosts are fetched: private, loopback,
@@ -40,13 +42,42 @@ export function isPrivateAddress(ip: string): boolean {
   );
 }
 
-async function publicHost(u: URL): Promise<boolean> {
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
-  if (u.username || u.password) return false;
+async function publicAddresses(u: URL): Promise<string[] | null> {
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+  if (u.username || u.password) return null;
   const host = u.hostname.replace(/^\[|\]$/g, '');
-  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal')) return false;
-  const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => []);
-  return addrs.length > 0 && addrs.every((a) => !isPrivateAddress(a.address));
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal')) return null;
+  const addrs = isIP(host)
+    ? [{ address: host }]
+    : await lookup(host, { all: true, verbatim: true }).catch(() => []);
+  if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) return null;
+  return addrs.map((a) => a.address);
+}
+
+/** Pin every connection attempt to one of the public addresses checked for this DNS answer. */
+function pinnedLookup(address: string): LookupFunction {
+  const family = isIP(address);
+  return ((_hostname: string, options: { all?: boolean }, callback: (...args: unknown[]) => void) => {
+    if (options?.all) callback(null, [{ address, family }]);
+    else callback(null, address, family);
+  }) as unknown as LookupFunction;
+}
+
+type LinkResponse = { status: number; location: string | null };
+
+function requestPinned(url: URL, address: string, method: 'HEAD' | 'GET'): Promise<LinkResponse> {
+  return new Promise((resolve, reject) => {
+    const send = url.protocol === 'https:' ? httpsRequest : httpRequest;
+    const req = send(url, { method, headers: { host: url.host }, lookup: pinnedLookup(address) }, (res) => {
+      const result = { status: res.statusCode ?? 0, location: res.headers.location ?? null };
+      // Never download a response body; the checker needs only status and redirect headers.
+      res.destroy();
+      resolve(result);
+    });
+    req.setTimeout(8_000, () => req.destroy(new Error('link check timeout')));
+    req.once('error', reject);
+    req.end();
+  });
 }
 
 export async function checkLink(raw: string): Promise<LinkResult> {
@@ -57,17 +88,17 @@ export async function checkLink(raw: string): Promise<LinkResult> {
     return { url: raw, ok: false, status: null, note: 'Not a valid link' };
   }
   for (let hop = 0; hop <= 3; hop++) {
-    if (!(await publicHost(url)))
-      return { url: raw, ok: false, status: null, note: 'Host not allowed or not found' };
+    const addresses = await publicAddresses(url);
+    if (!addresses) return { url: raw, ok: false, status: null, note: 'Host not allowed or not found' };
     try {
-      let r = await fetch(url, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(8_000) });
+      const address = addresses[0]!;
+      let r = await requestPinned(url, address, 'HEAD');
       if (r.status === 405 || r.status === 403 || r.status === 501)
-        r = await fetch(url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(8_000) });
-      if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
-        url = new URL(r.headers.get('location')!, url);
+        r = await requestPinned(url, address, 'GET');
+      if (r.status >= 300 && r.status < 400 && r.location) {
+        url = new URL(r.location, url);
         continue;
       }
-      await r.body?.cancel().catch(() => {});
       return {
         url: raw,
         ok: r.status < 400,

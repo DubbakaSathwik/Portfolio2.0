@@ -45,4 +45,16 @@ export async function resetRateLimits() {
 }
 
 export const skipLoader = (page: Page) =>
-  page.emulateMedia({ reducedMotion: 'reduce' });
+  page.addInitScript(() => {
+    let seen = false;
+    const stopAt = Date.now() + 15_000;
+    const timer = window.setInterval(() => {
+      const overlay = document.querySelector<HTMLElement>('.ld-overlay');
+      if (overlay) {
+        seen = true;
+        overlay.click();
+      } else if (seen || Date.now() >= stopAt) {
+        window.clearInterval(timer);
+      }
+    }, 50);
+  });

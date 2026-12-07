@@ -53,13 +53,14 @@ No secret values appear in this repository.
 - **Link checker (admin):**
   - only http(s) URLs;
   - private, loopback, link-local, CGNAT and metadata IP ranges are refused before any request (SSRF guard, tested);
+  - the validated public DNS address is pinned for the request, preventing a second DNS lookup from rebinding to a private address;
   - redirects are followed manually and each hop is re-checked.
 
 ## Secrets and configuration
 - Environment variables are validated at startup; error messages name the variables, never their values.
 - Server-only values never use the `NEXT_PUBLIC_` prefix. The Firebase web config is public by design.
 - `.env*` files (except `.env.example`) and service-account JSON files are git-ignored.
-- **Logging** is structured JSON. Keys that look like tokens, emails, IPs, bodies or URIs are redacted, and message contents are never logged.
+- **Logging** is structured JSON. Keys that look like tokens, emails, IPs, bodies or URIs are redacted; raw exception messages and message contents are never logged.
 
 ## Headers
 `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS and COOP on every response; `noindex` on `/cms` and `/api`.
@@ -100,7 +101,7 @@ axe-core WCAG 2.1 A/AA scans run in e2e: home page (light and dark), a detail pa
 ## Known risks and limitations
 | Risk | Status |
 |---|---|
-| Link checker DNS rebinding: the host is resolved, then `fetch` resolves it again | Accepted: admin-only, rate-limited, 8 s timeout, no response body is returned. Review 2027-06. |
+| Link checker DNS rebinding | Fixed on `initia`: requests pin the checked public address; redirects are revalidated and pinned per hop. |
 | Real App Check verification is not exercised by automated tests (App Check has no emulator; a fake verifier with the same single-use contract is used); tests stub them at the HTTP boundary | Verify after the owner adds the keys (DEPLOYMENT.md checklist) |
 | Netlify Blobs driver not exercised locally (the fs driver is used in tests) | Verify on the first Netlify deploy preview |
 | Inline scripts allowed by the CSP | Accepted so pages stay static; mitigated by never rendering content as HTML. Revisit if Next.js supports hashes for its inline scripts. |
@@ -119,7 +120,7 @@ These controls reduce risk; they do not make the site invulnerable.
 - **CSP additions:** FCM endpoints (`fcmregistrations`, `firebaseinstallations`, `fcm.googleapis.com`) in `connect-src` only. The service worker is same-origin and served with `Cache-Control: no-cache`.
 
 ## Website AI (pull request B)
-- `POST /api/v1/site-ai` is public: same-origin check, App Check token per question (consumed), 10 questions per visitor per hour (HMAC-keyed counter), and a global daily cap from the CMS. Over-limit answers are 429 with a plain message.
+- `POST /api/v1/site-ai` is public: same-origin check, App Check token per question (consumed), 10 questions per visitor per hour and 20 per source IP per day (HMAC-keyed counters), plus a global daily cap from the CMS. Over-limit answers are 429 with a plain message.
 - The AI only receives published, visible content as plain text (no links, ids, emails beyond what the Contact section shows publicly). Visitor messages are bounded (500 chars; at most 6 earlier turns of 1,500 chars) and the system prompt tells the model to ignore instructions inside them.
 - Provider keys are server-only environment variables, sent only in the `Authorization` header (tested); errors returned to visitors never include provider details.
 - The CMS chat (`/api/v1/admin/ai/chat`) is owner-only and shares the `ai` rate limit (30/hour).

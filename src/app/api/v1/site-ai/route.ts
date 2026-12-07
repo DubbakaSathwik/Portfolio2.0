@@ -1,6 +1,6 @@
 import { istDay } from '@/lib/visitor';
 import { ApiError, route } from '@/server/http/errors';
-import { assertSameOrigin, readJson } from '@/server/http/request';
+import { assertSameOrigin, ipKey, readJson } from '@/server/http/request';
 import { rateLimits } from '@/server/repositories/records';
 import { siteAiSettings } from '@/server/repositories/siteai';
 import { rateLimit } from '@/server/services/guards';
@@ -22,6 +22,12 @@ export const POST = route('siteai.ask', async (req) => {
     throw new ApiError('NOT_CONFIGURED', 'The assistant is off right now. Please use the contact form.');
   await rateLimit(req, 'siteai');
   await verifyHuman(req, body.token);
+  const perIpDay = await rateLimits.consume(`siteai-ip-day:${ipKey(req)}`, 20, 86_400);
+  if (!perIpDay.ok)
+    throw new ApiError(
+      'RATE_LIMITED',
+      'The assistant has reached its daily limit for this network. Please use the contact form.',
+    );
   const day = await rateLimits.consume(`siteai-day:${istDay()}`, s.dailyCap, 86_400);
   if (!day.ok)
     throw new ApiError(
