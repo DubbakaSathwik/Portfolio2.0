@@ -30,7 +30,5 @@ export const log = {
     write('error', event, {
       ...fields,
       errName: err instanceof Error ? err.name : typeof err,
-      // Error messages from drivers can contain hostnames or values; keep them short.
-      errMessage: err instanceof Error ? err.message.slice(0, 200) : undefined,
     }),
 };

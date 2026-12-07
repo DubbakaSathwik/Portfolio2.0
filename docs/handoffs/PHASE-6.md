@@ -1,7 +1,7 @@
 # Phase 6 handoff: polish, AI and final changes (pull requests #16–#22)
 
 ## A. Phase
-**Phase 6: everything after Phase 5**, owner requests, 2026-12-05 to 2026-12-06. Seven pull requests into `main`; #16–#21 are merged, #22 is open for review.
+**Phase 6: everything after Phase 5**, owner requests, 2026-12-05 to 2026-12-06. Seven pull requests into `main`; #16–#22 are merged.
 
 **Status: built and tested locally; not deployed.** Deployment is not authorized and the CI deploy job runs only on `main`.
 
@@ -88,7 +88,7 @@ Netlify Blobs as before. Static CMS icons are in `public/cms-icons/`.
 - [x] tsc, eslint, prettier clean
 - [x] 186 unit/integration and 38 E2E tests pass
 - [x] DECISIONS.md and this handoff written
-- [ ] Review and merge #22
+- [x] Review and merge #22
 - [ ] Set provider keys in Netlify, then deploy (needs your go-ahead)
 - [ ] Publish in the CMS; check cursor, AI chat and phone push on the live site
 

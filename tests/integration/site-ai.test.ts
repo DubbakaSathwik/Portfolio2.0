@@ -7,6 +7,8 @@ import * as siteAi from '@/app/api/v1/site-ai/route';
 import * as adminSiteAi from '@/app/api/v1/admin/site-ai/route';
 import * as chat from '@/app/api/v1/admin/ai/chat/route';
 import { resetEnvCache } from '@/server/env';
+import { ipKey } from '@/server/http/request';
+import { rateLimits } from '@/server/repositories/records';
 import { setHumanVerifierForTests } from '@/server/services/human-check';
 import { complete, firstJson, streamChat, stripThinking, ThinkFilter } from '@/server/services/llm';
 import { bearer, tokenFor } from '../support/auth';
@@ -225,6 +227,24 @@ describe('website AI chat', () => {
         .status,
     ).toBe(400);
     expect((await call(adminSiteAi.GET, { headers: bearer((await tokenFor()).token) })).status).toBe(403);
+  });
+
+  it('enforces the daily website AI allowance per source IP', async () => {
+    keys({ NVIDIA_API_KEY: 'n' });
+    const s = stubFetch([
+      { match: NV, respond: (_u, init) => (isStream(init) ? sse(['ok']) : done('{"sections":["about"]}')) },
+    ]);
+    restore = s.restore;
+    const ip = '198.51.100.60';
+    const req = new Request('http://localhost:3000', { headers: { 'x-forwarded-for': ip } });
+    const key = `siteai-ip-day:${ipKey(req)}`;
+    for (let i = 0; i < 20; i++) await rateLimits.consume(key, 20, 86_400);
+
+    const blocked = await ask({ question: 'Hi there?', token: 'ok-day-limit' }, ip);
+    expect(blocked.status).toBe(429);
+    expect(blocked.json.error?.message).toMatch(/daily limit for this network/);
+    expect(s.calls).toHaveLength(0);
+    expect((await ask({ question: 'Hi there?', token: 'ok-other-ip' }, '198.51.100.61')).status).toBe(200);
   });
 });
 
