@@ -45,4 +45,4 @@ export async function resetRateLimits() {
 }
 
 export const skipLoader = (page: Page) =>
-  page.addInitScript(() => sessionStorage.setItem('ds-loader-seen', '1'));
+  page.emulateMedia({ reducedMotion: 'reduce' });

@@ -2,8 +2,7 @@
 export const ENTRANCE_MS = 2600;
 /**
  * The page entrance after the loader (owner request): header, hero and side wheel arrive in a
- * staggered rise instead of appearing all at once. Repeat visits without the loader get the same
- * entrance from PRE_PAINT (MainPage). Skipped under reduced motion.
+ * staggered rise instead of appearing all at once. Skipped under reduced motion.
  */
 export function startEntrance(): void {
   if (typeof window === 'undefined') return;

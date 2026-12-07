@@ -745,8 +745,8 @@ export function DetailModal({
 /* ---------------- loader overlay ---------------- */
 /**
  * Loader (REQ-001), ported from Loader.dc.html. Runs as an overlay over the hero; the curtain then
- * lifts straight onto the page (the design's "Welcome in" demo screen is canvas-only). Shown once
- * per browser session, skipped for reduced motion, and dismissible with a click or any key.
+ * lifts straight onto the page (the design's "Welcome in" demo screen is canvas-only). Shown on
+ * each page load unless reduced motion is enabled, and dismissible with a click or any key.
  */
 export function Loader({
   f,

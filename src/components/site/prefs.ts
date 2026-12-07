@@ -6,7 +6,6 @@
 import { useSyncExternalStore } from 'react';
 
 export const THEME_KEY = 'ds-theme';
-export const LOADER_KEY = 'ds-loader-seen';
 const EVT = 'ds-prefs';
 
 const subscribe = (cb: () => void) => {
@@ -51,12 +50,11 @@ export function useStoredTheme(): string | null {
   );
 }
 
-/** True when the loader should not run: already seen this session, or reduced motion. */
+/** True when the loader should not run because reduced motion is enabled. */
 export function useLoaderSkipped(): boolean {
   return useSyncExternalStore(
     subscribe,
-    () =>
-      Boolean(read('session', LOADER_KEY)) || window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     () => false,
   );
 }
