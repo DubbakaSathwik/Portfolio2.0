@@ -1,9 +1,17 @@
-# Netlify configuration (DEPLOYMENT.md). Deploys come from GitHub Actions (.github/workflows/ci.yml)
-# after every check passes on `main`; turn off Netlify's own Git builds so a broken commit can
-# never go live and builds are not paid for twice.
+# Netlify configuration. Production deploys run in Netlify’s cloud environment so site secrets stay in Netlify.
 [build]
   command = "npm run build"
   publish = ".next"
+
+# Run idempotent migrations only for production. Preview builds must not mutate production data.
+[context.production]
+  command = "npm run migrate && npm run build"
+
+[context.deploy-preview]
+  command = "npm run build"
+
+[context.branch-deploy]
+  command = "npm run build"
 
 [build.environment]
   NODE_VERSION = "22"
