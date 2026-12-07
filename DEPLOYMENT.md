@@ -2,15 +2,15 @@
 
 The site runs on **Netlify** (pages and API as Next.js on Netlify Functions, file storage in Netlify Blobs) with **MongoDB Atlas** and **Firebase Auth**.
 
-Deploys are made by GitHub Actions **only** from `main`, after every check passes (`.github/workflows/ci.yml`). Your current site at dubbakasathwik.in stays untouched until you move the domain yourself (step 7).
+Netlify builds and deploys from the connected GitHub `main` branch. GitHub Actions runs quality, integration, end-to-end, and security checks; Netlify performs the production build using variables stored in Netlify. The current `dubbakasathwik.in` site stays untouched until you move the domain yourself (step 7).
 
 Publishing content from the CMS never needs a deploy.
 
 ## 1. MongoDB Atlas
-1. Open your existing cluster at <https://cloud.mongodb.com>. Go to **Database Access** and click **Add New Database User**. Choose a password user with the role *readWrite* on the database `portfolio2_prod`.
+1. Open your existing cluster at <https://cloud.mongodb.com>. Go to **Database Access** and click **Add New Database User**. Choose a password user with the role *readWrite* on the database `portfolio2_dev`.
 2. Under **Network Access**, allow `0.0.0.0/0`. Netlify Functions have no fixed IPs; the database user and its strong password protect the data.
 3. Under **Connect** → **Drivers**, copy the connection string (`mongodb+srv://…`).
-4. The deploy job runs `npm run migrate` before every deploy. It creates the collections, validators and indexes, and the starter content. It is safe to run again.
+4. Netlify runs `npm run migrate` before production builds. It creates or updates collections, validators, indexes, and starter content; the command is idempotent. Deploy previews skip migrations so they cannot change production data.
 
 ## 2. Firebase (project `dubbakasathwikportfolio`)
 1. Go to **Authentication → Sign-in method → Google** and turn it on.
@@ -28,14 +28,14 @@ Publishing content from the CMS never needs a deploy.
 | Phone notifications (installed CMS) | Firebase console → **Project settings → Cloud Messaging**: under *Web configuration → Web Push certificates* click **Generate key pair** and copy the public key; copy the **Sender ID** shown on the same page. The Cloud Messaging API is on by default for new projects. | `NEXT_PUBLIC_FIREBASE_VAPID_KEY`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` (both public; they are built into the CMS page) |
 
 ## 4. Netlify site
-1. Netlify → **Add new site → Deploy manually** (or import the repository). Then, under **Site configuration → Build & deploy → Continuous deployment**, **stop builds**. GitHub Actions deploys instead, so a commit that fails the checks can never go live, and you don't pay for builds twice.
+1. Connect this Netlify project to the GitHub repository and keep production builds enabled for `main`. Netlify performs the build in its own environment, where its secrets are available. GitHub Actions runs validation checks; it does not build or deploy. Production builds run migrations before `next build`; preview builds skip migrations.
 2. Go to **Site configuration → Environment variables** and add everything below. Every name is explained in `.env.example`.
 
 | Variable | Value |
 |---|---|
 | `APP_ENV` | `production` |
 | `SITE_URL` | `https://<site>.netlify.app` (later `https://dubbakasathwik.in`) |
-| `MONGODB_URI` / `MONGODB_DB` | from step 1 / `portfolio2_prod` |
+| `MONGODB_URI` / `MONGODB_DB` | from step 1 / `portfolio2_dev` |
 | `FIREBASE_PROJECT_ID` | `dubbakasathwikportfolio` |
 | `FIREBASE_SERVICE_ACCOUNT` | the JSON from step 2.4 (raw, or base64) |
 | `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | from step 2.3 |
@@ -43,19 +43,19 @@ Publishing content from the CMS never needs a deploy.
 | `STORAGE_DRIVER` | `blobs` |
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, Resend, Telegram, AI keys, phone notifications | from step 3 (never set `NEXT_PUBLIC_APPCHECK_DEBUG` on Netlify) |
 
-**Never set** `FIREBASE_AUTH_EMULATOR_HOST` or `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` on Netlify; the app refuses to start in production if either is set.
+**Never set** `FIREBASE_AUTH_EMULATOR_HOST` or `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` on Netlify; the app refuses to start in production if either is set. Treat `NEXT_PUBLIC_FIREBASE_*` and `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` as public values, not secrets; Next.js embeds them in browser bundles. Keep database URIs, Firebase service-account JSON, API tokens, `IP_HASH_SECRET`, and `CRON_SECRET` secret.
 
-3. Go to **User settings → Applications → Personal access tokens** and create a token. Copy the **Site ID** from **Site configuration → General**.
+3. Check Netlify build logs after a push to `main`; the Netlify project settings provide the build environment values.
 
-## 5. GitHub secrets
-Go to **Repository → Settings → Secrets and variables → Actions** and add:
-- `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID` (step 4.3);
-- `MONGODB_URI`, `MONGODB_DB` (for the migration step).
+## 5. GitHub Actions
+The CI workflow runs validation checks only and needs no Netlify deploy secrets. Netlify reads production configuration from Netlify project settings.
 
-The deploy job runs in the `production` environment. Under **Settings → Environments → production** you can require your own approval for each deploy.
+
+
+Previously configured GitHub deploy secrets are unused by this workflow; Netlify manages the build and deployment.
 
 ## 6. First deploy and checks
-1. Merge `claude/focused-darwin-ij96ct` into `main` (through a pull request). CI runs every check, applies migrations, deploys, and smoke-tests the live URL.
+1. Merge the reviewed change into `main`. GitHub Actions runs quality, integration, E2E, and secret-scan checks; Netlify then runs the production migration, builds, and deploys from the connected main branch.
 2. Open `https://<site>.netlify.app/cms` and sign in with Google once. You'll be told the account is not the owner yet, which is expected. Then run this on your computer, with `FIREBASE_SERVICE_ACCOUNT` set and without the emulator variables:
    ```bash
    npm run admin:grant -- <your-google-email>
