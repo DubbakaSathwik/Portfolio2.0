@@ -1,5 +1,4 @@
-// Run inside mongosh:  load("employee_crud.js")
-// or copy the commands one by one.
+// Optional: run all commands at once with   mongosh --file employee_crud.js
 use("test");
 db.createCollection("employee");
 db.employee.insertOne({"_id":123,"ename":"John","salary":5000,"age":35,"gender":"male"});
