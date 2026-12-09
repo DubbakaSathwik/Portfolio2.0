@@ -33,6 +33,19 @@ export default defineConfig({
           hookTimeout: 30_000,
         },
       },
+      {
+        // Security regression suite (see SECURITY_TEST_RESULTS.md): real MongoDB + Auth emulator.
+        resolve: { alias },
+        test: {
+          name: 'security',
+          include: ['security-tests/**/*.test.ts'],
+          environment: 'node',
+          setupFiles: ['tests/support/integration-setup.ts'],
+          fileParallelism: false,
+          testTimeout: 30_000,
+          hookTimeout: 30_000,
+        },
+      },
     ],
   },
 });

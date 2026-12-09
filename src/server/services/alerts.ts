@@ -72,6 +72,8 @@ export async function securityEvent(req: Request, kind: string, title: string, d
   try {
     const t = await rateLimits.consume(`alert:${kind}:${ipKey(req)}`, 1, 1800);
     if (!t.ok) return;
+    // Many source addresses must not add up to a flood either (SEC-001): 20 security alerts an hour.
+    if (!(await rateLimits.consume('alert:security-all', 20, 3600)).ok) return;
     const { ip, place } = requestPlace(req);
     await alert('security', securityAlert({ title, detail, ip, place, extra }, cmsLink('#system')));
   } catch (err) {

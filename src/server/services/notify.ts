@@ -48,7 +48,8 @@ export async function sendEmailDetailed(msg: {
       body: JSON.stringify({
         from: e.MAIL_FROM,
         to: [e.MAIL_TO],
-        subject: msg.subject.slice(0, 200),
+        // no CR/LF or other control characters: a visitor's name must never add mail headers (SEC-003)
+        subject: msg.subject.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').slice(0, 200),
         text: msg.text,
         ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
       }),

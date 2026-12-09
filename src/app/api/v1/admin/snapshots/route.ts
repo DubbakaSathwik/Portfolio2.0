@@ -14,7 +14,7 @@ export const GET = adminRoute('snapshots.list', {}, async (_req, admin) =>
 const schema = z.object({ reason: z.string().trim().min(1).max(120) }).strict();
 
 /** Manual restore point of the current draft. */
-export const POST = adminRoute('snapshots.create', {}, async (req, admin) => {
+export const POST = adminRoute('snapshots.create', { checkRevoked: true }, async (req, admin) => {
   const { reason } = await readJson(req, schema);
   const d = await contentRepo.getDraft(admin);
   if (!d) throw new ApiError('NOT_FOUND', 'There is no draft yet.');
