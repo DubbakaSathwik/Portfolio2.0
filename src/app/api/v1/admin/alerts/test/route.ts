@@ -90,7 +90,7 @@ function sample(e: AlertEvent): Rich {
 }
 
 /** Sends one sample to one channel, ignoring the switches (so the design can be checked anytime). */
-export const POST = adminRoute('alerts.test', {}, async (req, admin) => {
+export const POST = adminRoute('alerts.test', { checkRevoked: true }, async (req, admin) => {
   await rateLimit(req, 'syscheck', admin.uid);
   const { event, channel } = await readJson(req, schema);
   const rich = sample(event);

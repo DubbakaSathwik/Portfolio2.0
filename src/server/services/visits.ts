@@ -1,13 +1,16 @@
 import 'server-only';
 import { z } from 'zod';
 import { alertSettings } from '../repositories/alerts';
-import { analytics } from '../repositories/records';
+import { analytics, rateLimits } from '../repositories/records';
 import { visitors } from '../repositories/visitors';
 import { clientIp } from '../http/request';
 import { classify, istDay, parseNetlifyGeo, parseUserAgent, SESSION_ID, VISITOR_ID } from '@/lib/visitor';
 import { env } from '../env';
 import { alert, cmsLink } from './alerts';
-import { visitAlert } from './alert-templates';
+import { securityAlert, visitAlert } from './alert-templates';
+
+/** Most "genuine visitor" alerts the whole site sends per hour (flood protection, SEC-001). */
+export const VISIT_ALERTS_PER_HOUR = 12;
 
 /** Only known page shapes are recorded, so the collections cannot be flooded with junk paths. */
 export const PAGE_PATH = /^\/(?:(?:projects|events|creative|achievements|blog)\/[a-z0-9-]{1,80})?$/;
@@ -90,6 +93,26 @@ export async function recordVisit(req: Request, b: VisitInput) {
   if (!v || kind !== 'human') return { kind, alerted: false };
   const s = await alertSettings.get();
   if (!(await visitors.claimAlert(v._id, s.visitRule, istDay(), v.visits))) return { kind, alerted: false };
+  // Anyone can invent visitor ids, so "genuine visitor" alerts have a ceiling for the whole site
+  // (SEC-001): past it the visit is still recorded in Analytics, only the notification is skipped.
+  const budget = await rateLimits.consume('visit-alerts-hour', VISIT_ALERTS_PER_HOUR, 3600);
+  if (!budget.ok) {
+    if (budget.retryAfter > 0 && (await rateLimits.consume('visit-alerts-capped-notice', 1, 3600)).ok)
+      await alert(
+        'security',
+        securityAlert(
+          {
+            title: 'Visitor alerts capped',
+            detail: `More than ${VISIT_ALERTS_PER_HOUR} visitor alerts in an hour; extra ones are not sent (visits are still recorded)`,
+            ip: '',
+            place: '',
+            extra: '',
+          },
+          cmsLink('#analytics'),
+        ),
+      );
+    return { kind, alerted: false };
+  }
   const dev = [
     d.type[0]!.toUpperCase() + d.type.slice(1),
     `${d.browser}${d.browserVersion ? ` ${d.browserVersion.split('.')[0]}` : ''}`,

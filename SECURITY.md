@@ -125,3 +125,25 @@ These controls reduce risk; they do not make the site invulnerable.
 - Provider keys are server-only environment variables, sent only in the `Authorization` header (tested); errors returned to visitors never include provider details.
 - The CMS chat (`/api/v1/admin/ai/chat`) is owner-only and shares the `ai` rate limit (30/hour).
 
+
+## Security audit, 2026-12-09
+Full report: `SECURITY_AUDIT_REPORT.md` (verdict **conditionally safe**), tests: `SECURITY_TEST_RESULTS.md`, fixes: `SECURITY_REMEDIATION.md`, map: `ATTACK_SURFACE.md`.
+
+**Controls added**
+- Site-wide ceiling on "genuine visitor" alerts (12 per hour) and on security alerts (20 per hour), so anonymous traffic cannot flood Telegram or the phone.
+- Revocation check (`checkRevoked`) on every admin route that exports data, registers alert devices, runs backups/restore points or changes alert/AI settings. Plain draft reads and edits keep the local token check (valid until the token expires, at most 1 hour). Note: the Firebase Auth emulator always rejects revoked tokens, so tests record the flag instead of trying a revoked token.
+- Control characters are removed from email subjects.
+- A reusable regression suite in `security-tests/` runs with `npx vitest run` (project `security`) and `npx playwright test -c security-tests/playwright.security.config.ts`.
+
+**Accepted risks (owner to confirm)**
+| Risk | Why accepted |
+|---|---|
+| Anonymous beacon can create visitor/session records (SEC-006) | Limited per client, allow-listed paths and fields, 180-day TTL. Revisit with a global daily cap on new visitors if the database grows abnormally |
+| `X-Forwarded-For` fallback in `clientIp()` (SEC-007) | Only used when Netlify's header is absent (local runs). Do not host elsewhere without changing it |
+| Inline scripts in the CSP (SEC-010) | See the existing table |
+
+**Manual actions (not done by the audit)**
+1. Protect `main` on GitHub: require a pull request and the CI checks, block force pushes (SEC-004: Netlify now deploys `main` without waiting for CI).
+2. Netlify: scope secrets to the Production context; keep previews and fork builds secret-free; confirm the production `MONGODB_DB` (SEC-008, SEC-009).
+3. GitHub: enable Dependabot alerts and security updates (SEC-005).
+4. Atlas and Firebase consoles: verify the items in `SECURITY_AUDIT_REPORT.md` section 8.

@@ -18,7 +18,7 @@ const TYPES = {
 } as const;
 
 /** Downloads of the DRAFT content (what the site will look like after the next publish). */
-export const GET = adminRoute('content.export', {}, async (req, admin) => {
+export const GET = adminRoute('content.export', { checkRevoked: true }, async (req, admin) => {
   const { format } = q.parse(Object.fromEntries(new URL(req.url).searchParams));
   const backup = await buildBackup(admin, format === 'json');
   const c = backup.content;

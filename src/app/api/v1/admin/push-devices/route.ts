@@ -23,7 +23,7 @@ const schema = z
   .strict();
 
 /** Registers this browser/phone for push notifications (FCM token from the CMS). */
-export const POST = adminRoute('push.add', {}, async (req, admin) => {
+export const POST = adminRoute('push.add', { checkRevoked: true }, async (req, admin) => {
   const { token, label } = await readJson(req, schema);
   const id = await pushDevices.add(admin, token, label);
   await activity.record(admin, 'push.device_added', label);

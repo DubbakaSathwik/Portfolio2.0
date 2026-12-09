@@ -19,7 +19,7 @@ export const GET = adminRoute('alerts.get', {}, async (_req) =>
   }),
 );
 
-export const PUT = adminRoute('alerts.put', {}, async (req, admin) => {
+export const PUT = adminRoute('alerts.put', { checkRevoked: true }, async (req, admin) => {
   const value = await readJson(req, alertSettingsSchema);
   await alertSettings.save(admin, value);
   await activity.record(admin, 'alerts.update');

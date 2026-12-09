@@ -23,7 +23,7 @@ export const GET = adminRoute('siteai.get', {}, async () =>
   }),
 );
 
-export const PUT = adminRoute('siteai.put', {}, async (req, admin) => {
+export const PUT = adminRoute('siteai.put', { checkRevoked: true }, async (req, admin) => {
   const value = await readJson(req, siteAiSettingsSchema);
   await siteAiSettings.save(admin, value);
   await activity.record(admin, 'siteai.update', value.enabled ? `on · ${value.dailyCap}/day` : 'off');
