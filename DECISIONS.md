@@ -173,5 +173,5 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Fix:** `package.json` overrides pin `jose` to 5.10.0 under `jwks-rsa` (jose 5 ships CommonJS and ESM; jwks-rsa only uses `importJWK` and `exportSPKI`, which are unchanged).
 - **Tests:** `tests/unit/firebase-admin-load.test.ts` loads each Firebase Admin entry point in a child Node with `--no-experimental-require-module` (reproduces Netlify; fails on the old versions) and checks jwks-rsa still turns a served JWKS into a usable public key.
 - **Ruled out:** a first guess (Turbopack's hashed external aliases, switching to `next build --webpack`) was tried and did not fix the preview, so it was reverted.
-- **Still to confirm on Netlify:** the preview's `/api/v1/diag` must list every module as OK and `/api/v1/admin/me` must answer 401 JSON.
-- **Cleanup due:** `/api/v1/diag` is temporary (see its file header); remove it or put it behind the admin login after the preview confirms the fix.
+- **Confirmed on the Netlify deploy preview (2026-12-10):** the temporary probe listed every Firebase Admin module as loaded.
+- **Kept as a feature:** System check → Diagnostics (owner request) shows the module load check via the owner-only `GET /api/v1/admin/diag`, plus the failed requests this browser saw, marking host-level failures (no app JSON) separately from app errors. The temporary public `/api/v1/diag` was removed.

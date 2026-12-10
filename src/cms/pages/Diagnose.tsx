@@ -1,14 +1,14 @@
 'use client';
 /**
- * System check → Diagnostics (owner request 2026-12-10): shows why the server is failing, even when
- * the admin routes themselves cannot answer.
- *  1. "Server load check" calls /api/v1/diag, a separate public route that tries to load each
+ * System check → Diagnostics (owner request 2026-12-10): shows why the server is failing.
+ *  1. "Server load check" calls /api/v1/admin/diag, which tries to load each
  *     server module and reports the exact error (name, code, first line; never keys or values).
  *  2. "Failed requests in this browser" lists every call the CMS made that did not succeed, and
- *     says whether the app answered with its own error or the host failed before the app ran.
+ *     says whether the app answered with its own error or the host failed before the app ran. This
+ *     list still works when the admin routes themselves cannot answer.
  */
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { failedClear, failedSnapshot, failedSubscribe } from '../api';
+import { api, errMsg, failedClear, failedSnapshot, failedSubscribe } from '../api';
 import { useCms } from '../store';
 import { fmtWhen } from '../types';
 
@@ -24,29 +24,22 @@ export function DiagnoseCard() {
 
   const load = useCallback(
     (alive: () => boolean) =>
-      fetch('/api/v1/diag', { cache: 'no-store' })
-        .then(async (r) => {
-          const json = (r.headers.get('content-type') ?? '').includes('json');
-          if (!alive()) return;
-          if (!r.ok || !json) {
-            setDiag(null);
-            setNote(
-              `The check itself failed: HTTP ${r.status}${json ? '' : ' (no JSON: the host failed before the app ran)'}. Open Netlify → Logs & metrics → Functions for the error text.`,
-            );
-            setState('error');
-            return;
-          }
-          const d = (await r.json()) as Diag;
+      api<Diag>('diag').then(
+        (d) => {
           if (!alive()) return;
           setDiag(d);
+          setNote('');
           setState('done');
-        })
-        .catch(() => {
+        },
+        (e: unknown) => {
           if (!alive()) return;
           setDiag(null);
-          setNote('Could not reach the server.');
+          setNote(
+            `The check could not run: ${errMsg(e)} If this is a host error, open Netlify → Logs & metrics → Functions for the error text.`,
+          );
           setState('error');
-        }),
+        },
+      ),
     [],
   );
   useEffect(() => {
