@@ -46,6 +46,31 @@ const fail = (detail: string, fix: string[] = []) => ({ status: 'fail' as const,
 const skip = (detail: string, fix: string[] = []) => ({ status: 'skip' as const, detail, fix });
 
 /**
+ * The provider's own reason for a refusal (for example Google's "API key not valid"), shortened,
+ * with the key removed, so a bare "400" says what is actually wrong. Shown to the owner only.
+ */
+async function whyRefused(r: Response, key: string): Promise<string> {
+  try {
+    const raw = (await r.text()).slice(0, 2_000);
+    let msg: unknown = raw;
+    try {
+      const j = JSON.parse(raw) as unknown;
+      const e = (Array.isArray(j) ? j[0] : j) as {
+        error?: { message?: string } | string;
+        message?: string;
+        detail?: string;
+      };
+      msg = (typeof e?.error === 'string' ? e.error : e?.error?.message) ?? e?.message ?? e?.detail ?? raw;
+    } catch {
+      /* not JSON: use the text */
+    }
+    return String(msg).split(key).join('[key]').replace(/\s+/g, ' ').trim().slice(0, 200);
+  } catch {
+    return '';
+  }
+}
+
+/**
  * One AI provider: the key is accepted (model list) and a tiny real request is timed — the
  * same path the CMS and the website AI use.
  */
@@ -85,6 +110,15 @@ function aiCheck(
         return fail(`${name} rejected the API key.`, [
           `Create a new key (${link.label}) and update ${keyVar}.`,
         ]);
+      // Google answers a wrong key with 400 ("API key not valid"), not 401
+      if (r.status === 400) {
+        const why = await whyRefused(r, p.key);
+        return fail(`${name} refused the key check (400)${why ? `: ${why}` : '.'}`, [
+          /api key|credential/i.test(why)
+            ? `Create a new key (${link.label}) and update ${keyVar} in ${NETLIFY_ENV}.`
+            : `Re-check ${keyVar} and ${modelVar}.`,
+        ]);
+      }
       const t0 = Date.now();
       try {
         const g = await fetch(`${p.url}/chat/completions`, {
@@ -105,8 +139,12 @@ function aiCheck(
           ]);
         if (g.status === 429)
           return warn(`The key works, but the ${name} quota is used up for now.`, ['Wait and re-check.']);
-        if (!g.ok)
-          return fail(`${name} refused a test request (${g.status}).`, [`Re-check the key and ${modelVar}.`]);
+        if (!g.ok) {
+          const why = await whyRefused(g, p.key);
+          return fail(`${name} refused a test request (${g.status})${why ? `: ${why}` : '.'}`, [
+            `Re-check ${keyVar} and ${modelVar}.`,
+          ]);
+        }
         if (Date.now() - t0 > 15_000)
           return warn(`Works, but slowly: ${p.model} answered in ${secs} s.`, [
             'Requests over about 25 s fail (Netlify stops functions at about 26 s).',

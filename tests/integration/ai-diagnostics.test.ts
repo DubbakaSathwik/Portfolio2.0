@@ -86,6 +86,23 @@ describe('System check → AI providers send a real, timed request', () => {
     expect(r.detail).toMatch(/answered a test request in \d+\.\d s/);
     expect(s.calls.some((c) => c.url.endsWith('/chat/completions'))).toBe(true);
   });
+  it("says why a provider refused (Google answers 400 'API key not valid') without echoing the key", async () => {
+    process.env.GEMINI_API_KEY = 'AIzaSy-SECRET-KEY-VALUE-1234567890';
+    resetEnvCache();
+    const bad = () =>
+      new Response(
+        JSON.stringify([
+          { error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } },
+        ]),
+        { status: 400, headers: { 'content-type': 'application/json' } },
+      );
+    restore = stubFetch([{ match: GEMINI, respond: bad }]).restore;
+    const r = await run();
+    expect(r.status).toBe('fail');
+    expect(r.detail).toMatch(/API key not valid/);
+    expect(JSON.stringify(r)).toMatch(/GEMINI_API_KEY/); // the fix steps name the variable to change
+    expect(JSON.stringify(r)).not.toContain('SECRET-KEY-VALUE');
+  });
   it('explains a blocked connection, a timeout and a used-up quota', async () => {
     withGemini(() => {
       throw netErr('ECONNRESET');
