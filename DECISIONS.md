@@ -166,3 +166,9 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
   - Card heights are held, so nothing jumps.
 - **Dark mode nav:** the active button's icon was orange on orange; it is now dark.
 - **CMS logo:** a "DS" monogram in a rounded square with an orange pen nib. It appears in the app, on the sign-in screen, in the install icons (192/512/maskable/Apple) and in the notification badge.
+
+## 2026-12-10: production build uses webpack, not Turbopack (Netlify 500s)
+- **Symptom:** on Netlify, every route that loads Firebase Admin (all `/api/v1/admin/**`, `analytics/visit`) answered a bare HTTP 500 with no app log line, even signed out, while `/api/v1/health` (MongoDB only) worked. Same on the deploy preview of the current code.
+- **Finding:** Next 16's default production bundler (Turbopack) rewrites externalised packages to hashed aliases (`firebase-admin-a14c…`) that are symlinks in `.next/node_modules`. A webpack build references `firebase-admin/app` etc. directly and creates no aliases.
+- **Change:** `npm run build` is now `next build --webpack`. `next dev` is unchanged. Local verification: webpack build OK, signed-out admin routes answer 401 JSON, 39/39 browser tests pass.
+- **Not yet verified:** that this removes the 500 on Netlify. Check `/api/v1/admin/me` (expect 401 JSON) on the next deploy preview before relying on it. If it still fails, read the function log for the real error.
