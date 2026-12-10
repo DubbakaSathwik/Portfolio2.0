@@ -167,8 +167,11 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Dark mode nav:** the active button's icon was orange on orange; it is now dark.
 - **CMS logo:** a "DS" monogram in a rounded square with an orange pen nib. It appears in the app, on the sign-in screen, in the install icons (192/512/maskable/Apple) and in the notification badge.
 
-## 2026-12-10: production build uses webpack, not Turbopack (Netlify 500s)
-- **Symptom:** on Netlify, every route that loads Firebase Admin (all `/api/v1/admin/**`, `analytics/visit`) answered a bare HTTP 500 with no app log line, even signed out, while `/api/v1/health` (MongoDB only) worked. Same on the deploy preview of the current code.
-- **Finding:** Next 16's default production bundler (Turbopack) rewrites externalised packages to hashed aliases (`firebase-admin-a14c…`) that are symlinks in `.next/node_modules`. A webpack build references `firebase-admin/app` etc. directly and creates no aliases.
-- **Change:** `npm run build` is now `next build --webpack`. `next dev` is unchanged. Local verification: webpack build OK, signed-out admin routes answer 401 JSON, 39/39 browser tests pass.
-- **Not yet verified:** that this removes the 500 on Netlify. Check `/api/v1/admin/me` (expect 401 JSON) on the next deploy preview before relying on it. If it still fails, read the function log for the real error.
+## 2026-12-10: Firebase Admin crashed on Netlify (ERR_REQUIRE_ESM); jose pinned to 5
+- **Symptom:** on Netlify every route that loads Firebase Admin (all `/api/v1/admin/**`, `analytics/visit`) answered a bare HTTP 500 with no app log line, even signed out, while `/api/v1/health` (MongoDB only) worked. The deploy preview of the same code failed the same way.
+- **Cause (read from the preview with the temporary `/api/v1/diag` probe):** `require() of ES Module …/jose/dist/webapi/index.js from …/jwks-rsa/src/utils.js not supported`. firebase-admin 14.5.1 → jwks-rsa 4.1.0 → jose 6, which is ES-module-only. Local Node can `require()` it, Netlify's function runtime cannot. Only `firebase-admin/auth` and `/app-check` load jwks-rsa, so `app` and `messaging` still loaded.
+- **Fix:** `package.json` overrides pin `jose` to 5.10.0 under `jwks-rsa` (jose 5 ships CommonJS and ESM; jwks-rsa only uses `importJWK` and `exportSPKI`, which are unchanged).
+- **Tests:** `tests/unit/firebase-admin-load.test.ts` loads each Firebase Admin entry point in a child Node with `--no-experimental-require-module` (reproduces Netlify; fails on the old versions) and checks jwks-rsa still turns a served JWKS into a usable public key.
+- **Ruled out:** a first guess (Turbopack's hashed external aliases, switching to `next build --webpack`) was tried and did not fix the preview, so it was reverted.
+- **Still to confirm on Netlify:** the preview's `/api/v1/diag` must list every module as OK and `/api/v1/admin/me` must answer 401 JSON.
+- **Cleanup due:** `/api/v1/diag` is temporary (see its file header); remove it or put it behind the admin login after the preview confirms the fix.
