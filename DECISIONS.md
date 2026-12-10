@@ -166,3 +166,12 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
   - Card heights are held, so nothing jumps.
 - **Dark mode nav:** the active button's icon was orange on orange; it is now dark.
 - **CMS logo:** a "DS" monogram in a rounded square with an orange pen nib. It appears in the app, on the sign-in screen, in the install icons (192/512/maskable/Apple) and in the notification badge.
+
+## 2026-12-10: Firebase Admin crashed on Netlify (ERR_REQUIRE_ESM); jose pinned to 5
+- **Symptom:** on Netlify every route that loads Firebase Admin (all `/api/v1/admin/**`, `analytics/visit`) answered a bare HTTP 500 with no app log line, even signed out, while `/api/v1/health` (MongoDB only) worked. The deploy preview of the same code failed the same way.
+- **Cause (read from the preview with the temporary `/api/v1/diag` probe):** `require() of ES Module …/jose/dist/webapi/index.js from …/jwks-rsa/src/utils.js not supported`. firebase-admin 14.5.1 → jwks-rsa 4.1.0 → jose 6, which is ES-module-only. Local Node can `require()` it, Netlify's function runtime cannot. Only `firebase-admin/auth` and `/app-check` load jwks-rsa, so `app` and `messaging` still loaded.
+- **Fix:** `package.json` overrides pin `jose` to 5.10.0 under `jwks-rsa` (jose 5 ships CommonJS and ESM; jwks-rsa only uses `importJWK` and `exportSPKI`, which are unchanged).
+- **Tests:** `tests/unit/firebase-admin-load.test.ts` loads each Firebase Admin entry point in a child Node with `--no-experimental-require-module` (reproduces Netlify; fails on the old versions) and checks jwks-rsa still turns a served JWKS into a usable public key.
+- **Ruled out:** a first guess (Turbopack's hashed external aliases, switching to `next build --webpack`) was tried and did not fix the preview, so it was reverted.
+- **Confirmed on the Netlify deploy preview (2026-12-10):** the temporary probe listed every Firebase Admin module as loaded.
+- **Kept as a feature:** System check → Diagnostics (owner request) shows the module load check via the owner-only `GET /api/v1/admin/diag`, plus the failed requests this browser saw, marking host-level failures (no app JSON) separately from app errors. The temporary public `/api/v1/diag` was removed.

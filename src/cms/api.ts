@@ -22,6 +22,34 @@ export const setAuthFailHandler = (l: Listener) => {
   onAuthFail = l;
 };
 
+/* ---------- failed calls seen by this browser: shown in System check → Diagnostics ---------- */
+export type FailedCall = {
+  at: string;
+  method: string;
+  path: string;
+  status: number;
+  /** app = our own JSON error; host = the server answered without our JSON (it crashed or timed out
+   *  before the app could reply); offline = the request never got an answer. */
+  kind: 'app' | 'host' | 'offline';
+  code: string;
+  message: string;
+};
+let failed: FailedCall[] = [];
+const failListeners = new Set<() => void>();
+const noteFailure = (f: Omit<FailedCall, 'at'>) => {
+  failed = [{ ...f, at: new Date().toISOString() }, ...failed].slice(0, 40);
+  failListeners.forEach((l) => l());
+};
+export const failedSubscribe = (l: () => void) => {
+  failListeners.add(l);
+  return () => void failListeners.delete(l);
+};
+export const failedSnapshot = () => failed;
+export const failedClear = () => {
+  failed = [];
+  failListeners.forEach((l) => l());
+};
+
 /* ---------- in-flight requests: drives the CMS activity bar ---------- */
 let inFlight = 0;
 const busyListeners = new Set<() => void>();
@@ -65,6 +93,14 @@ export async function api<T>(
     r = await fetch(`/api/v1/admin/${path}`, { method: o.method ?? 'GET', headers, body, cache: 'no-store' });
   } catch {
     setBusy(-1);
+    noteFailure({
+      method: o.method ?? 'GET',
+      path: `admin/${path}`,
+      status: 0,
+      kind: 'offline',
+      code: 'OFFLINE',
+      message: 'No answer from the server (offline, blocked or timed out).',
+    });
     throw new CmsApiError(
       0,
       'OFFLINE',
@@ -72,13 +108,13 @@ export async function api<T>(
     );
   }
   try {
-    return await readResponse<T>(r);
+    return await readResponse<T>(r, `${o.method ?? 'GET'} admin/${path}`);
   } finally {
     setBusy(-1);
   }
 }
 
-async function readResponse<T>(r: Response): Promise<T> {
+async function readResponse<T>(r: Response, what: string): Promise<T> {
   if (r.status === 401 || r.status === 403) onAuthFail(r.status);
   const ct = r.headers.get('content-type') ?? '';
   if (!r.ok) {
@@ -87,6 +123,20 @@ async function readResponse<T>(r: Response): Promise<T> {
           error?: { code?: string; message?: string; fields?: Record<string, string> };
         })
       : {};
+    const [method = 'GET', ...rest] = what.split(' ');
+    const isJson = ct.includes('json') && Boolean(j.error);
+    // 401/403 are normal sign-in states, not faults worth listing
+    if (r.status !== 401 && r.status !== 403)
+      noteFailure({
+        method,
+        path: rest.join(' '),
+        status: r.status,
+        kind: isJson ? 'app' : 'host',
+        code: j.error?.code ?? (isJson ? 'ERROR' : 'NON_JSON'),
+        message: isJson
+          ? (j.error?.message ?? '')
+          : 'The host answered without our JSON error: the server function failed before the app could reply.',
+      });
     throw new CmsApiError(
       r.status,
       j.error?.code ?? 'ERROR',
@@ -124,7 +174,7 @@ export async function apiStream(
       throw new CmsApiError(0, 'OFFLINE', 'You seem to be offline. Try again.');
     }
     if (!r.ok || !r.body) {
-      await readResponse(r);
+      await readResponse(r, `POST admin/${path}`);
       return;
     }
     const reader = r.body.getReader();
