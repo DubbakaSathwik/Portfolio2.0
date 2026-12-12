@@ -7,6 +7,8 @@ import type { Detail, NavItem } from '@/lib/site/view';
 import { DOODLE_ART } from './doodle-art';
 import { Rich, css } from './ui';
 import { Logo } from './Logo';
+import { SocialIcon } from './social-icons';
+import { loadShareImage, shareToWhatsApp } from './share';
 
 /* ---------------- header ---------------- */
 export function Header({
@@ -17,6 +19,9 @@ export function Header({
   dark,
   setDark,
   onNav,
+  share,
+  shareUrl,
+  shareImage,
 }: {
   s: SiteContent['sections'];
   nav: NavItem[];
@@ -25,8 +30,23 @@ export function Header({
   dark: boolean;
   setDark: (d: boolean) => void;
   onNav: (i: number, e: React.MouseEvent) => void;
+  share: SiteContent['seo']['share'];
+  shareUrl: string;
+  shareImage: string;
 }) {
   const h = s.header.fields;
+  // On phones the image is read in advance: the share sheet only opens inside the tap itself.
+  const shareFile = useRef<File | null>(null);
+  useEffect(() => {
+    if (!share.on || !shareImage || !window.matchMedia('(pointer: coarse)').matches) return;
+    let alive = true;
+    void loadShareImage(shareImage).then((f) => {
+      if (alive) shareFile.current = f;
+    });
+    return () => {
+      alive = false;
+    };
+  }, [share.on, shareImage]);
   return (
     <header className={compact ? 'hdr compact' : 'hdr'}>
       <div className="wrap top1">
@@ -78,6 +98,24 @@ export function Header({
             </svg>
           </button>
         </div>
+        {share.on && (
+          <button
+            type="button"
+            className="share-btn"
+            aria-label="Share on WhatsApp"
+            title="Share on WhatsApp"
+            onClick={() =>
+              void shareToWhatsApp({
+                message: share.message,
+                url: shareUrl,
+                image: shareFile.current,
+                title: h.name,
+              })
+            }
+          >
+            <SocialIcon label="WhatsApp" />
+          </button>
+        )}
         <a className="fancy accent sm" href="#contact">
           <span className="top-key" />
           <span className="text">{h.hire}</span>

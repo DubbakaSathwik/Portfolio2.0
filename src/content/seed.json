@@ -1442,6 +1442,10 @@
   "domain": "https://dubbakasathwik.in",
   "verify": "",
   "ogImage": "",
+  "share": {
+   "on": true,
+   "message": "Hi! Have a look at Dubbaka Sathwik's portfolio: full-stack developer and creative designer from Hyderabad. {url}"
+  },
   "extraRobots": "Disallow: /po/\nDisallow: /cms/",
   "bots": {
    "Googlebot": true,
