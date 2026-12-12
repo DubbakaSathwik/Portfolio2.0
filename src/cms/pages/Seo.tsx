@@ -16,6 +16,7 @@ import {
   personJsonLd,
   type DetailEntry,
 } from '@/lib/seo';
+import { errMsg, uploadFile } from '../api';
 import { AskAi, Spark, Switch, Tags } from '../fields';
 import { itemsOf } from '../items';
 import { useNav } from '../nav';
@@ -39,9 +40,29 @@ export function SeoPage() {
   const SEO = D.seo;
   const tab = TABS.some(([id]) => id === N.seoTab) ? N.seoTab : 'pages';
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const [shareBusy, setShareBusy] = useState(false);
   const entries = detailEntries(D);
   const setSeo = (what: string, fn: (s: SiteContent['seo']) => void) =>
     S.edit('SEO › ' + what, (d) => fn(d.seo));
+
+  /** Uploads the share image (stored like every CMS upload) and fills in its address. */
+  const uploadShare = async (f: File | undefined) => {
+    if (!f) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) {
+      S.toast('Use a JPG, PNG, WebP or GIF image.');
+      return;
+    }
+    setShareBusy(true);
+    try {
+      const r = await uploadFile(f, 'Share image');
+      setSeo('share image', (x) => void (x.ogImage = r.url));
+      S.toast('Share image uploaded. Publish to make it live.');
+    } catch (e) {
+      S.toast(errMsg(e));
+    } finally {
+      setShareBusy(false);
+    }
+  };
 
   /** Writes one per-item override; an empty value removes it so the automatic one is used again. */
   const override = (e: DetailEntry, k: SeoKey, v: string, what: string) =>
@@ -538,17 +559,50 @@ export function SeoPage() {
             </div>
             <div className="c-fld">
               <span className="c-lbl">Default share image</span>
-              <input
-                className="c-in"
-                type="text"
-                placeholder="/uploads/… or https://…"
-                value={SEO.ogImage}
-                onChange={(e) => setSeo('share image', (s) => void (s.ogImage = e.target.value.trim()))}
-                aria-label="Share image"
-              />
+              <div className="c-row wrap">
+                <input
+                  className="c-in"
+                  type="text"
+                  placeholder="/media/… or https://…"
+                  value={SEO.ogImage}
+                  onChange={(e) => setSeo('share image', (x) => void (x.ogImage = e.target.value.trim()))}
+                  aria-label="Share image"
+                />
+                <label className="c-btn ghost sm" aria-disabled={shareBusy}>
+                  <span>{shareBusy ? 'Uploading…' : 'Upload image'}</span>
+                  <input
+                    className="c-file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    aria-label="Upload share image"
+                    disabled={shareBusy}
+                    onChange={(e) => {
+                      void uploadShare(e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                {SEO.ogImage && (
+                  <button
+                    type="button"
+                    className="c-btn ghost sm"
+                    onClick={() => setSeo('share image', (x) => void (x.ogImage = ''))}
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              {SEO.ogImage && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={SEO.ogImage}
+                  alt="Share image preview"
+                  style={{ marginTop: 10, width: 320, maxWidth: '100%', borderRadius: 12 }}
+                />
+              )}
               <small className="c-mut sm">
-                Shown when a link is shared on WhatsApp, LinkedIn or X. Each item&apos;s own page uses its
-                first screenshot.
+                Shown when a link is shared on WhatsApp, LinkedIn or X. Best size: 1200 × 630 pixels (JPG,
+                PNG, WebP or GIF, up to 4 MB). Each item&apos;s own page uses its first screenshot.
               </small>
             </div>
             <p className="c-mut sm">

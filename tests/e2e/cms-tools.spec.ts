@@ -116,3 +116,20 @@ test('system check runs every check and explains problems', async ({ page }) => 
   const gemini = page.locator('.c-fld', { hasText: 'Gemini' }).first();
   await expect(gemini).toContainText(/Not set up|Problem/);
 });
+
+test('SEO: uploading the share image fills in its address, shows a preview, and can be removed', async ({
+  page,
+}) => {
+  await page.goto('/cms#seo');
+  await page.getByRole('button', { name: 'Google setup' }).click();
+  const field = page.getByLabel('Share image', { exact: true });
+  await page
+    .getByLabel('Upload share image')
+    .setInputFiles({ name: 'share.png', mimeType: 'image/png', buffer: PNG });
+  // stored like every CMS upload; the address is filled in for you
+  await expect(field).toHaveValue(/^\/media\/img\/\d{4}\/\d{2}\/[a-f0-9]{24}\.png$/);
+  await expect(page.getByAltText('Share image preview')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(field).toHaveValue('');
+  await expect(page.getByAltText('Share image preview')).toHaveCount(0);
+});
