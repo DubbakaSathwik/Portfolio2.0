@@ -203,7 +203,10 @@ const SHAPES: Record<string, { test: RegExp; hint: string }> = {
     test: /^[a-z0-9.-]+$/,
     hint: 'uses lowercase letters, digits, dots and dashes only (no "models/" prefix)',
   },
-  GROQ_MODEL: { test: /^[A-Za-z0-9._/-]+$/, hint: 'is a model id such as openai/gpt-oss-120b' },
+  GROQ_MODEL: {
+    test: /^[A-Za-z0-9._/-]+$/,
+    hint: 'is a model id (letters, digits, dots, slashes, colons and dashes)',
+  },
   NVIDIA_MODEL: { test: /^[A-Za-z0-9._/-]+$/, hint: 'is a model id such as nvidia/model-name' },
   MAIL_TO: { test: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, hint: 'is an email address' },
 };

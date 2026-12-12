@@ -36,7 +36,7 @@ describe('new system checks', () => {
   it('env-hygiene names a quoted key and a spaced model without printing the values', async () => {
     const bad = fakeGoogleKey('S');
     setEnv('GEMINI_API_KEY', `"${bad}"`);
-    setEnv('GROQ_MODEL', ' openai/gpt-oss-120b ');
+    setEnv('GROQ_MODEL', ' padded-test-model ');
     const r = await one('env-hygiene');
     expect(r.status).toBe('fail');
     expect(r.detail).toMatch(/GEMINI_API_KEY is wrapped in quotes/);
