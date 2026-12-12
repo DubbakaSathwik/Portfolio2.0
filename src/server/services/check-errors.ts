@@ -180,7 +180,10 @@ export function explainRefusal(p: {
 export type EnvProblem = { name: string; issue: string; fix: string };
 
 const SHAPES: Record<string, { test: RegExp; hint: string }> = {
-  GEMINI_API_KEY: { test: /^AIza[0-9A-Za-z_-]{30,}$/, hint: 'starts with "AIza"' },
+  GEMINI_API_KEY: {
+    test: /^AIza[0-9A-Za-z_-]{30,}$/,
+    hint: 'starts with "AIza" (keys from Google AI Studio do; a key from another Google product may be accepted and then never answer)',
+  },
   GROQ_API_KEY: { test: /^gsk_[A-Za-z0-9]{20,}$/, hint: 'starts with "gsk_"' },
   NVIDIA_API_KEY: { test: /^nvapi-[A-Za-z0-9_-]{20,}$/, hint: 'starts with "nvapi-"' },
   RESEND_API_KEY: { test: /^re_[A-Za-z0-9_]{10,}$/, hint: 'starts with "re_"' },

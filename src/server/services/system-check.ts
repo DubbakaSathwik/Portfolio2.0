@@ -38,7 +38,11 @@ export type CheckResult = {
 type Check = Omit<CheckResult, 'ms' | 'status' | 'detail' | 'fix'> & {
   run: (ctx: Ctx) => Promise<Pick<CheckResult, 'status' | 'detail'> & { fix?: string[] }>;
 };
-type Ctx = { admin: AdminContext; content: { draft: SiteContent | null; published: SiteContent | null } };
+type Ctx = {
+  admin: AdminContext;
+  host: string;
+  content: { draft: SiteContent | null; published: SiteContent | null };
+};
 
 const T = (ms: number) => AbortSignal.timeout(ms);
 const NETLIFY_ENV = 'Netlify → Site configuration → Environment variables';
@@ -72,6 +76,7 @@ function aiCheck(
         ]);
       const name = PROVIDER_LABEL[id];
       let r: Response;
+      const tModels = Date.now();
       try {
         r = await fetch(`${p.url}/models`, {
           headers: { authorization: `Bearer ${p.key}` },
@@ -83,6 +88,7 @@ function aiCheck(
           'A VPN, proxy, firewall or antivirus can block the AI service: allow it or turn it off and re-check.',
         ]);
       }
+      const keyCheckMs = Date.now() - tModels;
       // Google answers a wrong key with 400 ("API key not valid"), others with 401/403
       if (r.status === 400 || r.status === 401 || r.status === 403) {
         const x = explainRefusal({
@@ -142,8 +148,9 @@ function aiCheck(
           ]);
         return ok(`Key works · ${p.model} answered a test request in ${secs} s`);
       } catch (err) {
-        return fail(fetchFailure(err, name, 14).message, [
-          `If it timed out: ${name} accepted the connection but did not answer in 14 s. That usually means this server's region is slow or blocked for ${name} (try a different Netlify function region), or the model is slow (set ${modelVar} to a faster one). A wrong key answers immediately, so the key is probably fine.`,
+        const keyCheck = ` The key check (list models) answered HTTP ${r.status} in ${keyCheckMs} ms${r.ok ? ', so the connection and the key work and only the test request hangs' : ''}.`;
+        return fail(fetchFailure(err, name, 14).message + keyCheck, [
+          `If it timed out: ${name} accepted the connection but did not answer in 14 s. That usually means this server's region is slow or blocked for ${name} (try a different Netlify function region), or the model is slow (set ${modelVar} to a faster one). If the key check above says HTTP 200, the key and the connection are fine: set ${modelVar} to a faster, non-"thinking" model.`,
           'If the connection failed: check the internet connection, VPN, proxy, firewall or antivirus.',
         ]);
       }
@@ -171,23 +178,31 @@ const CHECKS: Check[] = [
     id: 'runtime',
     group: 'Core',
     label: 'Which deploy am I looking at?',
-    async run() {
+    async run({ host }) {
       const e = process.env;
       const onNetlify =
         e.NETLIFY === 'true' || Boolean(e.AWS_LAMBDA_FUNCTION_NAME) || Boolean(e.NETLIFY_BLOBS_CONTEXT);
-      const context = e.CONTEXT ?? (onNetlify ? 'not reported by the host' : 'local');
+      // Netlify does not pass its deploy context to the running code, so the address is the clue:
+      // previews live at deploy-preview-N--site.netlify.app, branch deploys at branch--site.netlify.app
+      const kind = /^deploy-preview-\d+--/.test(host)
+        ? 'deploy-preview'
+        : /^[^.]+--[^.]+\.netlify\.app$/.test(host)
+          ? 'branch-deploy'
+          : e.CONTEXT || (onNetlify ? 'production or a custom domain' : 'local');
       const bits = [
+        `address: ${host || 'unknown'}`,
+        `kind: ${kind}`,
         `Node ${process.version}`,
         onNetlify ? 'running on Netlify' : 'not on Netlify (local or another host)',
-        `context: ${context}`,
         ...(e.AWS_REGION ? [`function region ${e.AWS_REGION}`] : []),
         ...(e.COMMIT_REF ? [`commit ${e.COMMIT_REF.slice(0, 7)}`] : []),
         ...(e.DEPLOY_ID ? [`deploy ${e.DEPLOY_ID.slice(0, 10)}`] : []),
       ];
-      if (/deploy-preview|branch-deploy/.test(context))
+      if (/deploy-preview|branch-deploy/.test(kind))
         return warn(`${bits.join(' · ')}. This is a preview, not the live site.`, [
           `A preview uses the "Deploy Previews" / "Branch deploys" values of each variable in ${NETLIFY_ENV}, which can differ from Production.`,
           'Netlify applies variable changes only to deploys built AFTER the change: trigger a new deploy to pick them up.',
+          'A preview does not run database migrations: a "migration not applied" problem on a preview clears when production deploys.',
         ]);
       return ok(
         `${bits.join(' · ')}. Variable changes in Netlify reach this deploy only after a new deploy.`,
@@ -726,7 +741,7 @@ const CHECKS: Check[] = [
 
 export const CHECK_IDS = CHECKS.map((c) => c.id);
 
-export async function runSystemCheck(admin: AdminContext, only?: string[]) {
+export async function runSystemCheck(admin: AdminContext, only?: string[], meta: { host?: string } = {}) {
   let draft: SiteContent | null = null;
   let published: SiteContent | null = null;
   try {
@@ -740,7 +755,7 @@ export async function runSystemCheck(admin: AdminContext, only?: string[]) {
   } catch {
     /* the database check reports this */
   }
-  const ctx: Ctx = { admin, content: { draft, published } };
+  const ctx: Ctx = { admin, host: meta.host ?? '', content: { draft, published } };
   const secrets = secretValues();
   const list = only?.length ? CHECKS.filter((c) => only.includes(c.id)) : CHECKS;
   const results = await Promise.all(

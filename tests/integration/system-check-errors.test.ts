@@ -50,10 +50,21 @@ describe('new system checks', () => {
     setEnv('CONTEXT', 'deploy-preview');
     const p = await one('runtime');
     expect(p.status).toBe('warn');
-    expect(p.detail).toMatch(/context: deploy-preview/);
+    expect(p.detail).toMatch(/kind: deploy-preview/);
     expect(p.fix.join(' ')).toMatch(/new deploy/);
     delete process.env.CONTEXT; // restored to unset by afterEach too
     expect((await one('runtime')).detail).toMatch(/Node v\d+/);
+  });
+  it('runtime recognises a preview from the address (Netlify reports no context to the code)', async () => {
+    const r = await call(sc.POST, {
+      method: 'POST',
+      headers: { ...H, 'x-forwarded-host': 'deploy-preview-29--example.netlify.app' },
+      body: { checks: ['runtime'] },
+    });
+    const res = (r.json as unknown as { results: R[] }).results[0]!;
+    expect(res.status).toBe('warn');
+    expect(res.detail).toMatch(/address: deploy-preview-29--example\.netlify\.app · kind: deploy-preview/);
+    expect(res.fix.join(' ')).toMatch(/does not run database migrations/);
   });
   it('modules and db-write pass on a healthy host', async () => {
     expect(await one('modules')).toMatchObject({ status: 'ok' });

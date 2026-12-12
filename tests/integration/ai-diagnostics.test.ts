@@ -116,7 +116,9 @@ describe('System check → AI providers send a real, timed request', () => {
     });
     expect(await run()).toMatchObject({
       status: 'fail',
-      detail: expect.stringMatching(/longer than 14 seconds/),
+      detail: expect.stringMatching(
+        /longer than 14 seconds.*key check \(list models\) answered HTTP 200 in \d+ ms, so the connection and the key work/,
+      ),
     });
     restore();
     withGemini((url?: string) =>
