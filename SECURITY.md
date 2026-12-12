@@ -154,3 +154,18 @@ Full report: `SECURITY_AUDIT_REPORT.md` (verdict **conditionally safe**), tests:
 - **Stored server errors** (`server_errors`, 14-day TTL, 300-row cap) are owner-only. They hold error names and shortened messages, which could in rare cases contain a fragment of request data; they are not shared anywhere and expire by themselves.
 - **A broken settings value** now answers 503 `NOT_CONFIGURED` naming the variable (never its value) instead of a generic 500. The variable names are already public in `.env.example`. Optional model names fall back to their default instead of taking the site down.
 - **Known limit:** crashes that happen before the app can answer (for example a dependency that cannot load on the host) cannot be stored by the app. The "Server modules load on this host" check and the "Failed requests in this browser" list cover those.
+
+## Status update, 2026-12-12
+| Audit item | Status |
+|---|---|
+| SEC-001 alert flooding, SEC-002 revoked sessions, SEC-003 mail-header injection | fixed (pull request #27) |
+| SEC-004 `main` unprotected | closed: GitHub rulesets are active (pull request + required CI checks); the owner confirmed |
+| SEC-005 Dependabot alerts / security updates | open (GitHub → Settings → Code security) |
+| SEC-006, SEC-007, SEC-010 | accepted (see above) |
+| SEC-008 previews hold production secrets | **open**: scope each secret to Production only in Netlify |
+| SEC-009 production uses the `portfolio2_dev` database | accepted by the owner (2026-12-10); the name is historical |
+
+New since the audit:
+- **Secret scanning in CI** (gitleaks, full history) is a required check; `.gitleaksignore` lists only exact fingerprints of known-fake test data. Tests build fake keys at runtime (`tests/support/fake-secrets.ts`).
+- **Netlify's scanner** stays on; `SECRETS_SCAN_OMIT_KEYS` lists public values only (`DEPLOYMENT.md` §4).
+- A dependency that cannot load on Netlify (ES-module-only `jose` 6 under Firebase Admin) caused a platform 500; `jose` is pinned and a test reproduces the failure.

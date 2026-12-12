@@ -6,6 +6,20 @@
 - **Firebase Auth emulator** (`firebase-tools@15.38.1`, project `demo-portfolio`). Tokens are real emulator-signed ID tokens.
 - Third-party HTTP (Resend, Telegram, Turnstile, Gemini) is stubbed at the `fetch` boundary. This proves our request and response handling, **not** connectivity to those services.
 
+## After Phase 6 (2026-12-12): security audit, Netlify fixes, System check
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` · `npx eslint .` · `npx prettier --check .` · `npm audit` | ✅ clean · 0 vulnerabilities |
+| `npx vitest run --coverage` | ✅ **265 / 265** in 30 files (unit, integration on real MongoDB 7 and the Auth emulator, security). Coverage lines 93.3 % · branches 77.1 % (thresholds 85 / 82 / 85 / 68, unchanged) |
+| GitHub CI on pull request #29 | ✅ quality · unit + integration · E2E + accessibility (production build) · gitleaks (full history) · CodeQL |
+| Netlify deploy preview + CMS → System check | ✅ built; 17 OK, 0 faults (5 warnings are owner setup items) |
+
+New suites: `security-tests/` (alert flooding, injection, mass assignment, prototype pollution, uploads, internal endpoints, races, revoked sessions, AI request boundary, stored XSS in a real browser), `tests/unit/firebase-admin-load.test.ts` (reproduces the Netlify module-load crash), `tests/unit/check-errors.test.ts`, `tests/integration/system-check-errors.test.ts` and `tests/integration/server-errors.test.ts`.
+
+**Verified on Netlify (preview) by the owner:** Firebase Admin routes (the 500 is fixed), Atlas reads and writes, Blobs, App Check, Telegram, NVIDIA, Groq, Gemini. **Not covered by automated tests:** real email delivery (Resend not set up yet), phone push, Chrome's install prompt.
+
+**Known limit of the agent's container:** its Chromium is older than Playwright expects, so the browser suite runs in GitHub CI, not there.
+
 ## After Phase 5 (2026-12-05): usage panel, photo order, popup arrows
 - Vitest **156 / 156** (`tests/integration/usage.test.ts`: counters count only accepted sends, India-time month, the report's database/files/month/history, owner-only).
 - Playwright **30 / 30** (new: popup previous/next with wrap-around; Media cover, ‹ › and drag-and-drop order).
