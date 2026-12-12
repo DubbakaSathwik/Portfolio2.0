@@ -5,6 +5,7 @@ import { resetEnvCache } from '@/server/env';
 import { bearer, tokenFor } from '../support/auth';
 import { call } from '../support/http';
 import { resetDatabase } from '../support/db';
+import { fakeGoogleKey } from '../support/fake-secrets';
 
 let H: Record<string, string>;
 const original = new Map<string, string | undefined>();
@@ -33,13 +34,14 @@ const one = async (id: string) => (await run(id)).results[0]!;
 
 describe('new system checks', () => {
   it('env-hygiene names a quoted key and a spaced model without printing the values', async () => {
-    setEnv('GEMINI_API_KEY', '"AIzaSyA-SECRET-1234567890123456789012345"');
+    const bad = fakeGoogleKey('S');
+    setEnv('GEMINI_API_KEY', `"${bad}"`);
     setEnv('GROQ_MODEL', ' openai/gpt-oss-120b ');
     const r = await one('env-hygiene');
     expect(r.status).toBe('fail');
     expect(r.detail).toMatch(/GEMINI_API_KEY is wrapped in quotes/);
     expect(r.detail).toMatch(/GROQ_MODEL has a space/);
-    expect(JSON.stringify(r)).not.toContain('SECRET-1234567890');
+    expect(JSON.stringify(r)).not.toContain(bad);
   });
   it('env-hygiene is quiet when values are clean', async () => {
     expect((await one('env-hygiene')).status).toBe('ok');

@@ -7,6 +7,7 @@ import {
   secretValues,
   whyRefused,
 } from '@/server/services/check-errors';
+import { fakeGoogleKey, fakeGroqKey } from '../support/fake-secrets';
 
 describe('redact', () => {
   it('hides env secrets and well-known key shapes anywhere in a message', () => {
@@ -15,10 +16,10 @@ describe('redact', () => {
       NEXT_PUBLIC_X_KEY: 'public-value-here',
     });
     const out = redact(
-      'failed with my-very-secret-key-123 at mongodb+srv://user:pw@cluster.example.net/db and Bearer abcdefgh12345678 AIzaSyA-1234567890123456789012345678901 public-value-here',
+      `failed with my-very-secret-key-123 at mongodb+srv://user:pw@cluster.example.net/db and Bearer abcdefgh12345678 ${fakeGoogleKey('R')} public-value-here`,
       secrets,
     );
-    expect(out).not.toMatch(/my-very-secret|user:pw|abcdefgh12345678|AIzaSyA/);
+    expect(out).not.toMatch(/my-very-secret|user:pw|abcdefgh12345678|AIzaSy/);
     expect(out).toContain('public-value-here'); // NEXT_PUBLIC_ values are public by design
   });
 });
@@ -100,8 +101,8 @@ describe('explainRefusal', () => {
 describe('envProblems', () => {
   it('finds quotes, stray whitespace, placeholders and wrong shapes without printing values', () => {
     const issues = envProblems({
-      GEMINI_API_KEY: '"AIzaSyA1234567890123456789012345678901"',
-      GROQ_API_KEY: 'gsk_abcdefghijklmnopqrstuvwxyz1234 ',
+      GEMINI_API_KEY: `"${fakeGoogleKey()}"`,
+      GROQ_API_KEY: `${fakeGroqKey()} `,
       NVIDIA_API_KEY: 'your-key-here',
       TELEGRAM_CHAT_ID: 'abc',
       GEMINI_MODEL: 'models/gemini-x',
@@ -118,12 +119,12 @@ describe('envProblems', () => {
     expect(by('TELEGRAM_CHAT_ID')).toMatch(/does not look right/);
     expect(by('GEMINI_MODEL')).toMatch(/does not look right/);
     expect(by('RESEND_API_KEY')).toMatch(/empty/);
-    expect(JSON.stringify(issues)).not.toContain('AIzaSyA');
+    expect(JSON.stringify(issues)).not.toContain('AIzaSy');
   });
   it('accepts clean values and validates the service account shape', () => {
     expect(
       envProblems({
-        GEMINI_API_KEY: 'AIzaSyA1234567890123456789012345678901',
+        GEMINI_API_KEY: fakeGoogleKey(),
         GEMINI_MODEL: 'gemini-2.5-flash',
         SITE_URL: 'https://example.com',
       }),

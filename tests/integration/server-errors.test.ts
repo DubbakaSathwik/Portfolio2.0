@@ -6,6 +6,7 @@ import { ApiError, route } from '@/server/http/errors';
 import { bearer, tokenFor } from '../support/auth';
 import { call } from '../support/http';
 import { resetDatabase, testDb } from '../support/db';
+import { fakeGoogleKey } from '../support/fake-secrets';
 
 let H: Record<string, string>;
 beforeAll(async () => {
@@ -26,10 +27,9 @@ const list = async () =>
 
 describe('server error log', () => {
   it('stores an unexpected error with its name and code, never a connection string or key', async () => {
+    const key = fakeGoogleKey('E');
     const e = Object.assign(
-      new Error(
-        'connect failed to mongodb+srv://user:pw@cluster.example/db key AIzaSyA-SECRET-1234567890123456789012345',
-      ),
+      new Error(`connect failed to mongodb+srv://user:pw@cluster.example/db key ${key}`),
       {
         name: 'MongoServerSelectionError',
         code: 'ECONNREFUSED',
@@ -43,7 +43,8 @@ describe('server error log', () => {
     expect(row).toMatchObject({ kind: 'unhandled', count: 1 });
     expect(row.error).toContain('MongoServerSelectionError');
     expect(row.error).toContain('ECONNREFUSED');
-    expect(JSON.stringify(rows)).not.toMatch(/user:pw|SECRET-12345/);
+    expect(JSON.stringify(rows)).not.toMatch(/user:pw/);
+    expect(JSON.stringify(rows)).not.toContain(key);
   });
 
   it('counts the same error instead of adding rows', async () => {

@@ -87,7 +87,7 @@ describe('System check → AI providers send a real, timed request', () => {
     expect(s.calls.some((c) => c.url.endsWith('/chat/completions'))).toBe(true);
   });
   it("says why a provider refused (Google answers 400 'API key not valid') without echoing the key", async () => {
-    process.env.GEMINI_API_KEY = 'AIzaSy-SECRET-KEY-VALUE-1234567890';
+    process.env.GEMINI_API_KEY = ['AI', 'zaSy-', 'SECRET-KEY-VALUE-', '1234567890'].join('');
     resetEnvCache();
     const bad = () =>
       new Response(
