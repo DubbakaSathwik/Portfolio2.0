@@ -1,9 +1,9 @@
-# Phase 6 handoff: polish, AI and final changes (pull requests #16–#22)
+# Phase 6 handoff: polish, AI, security audit, Netlify fixes and System check (pull requests #16–#29)
 
 ## A. Phase
-**Phase 6: everything after Phase 5**, owner requests, 2026-12-05 to 2026-12-06. Seven pull requests into `main`; #16–#22 are merged.
+**Phase 6: everything after Phase 5**, owner requests, 2026-12-05 to 2026-12-12. Pull requests #16–#29 are merged into `main`.
 
-**Status: built and tested locally; not deployed.** Deployment is not authorized and the CI deploy job runs only on `main`.
+**Status: built, tested, and verified on a Netlify deploy preview (2026-12-12).** The first production build of `main` applies migration `0007`; see `PROJECT_STATE.md` for what is left before launch.
 
 ## B. Completed
 - **#16 CMS Usage panel and photo cover/order:** a usage view in the CMS; each project/event photo can be made the cover and re-ordered.
@@ -37,18 +37,24 @@
   - new CMS logo and app icons (`public/cms-icons/`).
 - **Docs:** DECISIONS.md has an entry for each part.
 
+- **#23 Handoff docs · #24 Security fixes · #25 Netlify Git builds:** this handoff; link-checker address pinning and a per-IP daily cap on the website AI; the owner moved deploys from GitHub Actions to Netlify's own Git builds (production runs migrations first).
+- **#27 Security audit (2026-12-09):** `SECURITY_AUDIT_REPORT.md`. Fixed: alert flooding by fake visitors, revoked sessions still working on sensitive admin routes, mail-header injection. 44 server-side and 2 browser regression tests in `security-tests/`.
+- **#28 Netlify crash fix:** every route that loads Firebase Admin answered a bare HTTP 500 on Netlify. Cause: `firebase-admin` → `jwks-rsa` 4 → `jose` 6 (ES-module-only), which Netlify's runtime cannot `require()`. `package.json` pins `jose` 5.10.0 under `jwks-rsa`; `tests/unit/firebase-admin-load.test.ts` reproduces it with `--no-experimental-require-module`.
+- **#29 System check explains every failure:** a shared error explainer (provider's own message, known causes mapped to fixes, secrets redacted); new checks (which deploy, environment values, server modules, database writes, recent server errors); a stored, redacted server error log (migration `0007_server_errors`, 14-day TTL); a Diagnostics card; settings errors name the variable; malformed optional model names fall back to their default; Google `AQ.` keys accepted and the Gemini header style probed.
+
 ## C. Verified
 - Production build with MongoDB 7 and the Auth emulator, plus screenshots of each change on desktop and phone.
 - The tour test fails without the tour fix and passes with it (checked by reverting).
 - The `#e85d04` text colour fails WCAG contrast (3.3:1 light, 3.7:1 dark), which is why the glow uses it and the text uses nearby shades.
 
-## D. Test results (on #22)
+## D. Test results (on #29)
 | Suite | Result |
 |---|---|
-| `tsc`, `eslint`, `prettier --check` | clean |
-| Unit + integration (real MongoDB, Auth emulator) | 186 ✅ (18 files) |
-| E2E + accessibility (desktop and phone) | 38 ✅ |
-| Coverage thresholds (lines 85, statements 82, functions 85, branches 68) | met; none weakened |
+| `tsc`, `eslint`, `prettier --check`, `npm audit` | clean · 0 vulnerabilities |
+| Vitest: unit + integration (real MongoDB, Auth emulator) + security | 265 ✅ (30 files) |
+| E2E + accessibility (production build, GitHub CI) | ✅ green |
+| gitleaks (full history), CodeQL | ✅ green |
+| Coverage (thresholds: lines 85, statements 82, functions 85, branches 68; unchanged) | lines 93.3 %, branches 77.1 % |
 
 ## E. Security review
 - Website AI chat: same-origin only, App Check token, per-visitor and daily limits, hidden sections never sent, visitor text cannot override the prompt.
@@ -57,12 +63,13 @@
 - No new personal data beyond Phase 5. The cursor effects run client-side only.
 
 ## F. Issues (unresolved, nothing hidden)
-1. **Not deployed.** Needs your merge to `main`.
+1. **First production build not confirmed.** Netlify paused production deploys when credits ran out (seen 2026-12-12). Confirm in Netlify → Deploys that `main` was built; it applies migration `0007`.
 2. **Publish needed.** The cursor setting and any CMS content change go live only after **Publish**.
-3. **Provider keys:** `NVIDIA_API_KEY`, `GROQ_API_KEY` and optionally `GEMINI_API_KEY` must be set in Netlify. Use CMS → System check → AI to test them. The NVIDIA router uses the same model until `NVIDIA_ROUTER_MODEL` is set.
-4. **Live services never exercised here:** real provider calls, Netlify location, Telegram delivery and phone push are checked only after deploy.
-5. **Cursor effects:** the trail effect and the CMS Settings select were built and type-checked, but only the doodles were checked by screenshot.
-6. **Typing cards:** run once per visit and skip under reduced motion by design.
+3. **Netlify scans for "secrets" in the repository.** It treats the values of variables such as `GEMINI_MODEL` as secrets and fails a build if the same text appears in a file. `SECRETS_SCAN_OMIT_KEYS` in Netlify lists the public ones (model names and the `NEXT_PUBLIC_*` values). Do not disable the scanner (`DEPLOYMENT.md` §4).
+4. **Previews hold the production secrets** (audit SEC-008): scope secrets to Production only.
+5. **Gemini is slow** (12 s for one word). It is the last fallback and optional; a faster `GEMINI_MODEL` fixes it.
+6. **Email (Resend) not set up.** Contact messages are saved and sent to Telegram.
+7. **Browser tests could not run in the agent's container** (its Chromium is older than Playwright expects); GitHub CI runs them.
 
 ## G. Files / architecture
 - **Site:** `components/site/` has `blinds.ts`, `cursor-fx.tsx`, `typein.ts`, `social-icons.tsx`, `chrome.tsx` (popup and photo zoom) and `sections.tsx`; the bot is in `src/bot/` (`engine.js`, `BotOverlay.tsx`).
@@ -88,14 +95,13 @@ Netlify Blobs as before. Static CMS icons are in `public/cms-icons/`.
 - [x] tsc, eslint, prettier clean
 - [x] 186 unit/integration and 38 E2E tests pass
 - [x] DECISIONS.md and this handoff written
-- [x] Review and merge #22
-- [ ] Set provider keys in Netlify, then deploy (needs your go-ahead)
+- [x] Review and merge #22–#29
+- [x] Provider keys set in Netlify; System check verifies NVIDIA, Groq and Gemini
+- [ ] Production build of `main` confirmed (credits permitting); migration 0007 applied
 - [ ] Publish in the CMS; check cursor, AI chat and phone push on the live site
 
 ## M. Next steps
-1. Review and merge #22.
-2. Add the AI keys in Netlify and test with System check → AI.
-3. Deploy only when you say so, then do the live checks in L.
+Go-live, in order (details in `DEPLOYMENT.md` §7): confirm the production build → connect `dubbakasathwik.in` and update the Firebase/App Check/SEO domains → SEO and Search Console → Resend → retire the old site → the full test.
 
 ## N. Next-phase handoff (for a fresh session)
-Branch from `main`. Read DECISIONS.md (latest three entries) and this file. Keep the rules: no deploy without approval, no secrets in the repository, never lower the coverage thresholds or skip tests. Local services need `docker start pf-mongo` and `npm run emulators`.
+Branch from `main`. Read DECISIONS.md (latest three entries) and this file. Keep the rules: no deploy without approval, no secrets in the repository, never lower the coverage thresholds or skip tests. Local services need `docker start pf-mongo` and `npm run emulators`. Never put a key-shaped literal in a test (build fakes at runtime: `tests/support/fake-secrets.ts`); gitleaks scans the whole history.

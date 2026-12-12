@@ -47,6 +47,13 @@ Publishing content from the CMS never needs a deploy.
 
 3. Check Netlify build logs after a push to `main`; the Netlify project settings provide the build environment values.
 
+### Secrets scanning and previews (learned 2026-12-08 and 2026-12-12)
+- Netlify scans the repository and the build output for the **values** of your environment variables and fails the build ("Exposed secrets detected") if one appears in a file. Public values (`NEXT_PUBLIC_*`, model names such as `GEMINI_MODEL`) legitimately appear in code, so list them in the variable **`SECRETS_SCAN_OMIT_KEYS`** (comma separated). Never set `SECRETS_SCAN_ENABLED=false`: the scanner is a free safety net.
+- A deploy preview uses the **Deploy Previews** value of each variable and its own address (`deploy-preview-N--site.netlify.app`). Firebase sign-in works there only if that address is under **Authentication → Settings → Authorized domains**; add it for a test and remove it afterwards (never a wildcard).
+- A preview does not run migrations, so the System check shows "migration not applied" there until production builds.
+- Variable changes apply only to deploys built after the change: trigger a new deploy.
+- Reading a build failure: Netlify → Deploys → the failed deploy → Deploy log → expand **Building** → the first red lines.
+
 ## 5. GitHub Actions
 The CI workflow runs validation checks only and needs no Netlify deploy secrets. Netlify reads production configuration from Netlify project settings.
 
@@ -66,11 +73,44 @@ Previously configured GitHub deploy secrets are unused by this workflow; Netlify
 5. Publish once from the CMS. Then submit `https://<domain>/sitemap.xml` in Google Search Console (CMS → SEO → Google setup has the verification field).
 6. Run `npm run smoke -- https://<site>.netlify.app` at any time.
 
-## 7. Moving dubbakasathwik.in
-When you're happy with the new site:
-1. Netlify → **Domain management → Add a domain**, enter `dubbakasathwik.in`, and follow the DNS steps.
-2. Update `SITE_URL`, the Firebase authorized domains, the Fraud Defense key's domains and the CMS **SEO → Domain**.
-3. Your old site keeps running until you switch DNS.
+## 7. Go-live checklist (owner, in this order)
+Check each box only after you have seen it work.
+
+**A. Confirm the new site is live**
+- [ ] Netlify → Deploys: the latest `main` build is **Published** (credits permitting). Open `https://<site>.netlify.app/cms` → System check: 0 problems, "all 7 migrations applied".
+- [ ] CMS → Backup & import → **Back up now**, and download the backup file.
+
+**B. Connect `dubbakasathwik.in`**
+- [ ] Write down the current DNS records of the old site (a screenshot is enough): they are your way back.
+- [ ] Netlify → Domain management → Add a domain `dubbakasathwik.in` (and `www`), follow the DNS steps, wait for the HTTPS certificate.
+- [ ] Netlify variables (Production): `SITE_URL=https://dubbakasathwik.in`; trigger a deploy.
+- [ ] Firebase → Authentication → Authorized domains: add `dubbakasathwik.in` (and `www`); remove old preview addresses.
+- [ ] Firebase → App Check → the Fraud Defense (reCAPTCHA) key: add the domain.
+- [ ] CMS → SEO & discovery → Domain: `https://dubbakasathwik.in` (System check "Site address" turns OK).
+
+**C. SEO and Google**
+- [ ] Google Search Console: add the property, paste the verification code in CMS → SEO & discovery, submit `https://dubbakasathwik.in/sitemap.xml`.
+- [ ] A social share image; screenshots for the pages without an image (CMS → Media).
+- [ ] System check "Search & sharing readiness" is OK.
+
+**D. Email (Resend)**
+- [ ] resend.com → API Keys (sending access is enough) and Domains → add `dubbakasathwik.in`, add the DNS records, press Verify.
+- [ ] Netlify (Production): `RESEND_API_KEY`, `MAIL_FROM` (e.g. `Portfolio <hello@dubbakasathwik.in>`), `MAIL_TO`; redeploy.
+- [ ] System check → Email OK; send the test email from the same page.
+
+**E. Retire the old site** (only after the new site has served the domain for a few days)
+- [ ] If the old site's page addresses differ, list the important ones and make sure they redirect or are covered.
+- [ ] Keep a copy of the old site's files and data, then cancel its hosting.
+
+**F. Full test (also repeat after any big change)**
+- [ ] System check: 0 problems; Diagnostics shows no server errors.
+- [ ] Every page on a desktop and a phone; dark mode; the loader and the tour.
+- [ ] Contact form end to end: spam check passes, message in CMS → Messages, Telegram alert, email.
+- [ ] Website AI chat answers; CMS AI assistant answers.
+- [ ] CMS: edit → Publish → public page changes; resume download counts; Analytics shows your visit.
+- [ ] Sign out, then open `/cms`: only your Google account gets in.
+- [ ] Alerts: Telegram and phone test buttons; install the CMS app on the phone.
+- [ ] Security: branch rules still on, Netlify secrets scoped to Production, Dependabot on (see `SECURITY.md`).
 
 ## Rollback
 - **Content:** CMS → Backup & import → Restore points (a restore point is saved before every publish, import, restore and discard), then Publish.
