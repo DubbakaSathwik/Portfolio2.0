@@ -5,6 +5,7 @@
 import {
   AI_BOTS,
   BOT_ACTS,
+  DEFAULT_SHARE_MESSAGE,
   PAGE_SECTIONS,
   type BotSettings,
   type SeoSettings,
@@ -75,6 +76,7 @@ export const DEFAULT_SEO: SeoSettings = {
   domain: 'https://dubbakasathwik.in',
   verify: '',
   ogImage: '',
+  share: { on: true, message: DEFAULT_SHARE_MESSAGE },
   extraRobots: 'Disallow: /po/\nDisallow: /cms/',
   bots: Object.fromEntries(AI_BOTS.map((b) => [b[0], b[2]])) as SeoSettings['bots'],
   person: {

@@ -5,7 +5,8 @@
  * is exactly what goes live after Publish.
  */
 import { useState } from 'react';
-import { AI_BOTS, type SiteContent } from '@/lib/content/schema';
+import { shareText, shareToWhatsApp } from '@/components/site/share';
+import { AI_BOTS, DEFAULT_SHARE_MESSAGE, type SiteContent } from '@/lib/content/schema';
 import { DETAIL_KINDS, slugify } from '@/lib/content/slug';
 import {
   buildLlms,
@@ -29,6 +30,7 @@ const TABS: Array<[string, string]> = [
   ['robots', 'robots.txt'],
   ['sitemap', 'sitemap.xml'],
   ['llms', 'llms.txt'],
+  ['share', 'Share'],
   ['google', 'Google setup'],
 ];
 type SeoKey = 'slug' | 'title' | 'desc' | 'alt';
@@ -519,6 +521,126 @@ export function SeoPage() {
             for AI answers&quot; and your page descriptions.
           </p>
           <pre className="c-code">{buildLlms(D)}</pre>
+        </div>
+      )}
+
+      {tab === 'share' && (
+        <div className="c-two">
+          <div className="c-col">
+            <div className="c-card">
+              <div className="c-card-h">
+                <h3 className="c-h3">Share button (WhatsApp)</h3>
+                <Switch
+                  on={SEO.share.on}
+                  label="Show the share button"
+                  toggle={() => setSeo('share button', (x) => void (x.share.on = !x.share.on))}
+                />
+              </div>
+              <p className="c-mut sm">
+                Shows a small share button next to &quot;Hire me&quot; on your website. On a phone it opens
+                the share sheet with your share image and the message below, ready to send on WhatsApp. On a
+                computer it opens WhatsApp with the message and your link, and WhatsApp shows the image as a
+                preview card.
+              </p>
+              <div className="c-fld">
+                <div className="c-card-h">
+                  <span className="c-lbl">Message</span>
+                  <button
+                    className="c-aibtn"
+                    type="button"
+                    onClick={() =>
+                      N.openAi({
+                        label: 'WhatsApp share message',
+                        title: 'SEO › Share',
+                        kind: 'text',
+                        current: SEO.share.message,
+                        context:
+                          'This is the message people send on WhatsApp when they share the portfolio website. Keep the placeholder {url} in it exactly once, where the link goes. Short and friendly: one or two sentences, no hashtags, no markdown.',
+                        apply: (v) =>
+                          setSeo('share message', (x) => void (x.share.message = v.slice(0, 500))),
+                      })
+                    }
+                  >
+                    <Spark />
+                    <span>Ask AI</span>
+                  </button>
+                </div>
+                <textarea
+                  className="c-area"
+                  maxLength={500}
+                  value={SEO.share.message}
+                  onChange={(e) => setSeo('share message', (x) => void (x.share.message = e.target.value))}
+                  aria-label="Share message"
+                ></textarea>
+                <span className="c-cnt">{SEO.share.message.length} / 500</span>
+                <small className="c-mut sm">
+                  Write <code>{'{url}'}</code> where your link should go. If you leave it out, the link is
+                  added at the end.
+                </small>
+                <div className="c-row wrap">
+                  <button
+                    type="button"
+                    className="c-btn ghost sm"
+                    onClick={() =>
+                      setSeo('share message', (x) => void (x.share.message = DEFAULT_SHARE_MESSAGE))
+                    }
+                  >
+                    Use the standard message
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="c-col">
+            <div className="c-card">
+              <h3 className="c-h3">What people receive</h3>
+              <div
+                style={{
+                  background: 'var(--c-soft, #eef2f3)',
+                  borderRadius: 14,
+                  padding: 12,
+                  maxWidth: 360,
+                }}
+              >
+                {SEO.ogImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={SEO.ogImage}
+                    alt="Share image preview"
+                    style={{ width: '100%', borderRadius: 10, display: 'block', marginBottom: 8 }}
+                  />
+                ) : (
+                  <p className="c-mut sm" style={{ marginBottom: 8 }}>
+                    No share image yet: add one under Google setup, so people see a picture.
+                  </p>
+                )}
+                <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: 14 }}>
+                  {shareText(SEO.share.message, SEO.domain)}
+                </div>
+              </div>
+              <div className="c-row wrap" style={{ marginTop: 12 }}>
+                <button
+                  type="button"
+                  className="c-btn ghost sm"
+                  onClick={() =>
+                    void shareToWhatsApp(
+                      { message: SEO.share.message, url: SEO.domain, image: null, title: P.name },
+                      {
+                        touch: false,
+                        open: (u) => void window.open(u, '_blank', 'noopener'),
+                      },
+                    )
+                  }
+                >
+                  Try it on WhatsApp
+                </button>
+              </div>
+              <small className="c-mut sm">
+                The preview shows the saved draft. Publish to change the button on your website. Tip: keep the
+                share image under about 300 KB, because WhatsApp can skip larger pictures.
+              </small>
+            </div>
+          </div>
         </div>
       )}
 

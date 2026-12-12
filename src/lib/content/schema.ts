@@ -354,6 +354,10 @@ export const AI_BOTS = [
 ] as const;
 export type CrawlerName = (typeof AI_BOTS)[number][0];
 
+/** The WhatsApp share message; {url} is replaced by the site address (added at the end if missing). */
+export const DEFAULT_SHARE_MESSAGE =
+  "Hi! Have a look at Dubbaka Sathwik's portfolio: full-stack developer and creative designer from Hyderabad. {url}";
+
 export const seoSchema = z
   .object({
     domain: z.url({ protocol: /^https$/ }).max(200),
@@ -377,6 +381,12 @@ export const seoSchema = z
       })
       .strict(),
     aiAbout: text(2_000),
+    // Share button next to "Hire me" (owner request 2026-12-12). Older documents have no `share`:
+    // the default below fills it in, so no migration is needed.
+    share: z
+      .object({ on: z.boolean(), message: z.string().max(500) })
+      .strict()
+      .default({ on: true, message: DEFAULT_SHARE_MESSAGE }),
   })
   .strict();
 
