@@ -5,6 +5,7 @@ import { parseNetlifyGeo } from '@/lib/visitor';
 import { env } from '../env';
 import { clientIp, ipKey } from '../http/request';
 import { log } from '../log';
+import { recordServerError } from './error-log';
 import { alertQueue, alertSettings } from '../repositories/alerts';
 import { rateLimits } from '../repositories/records';
 import { digest, securityAlert, type Rich } from './alert-templates';
@@ -41,6 +42,7 @@ export async function alert(event: AlertEvent, rich: Rich): Promise<AlertResult>
     if (s.digestMinutes > 0) await flushDigest(false);
   } catch (err) {
     log.error('alert.failed', err);
+    await recordServerError('alerts.send', 'upstream', err);
   }
   return out;
 }

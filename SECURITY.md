@@ -147,3 +147,10 @@ Full report: `SECURITY_AUDIT_REPORT.md` (verdict **conditionally safe**), tests:
 2. Netlify: scope secrets to the Production context; keep previews and fork builds secret-free; confirm the production `MONGODB_DB` (SEC-008, SEC-009).
 3. GitHub: enable Dependabot alerts and security updates (SEC-005).
 4. Atlas and Firebase consoles: verify the items in `SECURITY_AUDIT_REPORT.md` section 8.
+
+## System check and error reporting (2026-12-10)
+- **Everything shown is redacted.** Error text passes through `redact()` (`src/server/services/check-errors.ts`): the values of secret environment variables, connection strings, `Bearer` tokens, Google/Groq/NVIDIA/Resend keys, Telegram tokens and private keys never reach the CMS, the stored log or the System check report. Tested in `tests/unit/check-errors.test.ts`.
+- **Environment hygiene check** reads the raw values only to say what is wrong (quotes, stray spaces, placeholders, wrong shape); it returns names and problems, never values.
+- **Stored server errors** (`server_errors`, 14-day TTL, 300-row cap) are owner-only. They hold error names and shortened messages, which could in rare cases contain a fragment of request data; they are not shared anywhere and expire by themselves.
+- **A broken settings value** now answers 503 `NOT_CONFIGURED` naming the variable (never its value) instead of a generic 500. The variable names are already public in `.env.example`. Optional model names fall back to their default instead of taking the site down.
+- **Known limit:** crashes that happen before the app can answer (for example a dependency that cannot load on the host) cannot be stored by the app. The "Server modules load on this host" check and the "Failed requests in this browser" list cover those.

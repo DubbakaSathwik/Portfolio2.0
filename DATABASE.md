@@ -75,3 +75,6 @@ Migrations never drop or delete data. Run them against production **once, from y
   mongodump --uri "$MONGODB_URI" --db portfolio2_prod --out ./dump-$(date +%F)
   mongorestore --uri "$MONGODB_URI" --nsInclude 'portfolio2_prod.*' ./dump-YYYY-MM-DD   # restore
   ```
+
+## `server_errors` (migration 0007, 2026-12-10)
+Stored server errors for System check → Diagnostics. One row per distinct error (route + kind + message fingerprint) with a counter (`count`, `firstAt`, `lastAt`). `error` holds the error name, code and first message line with secrets removed (connection strings, API keys, tokens). Kept 14 days (TTL on `expiresAt`); at most 300 rows (past that only existing rows are counted). Written by the route wrapper for unexpected errors, settings errors and upstream failures; never for validation, sign-in or "feature is off" answers. Owner-only read and clear: `GET`/`DELETE /api/v1/admin/errors`.

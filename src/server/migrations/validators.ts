@@ -183,6 +183,16 @@ export const VALIDATORS: Record<string, object> = {
     lastOkAt: { bsonType: ['date', 'null'] },
     createdBy: str(200),
   }),
+  server_errors: obj(['_id', 'route', 'kind', 'error', 'count', 'firstAt', 'lastAt', 'expiresAt'], {
+    _id: str(64),
+    route: str(120),
+    kind: { enum: ['unhandled', 'config', 'upstream'] },
+    error: str(600),
+    count: int(1),
+    firstAt: date,
+    lastAt: date,
+    expiresAt: date,
+  }),
   usage: obj(['_id', 'updatedAt'], {
     _id: { bsonType: 'string', pattern: '^\\d{4}-\\d{2}$' },
     updatedAt: date,
@@ -226,4 +236,12 @@ export const INDEXES_0004: Record<string, IndexSpec[]> = {
   ],
   alert_queue: [{ key: { at: 1 }, name: 'at_asc' }],
   push_devices: [{ key: { createdAt: -1 }, name: 'createdAt_desc' }],
+};
+
+/** Added by migration 0007 (stored server errors). 14-day retention by TTL. */
+export const INDEXES_0007: Record<string, IndexSpec[]> = {
+  server_errors: [
+    { key: { expiresAt: 1 }, name: 'expires_ttl', expireAfterSeconds: 0 },
+    { key: { lastAt: -1 }, name: 'lastAt_desc' },
+  ],
 };

@@ -1,7 +1,9 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
+import { ConfigError } from '../env';
 import { log } from '../log';
+import { recordServerError } from '../services/error-log';
 
 /** Error codes the API returns. Messages are safe to show to users. */
 export type ErrorCode =
@@ -77,6 +79,13 @@ export function toResponse(err: unknown, route: string): NextResponse<ErrorBody>
       { status: 400, headers: { 'cache-control': 'no-store' } },
     );
   }
+  if (err instanceof ConfigError) {
+    log.warn('api.config', { route, variables: err.variables.join(',') });
+    return NextResponse.json(
+      { error: { code: 'NOT_CONFIGURED', message: err.message } },
+      { status: 503, headers: { 'cache-control': 'no-store' } },
+    );
+  }
   log.error('api.unhandled', err, { route });
   return NextResponse.json(
     { error: { code: 'INTERNAL', message: 'Something went wrong. Please try again.' } },
@@ -92,6 +101,12 @@ export function route<C = unknown>(name: string, fn: Handler<C>): Handler<C> {
     try {
       return await fn(req, ctx);
     } catch (err) {
+      // faults (not validation, auth or "feature is off") are remembered for System check → Diagnostics
+      if (err instanceof ConfigError) await recordServerError(name, 'config', err);
+      else if (err instanceof ApiError) {
+        if (err.code === 'INTERNAL' || err.code === 'UPSTREAM_FAILED' || err.code === 'SERVICE_UNAVAILABLE')
+          await recordServerError(name, 'upstream', err);
+      } else if (!(err instanceof ZodError)) await recordServerError(name, 'unhandled', err);
       return toResponse(err, name);
     }
   };

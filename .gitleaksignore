@@ -1,3 +1,11 @@
 # Reviewed false positives (gitleaks fingerprints).
 # A deliberately forged, unsigned alg:none test token in an old commit; the test now builds it at runtime.
 2579e495e6d117719d852e8dea9706e656ade97c:tests/integration/auth.test.ts:jwt:48
+
+# Known false positives: FAKE keys used as test data in commit 2a84c9b (PR #29). They were
+# replaced by runtime-built fakes (tests/support/fake-secrets.ts) in the next commit, but the old
+# commit stays in history. Exact fingerprints only (commit:file:rule:line); nothing else is ignored.
+2a84c9b352bf1556ddcef57135caab081afb8e2a:tests/integration/system-check-errors.test.ts:generic-api-key:36
+2a84c9b352bf1556ddcef57135caab081afb8e2a:tests/unit/check-errors.test.ts:gcp-api-key:18
+2a84c9b352bf1556ddcef57135caab081afb8e2a:tests/unit/check-errors.test.ts:generic-api-key:103
+2a84c9b352bf1556ddcef57135caab081afb8e2a:tests/unit/check-errors.test.ts:generic-api-key:126

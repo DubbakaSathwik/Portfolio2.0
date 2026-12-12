@@ -21,5 +21,7 @@ const schema = z
 export const POST = adminRoute('system.check', {}, async (req, admin) => {
   await rateLimit(req, 'syscheck', admin.uid);
   const body = await readJson(req, schema);
-  return json(await runSystemCheck(admin, body.checks));
+  // the address the owner is on tells which deploy this is (Netlify does not report its context to the code)
+  const host = (req.headers.get('x-forwarded-host') ?? new URL(req.url).host).slice(0, 120);
+  return json(await runSystemCheck(admin, body.checks, { host }));
 });

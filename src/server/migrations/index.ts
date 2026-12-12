@@ -9,7 +9,7 @@ import type { Db } from 'mongodb';
 import { siteContentSchema } from '@/lib/content/schema';
 import { upgradeContent } from '@/lib/content/upgrade';
 import { DEFAULT_ALERT_SETTINGS, type AlertSettings } from '@/lib/alerts';
-import { INDEXES, INDEXES_0004, VALIDATORS } from './validators';
+import { INDEXES, INDEXES_0004, INDEXES_0007, VALIDATORS } from './validators';
 
 export type Migration = { id: string; description: string; up: (db: Db) => Promise<string> };
 
@@ -165,6 +165,19 @@ export const MIGRATIONS: Migration[] = [
         { upsert: true },
       );
       return `usage:${v}, siteai:${r.upsertedCount ? 'seeded' : 'kept'}`;
+    },
+  },
+  {
+    id: '0007_server_errors',
+    description: 'Stored server errors for System check → Diagnostics (new collection, 14-day TTL)',
+    async up(db) {
+      const v = await ensureCollection(db, 'server_errors', VALIDATORS.server_errors!);
+      for (const s of INDEXES_0007.server_errors!)
+        await db.collection('server_errors').createIndex(s.key, {
+          name: s.name,
+          ...(s.expireAfterSeconds !== undefined ? { expireAfterSeconds: s.expireAfterSeconds } : {}),
+        });
+      return `server_errors:${v}`;
     },
   },
 ];
