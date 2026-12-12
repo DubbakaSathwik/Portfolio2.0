@@ -152,6 +152,7 @@ test('SEO › Share: edit the WhatsApp message, see the preview, switch the butt
   await sw.click();
   await expect(sw).toHaveAttribute('aria-pressed', before ?? 'true');
   await page.getByRole('button', { name: 'Use the standard message' }).click();
-  await expect(msg).toHaveValue(/Have a look at Dubbaka Sathwik's portfolio/);
+  await expect(msg).toHaveValue(/Have a look at \*Dubbaka Sathwik's\* portfolio/);
+  await expect(msg).toHaveValue(/Open for freelance work[\s\S]*\{url\}/); // several lines, link last
   await expect(page.getByRole('button', { name: 'Ask AI' }).first()).toBeVisible();
 });
