@@ -12,6 +12,7 @@ import { ContactForm } from './ContactForm';
 import { Cube } from './cube';
 import { useTypeIn } from './typein';
 import { SocialIcon, socialKind } from './social-icons';
+import { Logo } from './Logo';
 
 type S = SiteContent['sections'];
 type Open = (kind: string, id: string) => void;
@@ -1515,7 +1516,7 @@ export function Footer({ s, nav, onReplay }: { s: S; nav: SiteView['nav']; onRep
         <div className="top">
           <div>
             <a className="brand" href="#home">
-              <span className="brand-mark">DS</span>
+              <Logo size={40} className="brand-logo" />
               <span>{s.header.fields.name}</span>
             </a>
             <p className="muted" style={{ marginTop: 12, maxWidth: '34ch' }}>

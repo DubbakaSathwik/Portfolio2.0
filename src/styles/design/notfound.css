@@ -8,6 +8,7 @@
 .scr-nf .nf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(18px,4vw,48px)}
 .scr-nf .nf-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#25343F;font:700 17px 'Space Grotesk',sans-serif}
 .scr-nf .nf-mark{width:38px;height:38px;border-radius:11px;background:#25343F;color:#EAEFEF;display:grid;place-items:center;font:700 13px 'Space Grotesk',sans-serif;position:relative}
+.scr-nf .nf-logo{width:40px;height:40px;flex:none;display:block}
 .scr-nf .nf-mark:after{content:'';position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:#FF9B51;border:2px solid #EAEFEF}
 .scr-nf .nf-main{flex:1;display:grid;place-items:center;padding:24px clamp(18px,4vw,48px) 56px}
 .scr-nf .nf-box{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}

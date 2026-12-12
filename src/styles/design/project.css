@@ -12,6 +12,7 @@
 .scr-pp .pp-top .pp-wrap{display:flex;align-items:center;gap:14px;height:64px}
 .scr-pp .pp-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 17px var(--disp)}
 .scr-pp .pp-mark{width:38px;height:38px;border-radius:11px;background:#25343F;color:#EAEFEF;display:grid;place-items:center;font:700 13px var(--disp);position:relative}
+.scr-pp .pp-logo{width:40px;height:40px;flex:none;display:block}
 .scr-pp .pp-mark:after{content:'';position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
 .scr-pp .pp-sp{flex:1}
 .scr-pp .pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap;transition:transform .15s,border-color .2s,box-shadow .2s}

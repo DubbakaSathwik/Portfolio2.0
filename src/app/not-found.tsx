@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import '@/styles/design/notfound.css';
+import { Logo } from '@/components/site/Logo';
 
 export const metadata: Metadata = { title: 'Page not found — Dubbaka Sathwik', robots: { index: false } };
 
@@ -11,7 +12,7 @@ export default function NotFound() {
       <div className="nf">
         <header className="nf-top">
           <Link className="nf-brand" href="/">
-            <span className="nf-mark">DS</span>
+            <Logo size={40} className="nf-logo" />
             <span>Dubbaka Sathwik</span>
           </Link>
           <Link className="nf-btn" href="/#contact">

@@ -183,3 +183,9 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Stored errors:** migration `0007_server_errors` adds a small collection (14-day TTL); `route()` records unexpected errors. This is the only database change; it runs with the normal production build migration step.
 - **Settings errors:** `ConfigError` (503, variable names only); optional model names no longer break the whole server when malformed.
 - **Removed:** the temporary module-probe route; its job is now the "modules" check.
+
+## 2026-12-12: new site logo "Code & create" and the full favicon set (owner request)
+- **Logo:** a dark badge with a white D, an orange S and a cursor line (option B of three; the owner's pick). Drawn as vector paths from Space Grotesk Bold, so it looks the same where the font is not loaded (browser tab, Google). One component, `src/components/site/Logo.tsx`, replaces the old text "DS" box in the header, the opening loader, the footer, the project/blog pages and the 404/privacy pages. The CMS keeps its own app logo.
+- **Icons:** `public/logo.svg`, `favicon.svg`, `favicon.ico` (16/32/48), 48/96/192 px PNGs and the Apple touch icon, declared in `src/app/layout.tsx`. Cause of the old icon in Google: the new site served only an SVG, while Google's icon crawler wants `/favicon.ico` and square PNGs in multiples of 48 px, so it kept the previous site's cached icon. Google refreshes icons over days to weeks; requesting indexing of the home page in Search Console helps.
+- **Share image** carries the new logo; the JPG version (about 70 KB) is the one for WhatsApp, which prefers images under about 300 KB.
+- **Old assets:** `public/legacy-brand/` still holds the previous site's icons (not referenced by the code); delete them when you no longer need the old brand files.

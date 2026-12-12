@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Detail } from '@/lib/site/view';
 import { Rich } from '@/components/site/ui';
 import { THEME_KEY, useStoredTheme, writePref } from '@/components/site/prefs';
+import { Logo } from '@/components/site/Logo';
 
 export const PP_PRE_PAINT = `(function(){try{var p=document.currentScript.parentElement,t=localStorage.getItem('${THEME_KEY}');if(t==='dark')p.classList.add('dark');else if(t==='light')p.classList.remove('dark')}catch(e){}})();`;
 
@@ -109,7 +110,7 @@ export function DetailPage({
         <header className="pp-top">
           <div className="pp-wrap">
             <Link className="pp-brand" href="/">
-              <span className="pp-mark">DS</span>
+              <Logo size={40} className="pp-logo" />
               <span className="pp-hide">{name}</span>
             </Link>
             <span className="pp-sp" />
