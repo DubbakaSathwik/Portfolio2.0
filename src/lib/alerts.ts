@@ -51,6 +51,64 @@ export const ALERT_IDS = ALERT_EVENTS.map((e) => e.id) as [AlertEvent, ...AlertE
 export const DIGESTIBLE: readonly AlertEvent[] = ['visit', 'resume', 'cms', 'backup'];
 
 const channels = z.object({ telegram: z.boolean(), push: z.boolean() }).strict();
+
+/* ---------------- reminders: notifications the owner designs and schedules ---------------- */
+/** Where tapping a reminder opens (CMS section). */
+export const REMINDER_LINKS = [
+  ['', 'Dashboard'],
+  ['#content', 'Content'],
+  ['#media', 'Media'],
+  ['#messages', 'Messages'],
+  ['#analytics', 'Analytics'],
+  ['#seo', 'SEO & discovery'],
+  ['#publish', 'Publish'],
+  ['#system', 'System check'],
+] as const;
+export const REMINDER_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+export const MAX_REMINDERS = 6;
+
+export const isTimeZone = (tz: string) => {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const reminderSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9]{4,16}$/),
+    on: z.boolean(),
+    /** The owner's own label in the list. */
+    name: z.string().trim().min(1).max(60),
+    title: z.string().trim().min(1).max(80),
+    body: z.string().trim().max(240),
+    link: z.enum(REMINDER_LINKS.map((l) => l[0]) as [string, ...string[]]),
+    /** 0 = Sunday … 6 = Saturday, in the reminder's own time zone. */
+    days: z.array(z.number().int().min(0).max(6)).min(1).max(7),
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    tz: z.string().max(60).refine(isTimeZone, 'Unknown time zone'),
+    push: z.boolean(),
+    telegram: z.boolean(),
+  })
+  .strict();
+export type Reminder = z.infer<typeof reminderSchema>;
+
+/** The reminder every site starts with: a weekly nudge to keep the portfolio fresh. */
+export const DEFAULT_REMINDER: Reminder = {
+  id: 'update1',
+  on: true,
+  name: 'Weekly portfolio update',
+  title: 'Time to update your portfolio',
+  body: 'Add a project, a certificate or a fresh photo, then Publish. A portfolio that keeps growing gets noticed.',
+  link: '#content',
+  days: [0],
+  time: '10:00',
+  tz: 'Asia/Kolkata',
+  push: true,
+  telegram: true,
+};
 export const alertSettingsSchema = z
   .object({
     telegram: z.boolean(), // master switch for Telegram
@@ -64,6 +122,12 @@ export const alertSettingsSchema = z
     digestMinutes: z.number().int().min(0).max(120),
     /** When a genuine visitor triggers an alert. */
     visitRule: z.enum(['daily', 'first', 'every']),
+    /** Scheduled reminders (checked hourly by the alert-digest function). */
+    reminders: z
+      .array(reminderSchema)
+      .max(MAX_REMINDERS)
+      .refine((a) => new Set(a.map((r) => r.id)).size === a.length, 'Duplicate reminder ids')
+      .default([DEFAULT_REMINDER]),
   })
   .strict();
 export type AlertSettings = z.infer<typeof alertSettingsSchema>;
@@ -76,4 +140,5 @@ export const DEFAULT_ALERT_SETTINGS: AlertSettings = {
   ) as AlertSettings['events'],
   digestMinutes: 0,
   visitRule: 'daily',
+  reminders: [DEFAULT_REMINDER],
 };

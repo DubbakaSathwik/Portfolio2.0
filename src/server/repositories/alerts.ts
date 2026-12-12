@@ -26,6 +26,38 @@ export const alertSettings = {
   },
 };
 
+/* ---------------- when each reminder last went out (kept apart from the settings, so saving them never resets it) ---------------- */
+export type ReminderStamp = { at: string; result: string };
+export const reminderState = {
+  async get(): Promise<Record<string, ReminderStamp>> {
+    const c = await col<SettingsDoc>(C.settings);
+    const v = (await c.findOne({ _id: 'reminder-state' }))?.value;
+    if (!v || typeof v !== 'object') return {};
+    const out: Record<string, ReminderStamp> = {};
+    for (const [id, x] of Object.entries(v as Record<string, unknown>)) {
+      const o = x as Partial<ReminderStamp> | null;
+      if (o && typeof o.at === 'string' && !Number.isNaN(Date.parse(o.at)))
+        out[id] = { at: o.at, result: String(o.result ?? '').slice(0, 200) };
+    }
+    return out;
+  },
+  async mark(id: string, at: Date, result: string) {
+    if (!/^[a-z0-9]{4,16}$/.test(id)) return;
+    const c = await col<SettingsDoc>(C.settings);
+    await c.updateOne(
+      { _id: 'reminder-state' },
+      {
+        $set: {
+          [`value.${id}`]: { at: at.toISOString(), result: result.slice(0, 200) },
+          updatedAt: new Date(),
+          updatedBy: 'system',
+        },
+      },
+      { upsert: true },
+    );
+  },
+};
+
 /* ---------------- Telegram digest queue ---------------- */
 export const alertQueue = {
   async add(event: string, text: string) {
@@ -87,6 +119,19 @@ export const pushDevices = {
         .limit(50)
         .toArray()
     ).map((d) => ({ id: d._id, token: d.token }));
+  },
+  /** SYSTEM: how many phones are registered and when one last received a push. */
+  async summary(): Promise<{ count: number; lastOkAt: Date | null }> {
+    const c = await col<PushDeviceDoc>(C.pushDevices);
+    const [count, last] = await Promise.all([
+      c.countDocuments(),
+      c
+        .find({ lastOkAt: { $ne: null } })
+        .sort({ lastOkAt: -1 })
+        .limit(1)
+        .next(),
+    ]);
+    return { count, lastOkAt: last?.lastOkAt ?? null };
   },
   async markOk(ids: string[]) {
     if (ids.length)

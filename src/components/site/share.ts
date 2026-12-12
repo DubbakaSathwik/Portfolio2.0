@@ -74,3 +74,22 @@ export async function shareToWhatsApp(
   deps.open(whatsappLink(text));
   return 'opened';
 }
+
+/** The size WhatsApp, LinkedIn and Facebook expect for the big preview card, and the size WhatsApp can skip above. */
+export const SHARE_IMAGE = { width: 1200, height: 630, maxBytes: 300 * 1024 } as const;
+
+/** Open Graph image entry: width and height let WhatsApp pick the large card without fetching the image first. */
+export function ogImageEntry(url: string, alt: string) {
+  return { url, width: SHARE_IMAGE.width, height: SHARE_IMAGE.height, alt };
+}
+
+/** A plain-language hint when a picked share image is unlikely to give the large card, or '' when it looks right. */
+export function shareImageHint(bytes: number, width: number, height: number): string {
+  const tips: string[] = [];
+  if (bytes > SHARE_IMAGE.maxBytes)
+    tips.push(`it is ${Math.round(bytes / 1024)} KB (WhatsApp can skip pictures over about 300 KB)`);
+  if (width < 600) tips.push(`it is only ${width} px wide (use about 1200 × 630)`);
+  else if (height > 0 && Math.abs(width / height - SHARE_IMAGE.width / SHARE_IMAGE.height) > 0.35)
+    tips.push(`its shape is ${width} × ${height} (1200 × 630 shows without cropping)`);
+  return tips.length ? `Uploaded, but ${tips.join(' and ')}.` : '';
+}

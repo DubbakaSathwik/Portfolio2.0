@@ -12,6 +12,7 @@ import '@/styles/overrides/cube.css';
 import '@/styles/overrides/fx.css';
 import '@/styles/overrides/party.css';
 import '@/styles/overrides/sitechat.css';
+import { ogImageEntry } from '@/components/site/share';
 
 export const revalidate = 3600;
 
@@ -30,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: st.seoDesc,
       url: '/',
       siteName: plainText(c.sections.header.fields.name),
-      ...(og ? { images: [og] } : {}),
+      ...(og ? { images: [ogImageEntry(og, st.siteTitle)] } : {}),
     },
     twitter: { card: og ? 'summary_large_image' : 'summary', title: st.siteTitle, description: st.seoDesc },
     ...(c.seo.verify ? { verification: { google: c.seo.verify } } : {}),

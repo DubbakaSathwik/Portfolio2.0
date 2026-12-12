@@ -334,7 +334,8 @@ describe('alert settings, tests and the digest', () => {
       method: 'POST',
       headers: { authorization: `Bearer ${'s'.repeat(40)}` },
     });
-    expect(r.json).toEqual({ sent: 1, state: 'sent' });
+    expect(r.json).toMatchObject({ sent: 1, state: 'sent' });
+    expect(r.json.reminders).toBeDefined(); // the same hourly call also sends due reminders
     delete process.env.CRON_SECRET;
     // digest off: nothing waits
     await saveSettings({ digestMinutes: 0 });

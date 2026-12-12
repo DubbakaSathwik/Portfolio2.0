@@ -5,7 +5,7 @@
  * is exactly what goes live after Publish.
  */
 import { useState } from 'react';
-import { shareText, shareToWhatsApp } from '@/components/site/share';
+import { shareImageHint, shareText, shareToWhatsApp } from '@/components/site/share';
 import { AI_BOTS, DEFAULT_SHARE_MESSAGE, type SiteContent } from '@/lib/content/schema';
 import { DETAIL_KINDS, slugify } from '@/lib/content/slug';
 import {
@@ -48,6 +48,13 @@ export function SeoPage() {
     S.edit('SEO › ' + what, (d) => fn(d.seo));
 
   /** Uploads the share image (stored like every CMS upload) and fills in its address. */
+  const imageSize = async (f: File) => {
+    const b = await createImageBitmap(f);
+    const d = { width: b.width, height: b.height };
+    b.close();
+    return d;
+  };
+
   const uploadShare = async (f: File | undefined) => {
     if (!f) return;
     if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) {
@@ -58,7 +65,10 @@ export function SeoPage() {
     try {
       const r = await uploadFile(f, 'Share image');
       setSeo('share image', (x) => void (x.ogImage = r.url));
-      S.toast('Share image uploaded. Publish to make it live.');
+      const hint = await imageSize(f)
+        .then((d) => shareImageHint(f.size, d.width, d.height))
+        .catch(() => '');
+      S.toast(hint || 'Share image uploaded. Publish to make it live.');
     } catch (e) {
       S.toast(errMsg(e));
     } finally {

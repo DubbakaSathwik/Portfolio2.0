@@ -152,6 +152,60 @@ test('SEO › Share: edit the WhatsApp message, see the preview, switch the butt
   await sw.click();
   await expect(sw).toHaveAttribute('aria-pressed', before ?? 'true');
   await page.getByRole('button', { name: 'Use the standard message' }).click();
-  await expect(msg).toHaveValue(/Have a look at Dubbaka Sathwik's portfolio/);
+  await expect(msg).toHaveValue(/Have a look at \*Dubbaka Sathwik's\* portfolio/);
+  await expect(msg).toHaveValue(/Open for freelance work[\s\S]*\{url\}/); // several lines, link last
   await expect(page.getByRole('button', { name: 'Ask AI' }).first()).toBeVisible();
+});
+
+test('Alerts › Reminders: design a notification, pick days and time, save, and it survives a reload', async ({
+  page,
+}) => {
+  await page.goto('/cms#alerts');
+  const title = page.getByLabel('Reminder 1 title');
+  await expect(title).toBeVisible();
+  const original = await title.inputValue();
+  const time = page.getByLabel('Reminder 1 time', { exact: true });
+  const originalTime = await time.inputValue();
+  const mon = page.getByRole('group', { name: 'Reminder 1 days' }).getByRole('button', { name: 'Mon' });
+  const wasMon = await mon.getAttribute('aria-pressed');
+  const save = page.getByRole('button', { name: 'Save reminders' });
+  await expect(save).toBeDisabled(); // nothing changed yet
+
+  await title.fill('Add this week’s project');
+  await page.getByLabel('Reminder 1 message').fill('One new project makes the portfolio feel alive.');
+  await time.fill('08:30');
+  await mon.click();
+  // the preview shows the notification as designed
+  const preview = page.getByLabel('Notification preview').first();
+  await expect(preview).toContainText('Add this week’s project');
+  await expect(preview).toContainText('One new project makes the portfolio feel alive.');
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(page.getByText('Reminders saved')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel('Reminder 1 title')).toHaveValue('Add this week’s project');
+  await expect(page.getByLabel('Reminder 1 time', { exact: true })).toHaveValue('08:30');
+  await expect(mon).toHaveAttribute('aria-pressed', wasMon === 'true' ? 'false' : 'true');
+
+  // a test explains itself even when the channel is not set up here
+  await page.getByRole('button', { name: 'Test on Telegram' }).first().click();
+  await expect(page.getByText(/^Telegram: /).first()).toBeVisible();
+
+  // a reminder without days cannot be saved
+  await page.getByLabel('Reminder 1 title').fill('');
+  await expect(page.getByText(/needs a name, a title and at least one day/)).toBeVisible();
+  await expect(save).toBeDisabled();
+
+  // put everything back, so the development database is left as found
+  await page.getByLabel('Reminder 1 title').fill(original);
+  await page
+    .getByLabel('Reminder 1 message')
+    .fill(
+      'Add a project, a certificate or a fresh photo, then Publish. A portfolio that keeps growing gets noticed.',
+    );
+  await page.getByLabel('Reminder 1 time', { exact: true }).fill(originalTime);
+  await mon.click();
+  await save.click();
+  await expect(page.getByText('Reminders saved')).toBeVisible();
 });

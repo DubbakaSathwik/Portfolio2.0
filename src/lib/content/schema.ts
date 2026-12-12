@@ -355,8 +355,15 @@ export const AI_BOTS = [
 export type CrawlerName = (typeof AI_BOTS)[number][0];
 
 /** The WhatsApp share message; {url} is replaced by the site address (added at the end if missing). */
-export const DEFAULT_SHARE_MESSAGE =
-  "Hi! Have a look at Dubbaka Sathwik's portfolio: full-stack developer and creative designer from Hyderabad. {url}";
+export const DEFAULT_SHARE_MESSAGE = [
+  "Hi! Have a look at *Dubbaka Sathwik's* portfolio:",
+  '',
+  '• Full-stack developer and creative designer from Hyderabad',
+  '• Web apps, AI tools and graphic design',
+  '• Open for freelance work',
+  '',
+  '{url}',
+].join('\n');
 
 export const seoSchema = z
   .object({

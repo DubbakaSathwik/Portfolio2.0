@@ -2,7 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SHARE_MESSAGE, seoSchema } from '@/lib/content/schema';
 import { DEFAULT_SEO } from '@/lib/content/defaults';
 import { upgradeContent } from '@/lib/content/upgrade';
-import { loadShareImage, shareText, shareToWhatsApp, whatsappLink } from '@/components/site/share';
+import {
+  loadShareImage,
+  ogImageEntry,
+  SHARE_IMAGE,
+  shareImageHint,
+  shareText,
+  shareToWhatsApp,
+  whatsappLink,
+} from '@/components/site/share';
 
 const URL_ = 'https://dubbakasathwik.in';
 const png = () => new File([new Uint8Array([1, 2, 3])], 'share.png', { type: 'image/png' });
@@ -130,5 +138,34 @@ describe('upgradeContent adds the share settings to older documents', () => {
     expect(upgradeContent(up)).toEqual(up); // idempotent
     const mine = { seo: { share: { on: false, message: 'Mine {url}' } }, sections: {}, settings: {} };
     expect((upgradeContent(mine) as typeof mine).seo.share).toEqual({ on: false, message: 'Mine {url}' });
+  });
+});
+
+describe('the default message', () => {
+  it('has several lines, the link once, and keeps its line breaks in the WhatsApp link', () => {
+    expect(DEFAULT_SHARE_MESSAGE.split('\n').length).toBeGreaterThan(3);
+    expect(DEFAULT_SHARE_MESSAGE.match(/\{url\}/g)).toHaveLength(1);
+    expect(DEFAULT_SHARE_MESSAGE.length).toBeLessThanOrEqual(500); // the CMS limit
+    const link = whatsappLink(shareText(DEFAULT_SHARE_MESSAGE, URL_));
+    expect(link).toContain('%0A'); // newlines survive
+    expect(decodeURIComponent(link.split('text=')[1]!)).toContain(`\n${URL_}`);
+  });
+});
+
+describe('share image details for the big preview card', () => {
+  it('declares the size WhatsApp expects and keeps the title as the alt text', () => {
+    expect(ogImageEntry('/media/img/a.jpg', 'My site')).toEqual({
+      url: '/media/img/a.jpg',
+      width: SHARE_IMAGE.width,
+      height: SHARE_IMAGE.height,
+      alt: 'My site',
+    });
+  });
+  it('says nothing for a good image, and says why for a heavy, small or oddly shaped one', () => {
+    expect(shareImageHint(71 * 1024, 1200, 630)).toBe('');
+    expect(shareImageHint(384 * 1024, 1200, 630)).toMatch(/384 KB.*300 KB/);
+    expect(shareImageHint(20 * 1024, 400, 210)).toMatch(/400 px wide/);
+    expect(shareImageHint(100 * 1024, 1000, 1000)).toMatch(/1000 × 1000/);
+    expect(shareImageHint(500 * 1024, 300, 300)).toMatch(/KB.*and.*px wide/);
   });
 });
