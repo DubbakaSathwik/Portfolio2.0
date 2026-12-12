@@ -101,7 +101,7 @@ axe-core WCAG 2.1 A/AA scans run in e2e: home page (light and dark), a detail pa
 ## Known risks and limitations
 | Risk | Status |
 |---|---|
-| Link checker DNS rebinding | Fixed on `initia`: requests pin the checked public address; redirects are revalidated and pinned per hop. |
+| Link checker DNS rebinding | Fixed (pull request #24): requests pin the checked public address; redirects are revalidated and pinned per hop. |
 | Real App Check verification is not exercised by automated tests (App Check has no emulator; a fake verifier with the same single-use contract is used); tests stub them at the HTTP boundary | Verify after the owner adds the keys (DEPLOYMENT.md checklist) |
 | Netlify Blobs driver not exercised locally (the fs driver is used in tests) | Verify on the first Netlify deploy preview |
 | Inline scripts allowed by the CSP | Accepted so pages stay static; mitigated by never rendering content as HTML. Revisit if Next.js supports hashes for its inline scripts. |
