@@ -181,8 +181,8 @@ export type EnvProblem = { name: string; issue: string; fix: string };
 
 const SHAPES: Record<string, { test: RegExp; hint: string }> = {
   GEMINI_API_KEY: {
-    test: /^AIza[0-9A-Za-z_-]{30,}$/,
-    hint: 'starts with "AIza" (keys from Google AI Studio do; a key from another Google product may be accepted and then never answer)',
+    test: /^(AIza[0-9A-Za-z_-]{30,}|AQ\.[A-Za-z0-9._-]{20,})$/,
+    hint: 'starts with "AIza" or "AQ." (Google AI Studio keys; the newer "AQ." authorization keys need the right header)',
   },
   GROQ_API_KEY: { test: /^gsk_[A-Za-z0-9]{20,}$/, hint: 'starts with "gsk_"' },
   NVIDIA_API_KEY: { test: /^nvapi-[A-Za-z0-9_-]{20,}$/, hint: 'starts with "nvapi-"' },

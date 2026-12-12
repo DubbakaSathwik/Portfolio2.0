@@ -52,6 +52,31 @@ const fail = (detail: string, fix: string[] = []) => ({ status: 'fail' as const,
 const skip = (detail: string, fix: string[] = []) => ({ status: 'skip' as const, detail, fix });
 
 /**
+ * Google's newer AI Studio keys start with "AQ." (older ones with "AIza") and reports differ on which
+ * header each style accepts on the OpenAI-compatible endpoint. This asks the key check both ways and
+ * says what each answered, so the owner (and the code) can see which one works. Never throws.
+ */
+async function authProbe(url: string, key: string): Promise<string> {
+  const styles: Array<[string, Record<string, string>]> = [
+    ['Authorization: Bearer', { authorization: `Bearer ${key}` }],
+    ['x-goog-api-key', { 'x-goog-api-key': key }],
+  ];
+  const out = await Promise.all(
+    styles.map(async ([label, headers]) => {
+      const t0 = Date.now();
+      try {
+        const r = await fetch(`${url}/models`, { headers, signal: T(5000) });
+        const why = r.ok ? '' : await whyRefused(r);
+        return `${label} → HTTP ${r.status} in ${Date.now() - t0} ms${why ? ` (${why})` : ''}`;
+      } catch (e) {
+        return `${label} → ${describeError(e)}`;
+      }
+    }),
+  );
+  return out.join('; ');
+}
+
+/**
  * One AI provider: the key is accepted (model list) and a tiny real request is timed — the
  * same path the CMS and the website AI use.
  */
@@ -75,6 +100,9 @@ function aiCheck(
           `Set ${keyVar} in .env.local and in ${NETLIFY_ENV}.`,
         ]);
       const name = PROVIDER_LABEL[id];
+      // Gemini only: start asking the key check both ways now, in parallel, so it costs no extra time
+      const probe = id === 'gemini' ? authProbe(p.url, p.key) : null;
+      const auth = async () => (probe ? ` Header styles tried on the key check: ${await probe}.` : '');
       let r: Response;
       const tModels = Date.now();
       try {
@@ -83,7 +111,7 @@ function aiCheck(
           signal: T(5000),
         });
       } catch (err) {
-        return fail(fetchFailure(err, name, 5).message, [
+        return fail(fetchFailure(err, name, 5).message + (await auth()), [
           'Check the internet connection of the computer or server running the site.',
           'A VPN, proxy, firewall or antivirus can block the AI service: allow it or turn it off and re-check.',
         ]);
@@ -99,7 +127,7 @@ function aiCheck(
           modelVar,
           keyLink: link.label,
         });
-        return fail(x.summary, x.fix);
+        return fail(x.summary + (await auth()), x.fix);
       }
       const t0 = Date.now();
       try {
@@ -139,7 +167,7 @@ function aiCheck(
             modelVar,
             keyLink: link.label,
           });
-          return fail(x.summary, x.fix);
+          return fail(x.summary + (await auth()), x.fix);
         }
         if (Date.now() - t0 > 8_000)
           return warn(`Works, but slowly: ${p.model} answered in ${secs} s.`, [
@@ -149,7 +177,7 @@ function aiCheck(
         return ok(`Key works · ${p.model} answered a test request in ${secs} s`);
       } catch (err) {
         const keyCheck = ` The key check (list models) answered HTTP ${r.status} in ${keyCheckMs} ms${r.ok ? ', so the connection and the key work and only the test request hangs' : ''}.`;
-        return fail(fetchFailure(err, name, 14).message + keyCheck, [
+        return fail(fetchFailure(err, name, 14).message + keyCheck + (await auth()), [
           `If it timed out: ${name} accepted the connection but did not answer in 14 s. That usually means this server's region is slow or blocked for ${name} (try a different Netlify function region), or the model is slow (set ${modelVar} to a faster one). If the key check above says HTTP 200, the key and the connection are fine: set ${modelVar} to a faster, non-"thinking" model.`,
           'If the connection failed: check the internet connection, VPN, proxy, firewall or antivirus.',
         ]);

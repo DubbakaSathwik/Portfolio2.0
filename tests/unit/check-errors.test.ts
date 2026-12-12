@@ -7,7 +7,7 @@ import {
   secretValues,
   whyRefused,
 } from '@/server/services/check-errors';
-import { fakeGoogleKey, fakeGroqKey } from '../support/fake-secrets';
+import { fakeAuthKey, fakeGoogleKey, fakeGroqKey } from '../support/fake-secrets';
 
 describe('redact', () => {
   it('hides env secrets and well-known key shapes anywhere in a message', () => {
@@ -120,6 +120,13 @@ describe('envProblems', () => {
     expect(by('GEMINI_MODEL')).toMatch(/does not look right/);
     expect(by('RESEND_API_KEY')).toMatch(/empty/);
     expect(JSON.stringify(issues)).not.toContain('AIzaSy');
+  });
+  it('accepts both Google key formats: AIza and the newer AQ. authorization keys', () => {
+    expect(envProblems({ GEMINI_API_KEY: fakeGoogleKey() })).toEqual([]);
+    expect(envProblems({ GEMINI_API_KEY: fakeAuthKey() })).toEqual([]);
+    expect(envProblems({ GEMINI_API_KEY: 'sk-not-a-google-key-at-all-0000000000' })[0]?.issue).toMatch(
+      /does not look right/,
+    );
   });
   it('accepts clean values and validates the service account shape', () => {
     expect(
