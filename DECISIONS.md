@@ -196,3 +196,9 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Data:** `seo.share = { on, message }`. The schema has a default, and `upgradeContent` fills it into older stored drafts (the CMS crashed on the new tab without that). No migration is needed.
 - **Tests:** unit tests for the link, message, share-sheet and fallback logic; an integration test for old drafts; browser tests for the public button and the CMS tab; the accessibility scans still pass.
 - **Owner action:** upload the small (about 70 KB) share image JPG after the deploy; WhatsApp can skip previews for pictures over about 300 KB.
+
+## 2026-12-12: WhatsApp preview card details and a richer default share message (owner request)
+- **Why:** the owner wanted the shared message to look like a product share: a large image card with the title, description and domain, followed by a customised message. A desktop share (`wa.me` link) can only show WhatsApp's own preview card, and the card shown was the small-thumbnail style.
+- **Card:** the home page now declares the share image's size (1200 × 630), alt text and a large-image Twitter card, so WhatsApp, LinkedIn and Facebook can pick the large layout without fetching the picture first. WhatsApp itself decides the layout, and it may skip images over about 300 KB, so the CMS now warns after an upload when the picture is heavy, small or oddly shaped.
+- **Message:** the standard message is now several lines with WhatsApp bold and bullets, and the link on its own line. Messages already saved keep their text; the Share tab's "Use the standard message" button switches to the new one.
+- **Not changed:** phones still send the image itself with the message through the share sheet; computers get the preview card. WhatsApp caches a link's preview for days, so test a changed card with a new address such as `https://dubbakasathwik.in/?v=2`.
