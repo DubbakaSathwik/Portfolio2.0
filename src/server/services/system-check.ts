@@ -75,10 +75,10 @@ function aiCheck(
       try {
         r = await fetch(`${p.url}/models`, {
           headers: { authorization: `Bearer ${p.key}` },
-          signal: T(8000),
+          signal: T(5000),
         });
       } catch (err) {
-        return fail(fetchFailure(err, name, 8).message, [
+        return fail(fetchFailure(err, name, 5).message, [
           'Check the internet connection of the computer or server running the site.',
           'A VPN, proxy, firewall or antivirus can block the AI service: allow it or turn it off and re-check.',
         ]);
@@ -105,7 +105,8 @@ function aiCheck(
             messages: [{ role: 'user', content: 'Reply with the single word OK.' }],
             max_tokens: 64,
           }),
-          signal: T(25_000),
+          // both AI calls together must stay under the 20 s cap of one check, or the cap hides the cause
+          signal: T(14_000),
         });
         await usage.bump('ai');
         const secs = ((Date.now() - t0) / 1000).toFixed(1);
@@ -134,15 +135,15 @@ function aiCheck(
           });
           return fail(x.summary, x.fix);
         }
-        if (Date.now() - t0 > 15_000)
+        if (Date.now() - t0 > 8_000)
           return warn(`Works, but slowly: ${p.model} answered in ${secs} s.`, [
             'Requests over about 25 s fail (Netlify stops functions at about 26 s).',
             `Try a faster model in ${modelVar}.`,
           ]);
         return ok(`Key works · ${p.model} answered a test request in ${secs} s`);
       } catch (err) {
-        return fail(fetchFailure(err, name, 25).message, [
-          `If it timed out: try again, or set ${modelVar} to a faster model.`,
+        return fail(fetchFailure(err, name, 14).message, [
+          `If it timed out: ${name} accepted the connection but did not answer in 14 s. That usually means this server's region is slow or blocked for ${name} (try a different Netlify function region), or the model is slow (set ${modelVar} to a faster one). A wrong key answers immediately, so the key is probably fine.`,
           'If the connection failed: check the internet connection, VPN, proxy, firewall or antivirus.',
         ]);
       }
