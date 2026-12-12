@@ -6,6 +6,7 @@ import type { SiteContent } from '@/lib/content/schema';
 import type { Detail, NavItem } from '@/lib/site/view';
 import { DOODLE_ART } from './doodle-art';
 import { Rich, css } from './ui';
+import { Logo } from './Logo';
 
 /* ---------------- header ---------------- */
 export function Header({
@@ -30,7 +31,7 @@ export function Header({
     <header className={compact ? 'hdr compact' : 'hdr'}>
       <div className="wrap top1">
         <a className="brand" href="#home">
-          <span className="brand-mark">DS</span>
+          <Logo size={40} className="brand-logo" />
           <span style={{ fontSize: 19 }}>{h.name}</span>
         </a>
         {h.showAvail && h.avail && (
@@ -804,9 +805,7 @@ export function Loader({
           <div className="grid" />
           <div className="glow" />
           <div className="corner">
-            <span className="brand-mark" style={{ background: '#EAEFEF', color: '#1B2731' }}>
-              DS
-            </span>
+            <Logo size={34} className="brand-logo" />
             dubbakasathwik.in
           </div>
           <div className="mid">

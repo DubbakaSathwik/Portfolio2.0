@@ -132,3 +132,16 @@ test('About cards appear blank, then type their text in', async ({ page }) => {
   await expect(q).not.toHaveClass(/ti-wait/, { timeout: 5_000 });
   await expect(q.locator('blockquote')).not.toHaveText('');
 });
+
+test('the header shows the new D·S logo as a vector badge, not a text box', async ({ page }) => {
+  await page.goto('/');
+  const logo = page.locator('header.hdr a.brand svg').first();
+  await expect(logo).toBeVisible();
+  expect(await logo.locator('path').count()).toBeGreaterThanOrEqual(2); // the D and the S outlines
+  await expect(page.locator('header.hdr .brand-mark')).toHaveCount(0);
+  // the tab icons the page advertises are real files
+  for (const href of ['/favicon.ico', '/favicon-48x48.png', '/apple-touch-icon.png', '/favicon.svg']) {
+    const r = await page.request.get(href);
+    expect(r.status(), href).toBe(200);
+  }
+});

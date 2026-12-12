@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import '@/styles/design/notfound.css';
 import '@/styles/overrides/privacy.css';
+import { Logo } from '@/components/site/Logo';
 
 export const metadata: Metadata = {
   title: 'Privacy — Dubbaka Sathwik',
@@ -15,7 +16,7 @@ export default function Privacy() {
       <div className="nf">
         <header className="nf-top">
           <Link className="nf-brand" href="/">
-            <span className="nf-mark">DS</span>
+            <Logo size={40} className="nf-logo" />
             <span>Dubbaka Sathwik</span>
           </Link>
           <Link className="nf-btn" href="/#contact">
