@@ -12,6 +12,7 @@ import { env } from '../env';
 import * as contentRepo from '../repositories/content';
 import { appliedMigrations, failedDeliveries, mediaKeys, pingMs } from '../repositories/health';
 import { messages, rateLimits } from '../repositories/records';
+import { alertSettings, pushDevices, reminderState } from '../repositories/alerts';
 import { serverErrors } from '../repositories/errors';
 import { listServerBackups } from './backup';
 import { objectStore } from './storage';
@@ -642,6 +643,78 @@ const CHECKS: Check[] = [
           [`Open Telegram, send /start to @${bot}, then re-check TELEGRAM_CHAT_ID.`],
         );
       return ok(`@${bot} can message your chat`);
+    },
+  },
+  {
+    id: 'phone-push',
+    group: 'Contact & alerts',
+    label: 'Phone notifications (installed CMS)',
+    link: { label: 'Firebase console', href: 'https://console.firebase.google.com/' },
+    async run() {
+      const e = env();
+      const missing = [
+        !e.NEXT_PUBLIC_FIREBASE_VAPID_KEY && 'NEXT_PUBLIC_FIREBASE_VAPID_KEY',
+        !e.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID && 'NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID',
+      ].filter(Boolean);
+      if (missing.length)
+        return warn(
+          `Phone notifications cannot be turned on: ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} not set.`,
+          [
+            'Firebase console → Project settings → Cloud Messaging → Web Push certificates → Generate key pair; copy the key into NEXT_PUBLIC_FIREBASE_VAPID_KEY.',
+            'Firebase console → Project settings → General (or Cloud Messaging): copy the Sender ID into NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID.',
+            `Add both in ${NETLIFY_ENV}, then redeploy: they are built into the page, so a new deploy is needed.`,
+            'Then open the CMS on your phone (installed to the Home Screen) → Alerts → Enable on this device.',
+          ],
+        );
+      const [{ count, lastOkAt }, s] = await Promise.all([pushDevices.summary(), alertSettings.get()]);
+      if (!count)
+        return warn('The keys are set, but no phone is registered yet.', [
+          'Open the CMS on your phone → Alerts → Install the CMS (Add to Home Screen), open it from the Home Screen, then Enable on this device.',
+          'On iPhone this works only after the CMS is added to the Home Screen (iOS 16.4 or newer).',
+          'Registering again is needed on each address: a phone registered on the netlify.app address does not receive pushes for the new domain.',
+        ]);
+      if (!s.push)
+        return warn(
+          `${count} phone${count === 1 ? '' : 's'} registered, but phone notifications are switched off.`,
+          ['CMS → Alerts → Phone notifications: switch them on.'],
+        );
+      return ok(
+        `${count} phone${count === 1 ? '' : 's'} registered` +
+          (lastOkAt
+            ? ` · last notification delivered ${lastOkAt.toISOString().slice(0, 16).replace('T', ' ')} UTC`
+            : ' · none delivered yet (use the test button in CMS → Alerts)'),
+      );
+    },
+  },
+  {
+    id: 'reminders',
+    group: 'Contact & alerts',
+    label: 'Scheduled reminders',
+    async run() {
+      const [s, state, { count }] = await Promise.all([
+        alertSettings.get(),
+        reminderState.get(),
+        pushDevices.summary(),
+      ]);
+      const on = s.reminders.filter((r) => r.on);
+      if (!on.length) return skip('No reminder is switched on (CMS → Alerts → Reminders).');
+      const reachable =
+        (s.push && count > 0) || (s.telegram && Boolean(env().TELEGRAM_BOT_TOKEN && env().TELEGRAM_CHAT_ID));
+      if (!reachable)
+        return warn(
+          `${on.length} reminder${on.length === 1 ? ' is' : 's are'} on, but nothing can deliver them.`,
+          [
+            'Switch on Telegram alerts or register a phone (see the checks above), then reminders can arrive.',
+          ],
+        );
+      const last = Object.values(state)
+        .map((x) => x.at)
+        .sort()
+        .pop();
+      return ok(
+        `${on.length} reminder${on.length === 1 ? '' : 's'} on · checked hourly` +
+          (last ? ` · last sent ${last.slice(0, 16).replace('T', ' ')} UTC` : ' · none sent yet'),
+      );
     },
   },
   {

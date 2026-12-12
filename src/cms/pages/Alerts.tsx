@@ -5,11 +5,12 @@
  * setup (install the CMS as an app + enable notifications). Changes apply immediately: no publish.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { ALERT_EVENTS, type AlertEvent, type AlertSettings } from '@/lib/alerts';
+import { ALERT_EVENTS, type AlertEvent, type AlertSettings, type Reminder } from '@/lib/alerts';
 import { api, errMsg } from '../api';
 import { Switch } from '../fields';
 import { useCms } from '../store';
 import { fmtWhen, useApi } from '../types';
+import { RemindersCard } from './Reminders';
 import {
   canInstall,
   deviceLabel,
@@ -21,7 +22,13 @@ import {
   supportMessage,
 } from '../push';
 
-type Resp = { settings: AlertSettings; queued: number; telegramConfigured: boolean; pushKey: boolean };
+type Resp = {
+  settings: AlertSettings;
+  queued: number;
+  telegramConfigured: boolean;
+  pushKey: boolean;
+  reminderState: Record<string, { at: string; result: string }>;
+};
 type Device = { id: string; label: string; createdAt: string; lastOkAt: string | null };
 type TestState = 'busy' | { ok: boolean; msg: string };
 
@@ -94,6 +101,20 @@ export function AlertsPage() {
       }));
     } catch (e) {
       setTests((t) => ({ ...t, [k]: { ok: false, msg: errMsg(e) } }));
+    }
+  };
+
+  const saveReminders = async (reminders: Reminder[]) => {
+    if (!cur) return false;
+    const next = { ...cur, reminders };
+    try {
+      await api('alerts', { method: 'PUT', body: next });
+      setS(next);
+      S.toast('Reminders saved');
+      return true;
+    } catch (e) {
+      S.toast('Not saved: ' + errMsg(e));
+      return false;
     }
   };
 
@@ -225,6 +246,8 @@ export function AlertsPage() {
           </div>
         </div>
       </div>
+
+      <RemindersCard saved={cur.reminders} stamps={d.reminderState ?? {}} onSave={saveReminders} />
 
       <div className="c-card">
         <h3 className="c-h3">What to send where</h3>

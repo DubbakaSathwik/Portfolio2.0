@@ -1,5 +1,5 @@
 /**
- * Netlify Scheduled Function: hourly (kept rare for Netlify credits), sends an overdue Telegram digest (when the owner
+ * Netlify Scheduled Function: hourly (kept rare for Netlify credits), sends scheduled reminders that are due and an overdue Telegram digest (when the owner
  * turned the digest on in CMS → Alerts). Alerts also flush the digest themselves when they arrive,
  * so this only covers quiet periods.
  */
