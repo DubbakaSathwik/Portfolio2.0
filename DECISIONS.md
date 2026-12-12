@@ -175,3 +175,11 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Ruled out:** a first guess (Turbopack's hashed external aliases, switching to `next build --webpack`) was tried and did not fix the preview, so it was reverted.
 - **Confirmed on the Netlify deploy preview (2026-12-10):** the temporary probe listed every Firebase Admin module as loaded.
 - **Kept as a feature:** System check → Diagnostics (owner request) shows the module load check via the owner-only `GET /api/v1/admin/diag`, plus the failed requests this browser saw, marking host-level failures (no app JSON) separately from app errors. The temporary public `/api/v1/diag` was removed.
+
+## 2026-12-12: System check explains every failure (owner request)
+- **Why:** a Gemini key that worked locally failed on Netlify with only "400", and several earlier failures hid their real cause (a crashing check said "network or service error"; the database check dropped the reason; invalid settings became a generic 500).
+- **Explainer:** `check-errors.ts` reads the provider's own error text, maps known causes to plain fixes (bad key, region not supported, key restricted, API not enabled, quota, wrong model) and redacts secrets.
+- **New checks:** which deploy/context this is (Netlify applies variable changes only to new deploys, and previews use their own values), environment values (quotes, spaces, placeholders, shape), server modules load on this host, the database accepts writes, recent server errors.
+- **Stored errors:** migration `0007_server_errors` adds a small collection (14-day TTL); `route()` records unexpected errors. This is the only database change; it runs with the normal production build migration step.
+- **Settings errors:** `ConfigError` (503, variable names only); optional model names no longer break the whole server when malformed.
+- **Removed:** the temporary module-probe route; its job is now the "modules" check.

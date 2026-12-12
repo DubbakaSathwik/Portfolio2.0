@@ -31,10 +31,14 @@ const schema = z
     TELEGRAM_BOT_TOKEN: opt,
     TELEGRAM_CHAT_ID: opt,
     GEMINI_API_KEY: opt,
+    // Model names are optional and not secret: a malformed value falls back to the default instead
+    // of taking the whole server down; System check → "Environment values" says what is wrong.
     GEMINI_MODEL: z
       .string()
+      .trim()
       .regex(/^[a-z0-9.-]+$/)
-      .default('gemini-3.8-flash'),
+      .default('gemini-3.8-flash')
+      .catch('gemini-3.8-flash'),
     /**
      * AI providers (owner choice 2026-12-05). All optional; with none, AI features say they are
      * not set up. NVIDIA Nemotron answers website visitors; Groq answers first in the CMS.
@@ -42,18 +46,24 @@ const schema = z
     NVIDIA_API_KEY: opt,
     NVIDIA_MODEL: z
       .string()
+      .trim()
       .regex(/^[\w./:-]+$/)
-      .default('nvidia/nemotron-3-ultra-550b-a55b'),
+      .default('nvidia/nemotron-3-ultra-550b-a55b')
+      .catch('nvidia/nemotron-3-ultra-550b-a55b'),
     /** the model that picks which sections a question is about (first step); default: NVIDIA_MODEL */
     NVIDIA_ROUTER_MODEL: z
       .string()
+      .trim()
       .regex(/^[\w./:-]*$/)
-      .default(''),
+      .default('')
+      .catch(''),
     GROQ_API_KEY: opt,
     GROQ_MODEL: z
       .string()
+      .trim()
       .regex(/^[\w./:-]+$/)
-      .default('llama-3.3-70b-versatile'),
+      .default('llama-3.3-70b-versatile')
+      .catch('llama-3.3-70b-versatile'),
     /**
      * Human check (REQ-014): Firebase App Check with reCAPTCHA (Fraud Defense / Enterprise by
      * default, or classic v3). Nothing secret is needed here: the provider is registered in the
@@ -111,6 +121,17 @@ const schema = z
   });
 
 export type Env = z.infer<typeof schema>;
+
+/** The server's settings are invalid. Names the variables (never their values); answered as 503. */
+export class ConfigError extends Error {
+  constructor(
+    public readonly variables: string[],
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ConfigError';
+  }
+}
 let cached: Env | undefined;
 
 export function env(): Env {
@@ -118,8 +139,11 @@ export function env(): Env {
   const parsed = schema.safeParse(process.env);
   if (!parsed.success) {
     // Report variable NAMES only, never values.
-    const names = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
-    throw new Error(`Invalid server configuration: ${names}`);
+    const names = parsed.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ');
+    throw new ConfigError(
+      [...new Set(parsed.error.issues.map((i) => String(i.path[0] ?? '')))].filter(Boolean),
+      `Invalid server configuration: ${names}. Fix these variables in Netlify → Site configuration → Environment variables, then redeploy. Values are never shown.`,
+    );
   }
   cached = parsed.data;
   return cached;

@@ -23,6 +23,7 @@ export const C = {
   alertQueue: 'alert_queue',
   pushDevices: 'push_devices',
   usage: 'usage',
+  serverErrors: 'server_errors',
 } as const;
 
 export type ContentDoc = {
@@ -90,6 +91,17 @@ export type ActivityDoc = {
   detail: string;
 };
 export type RateLimitDoc = { _id: string; n: number; expiresAt: Date };
+/** One kind of server error, counted (System check → Diagnostics). Kept 14 days by TTL. */
+export type ServerErrorDoc = {
+  _id: string; // fingerprint of route + kind + message
+  route: string;
+  kind: 'unhandled' | 'config' | 'upstream';
+  error: string; // name, code and first line, secrets removed
+  count: number;
+  firstAt: Date;
+  lastAt: Date;
+  expiresAt: Date;
+};
 export type MigrationDoc = { _id: string; appliedAt: Date };
 
 type GeoFields = {

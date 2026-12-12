@@ -129,7 +129,7 @@ describe('System check → AI providers send a real, timed request', () => {
     );
     expect(await run()).toMatchObject({
       status: 'fail',
-      detail: expect.stringMatching(/refused a test request \(400\)/),
+      detail: expect.stringMatching(/refused the request \(400\)/),
     });
   });
 });

@@ -11,9 +11,11 @@ import { adminAuth, firebaseApp } from '../auth/admin';
 import { env } from '../env';
 import * as contentRepo from '../repositories/content';
 import { appliedMigrations, failedDeliveries, mediaKeys, pingMs } from '../repositories/health';
-import { messages } from '../repositories/records';
+import { messages, rateLimits } from '../repositories/records';
+import { serverErrors } from '../repositories/errors';
 import { listServerBackups } from './backup';
 import { objectStore } from './storage';
+import { describeError, envProblems, explainRefusal, secretValues, whyRefused } from './check-errors';
 
 /**
  * "System check" (owner request 2026-12-05): actively tests every key and service the site
@@ -44,31 +46,6 @@ const ok = (detail: string) => ({ status: 'ok' as const, detail });
 const warn = (detail: string, fix: string[] = []) => ({ status: 'warn' as const, detail, fix });
 const fail = (detail: string, fix: string[] = []) => ({ status: 'fail' as const, detail, fix });
 const skip = (detail: string, fix: string[] = []) => ({ status: 'skip' as const, detail, fix });
-
-/**
- * The provider's own reason for a refusal (for example Google's "API key not valid"), shortened,
- * with the key removed, so a bare "400" says what is actually wrong. Shown to the owner only.
- */
-async function whyRefused(r: Response, key: string): Promise<string> {
-  try {
-    const raw = (await r.text()).slice(0, 2_000);
-    let msg: unknown = raw;
-    try {
-      const j = JSON.parse(raw) as unknown;
-      const e = (Array.isArray(j) ? j[0] : j) as {
-        error?: { message?: string } | string;
-        message?: string;
-        detail?: string;
-      };
-      msg = (typeof e?.error === 'string' ? e.error : e?.error?.message) ?? e?.message ?? e?.detail ?? raw;
-    } catch {
-      /* not JSON: use the text */
-    }
-    return String(msg).split(key).join('[key]').replace(/\s+/g, ' ').trim().slice(0, 200);
-  } catch {
-    return '';
-  }
-}
 
 /**
  * One AI provider: the key is accepted (model list) and a tiny real request is timed — the
@@ -106,18 +83,17 @@ function aiCheck(
           'A VPN, proxy, firewall or antivirus can block the AI service: allow it or turn it off and re-check.',
         ]);
       }
-      if (r.status === 401 || r.status === 403)
-        return fail(`${name} rejected the API key.`, [
-          `Create a new key (${link.label}) and update ${keyVar}.`,
-        ]);
-      // Google answers a wrong key with 400 ("API key not valid"), not 401
-      if (r.status === 400) {
-        const why = await whyRefused(r, p.key);
-        return fail(`${name} refused the key check (400)${why ? `: ${why}` : '.'}`, [
-          /api key|credential/i.test(why)
-            ? `Create a new key (${link.label}) and update ${keyVar} in ${NETLIFY_ENV}.`
-            : `Re-check ${keyVar} and ${modelVar}.`,
-        ]);
+      // Google answers a wrong key with 400 ("API key not valid"), others with 401/403
+      if (r.status === 400 || r.status === 401 || r.status === 403) {
+        const x = explainRefusal({
+          name,
+          status: r.status,
+          why: await whyRefused(r),
+          keyVar,
+          modelVar,
+          keyLink: link.label,
+        });
+        return fail(x.summary, x.fix);
       }
       const t0 = Date.now();
       try {
@@ -133,17 +109,30 @@ function aiCheck(
         });
         await usage.bump('ai');
         const secs = ((Date.now() - t0) / 1000).toFixed(1);
-        if (g.status === 404)
-          return fail(`The model "${p.model}" does not exist (renamed or retired).`, [
-            `Pick a current model id and set ${modelVar}.`,
+        if (g.status === 404) {
+          const why = await whyRefused(g);
+          const x = explainRefusal({ name, status: 404, why, keyVar, modelVar, keyLink: link.label });
+          return fail(
+            `The model "${p.model}" does not exist (renamed or retired)${why ? `: ${why}` : '.'}`,
+            x.fix,
+          );
+        }
+        if (g.status === 429) {
+          const why = await whyRefused(g);
+          return warn(`The key works, but the ${name} quota is used up for now${why ? `: ${why}` : '.'}`, [
+            'Wait and re-check, or raise the quota / enable billing with the provider.',
           ]);
-        if (g.status === 429)
-          return warn(`The key works, but the ${name} quota is used up for now.`, ['Wait and re-check.']);
+        }
         if (!g.ok) {
-          const why = await whyRefused(g, p.key);
-          return fail(`${name} refused a test request (${g.status})${why ? `: ${why}` : '.'}`, [
-            `Re-check ${keyVar} and ${modelVar}.`,
-          ]);
+          const x = explainRefusal({
+            name,
+            status: g.status,
+            why: await whyRefused(g),
+            keyVar,
+            modelVar,
+            keyLink: link.label,
+          });
+          return fail(x.summary, x.fix);
         }
         if (Date.now() - t0 > 15_000)
           return warn(`Works, but slowly: ${p.model} answered in ${secs} s.`, [
@@ -178,6 +167,104 @@ const CHECKS: Check[] = [
     },
   },
   {
+    id: 'runtime',
+    group: 'Core',
+    label: 'Which deploy am I looking at?',
+    async run() {
+      const e = process.env;
+      const onNetlify =
+        e.NETLIFY === 'true' || Boolean(e.AWS_LAMBDA_FUNCTION_NAME) || Boolean(e.NETLIFY_BLOBS_CONTEXT);
+      const context = e.CONTEXT ?? (onNetlify ? 'not reported by the host' : 'local');
+      const bits = [
+        `Node ${process.version}`,
+        onNetlify ? 'running on Netlify' : 'not on Netlify (local or another host)',
+        `context: ${context}`,
+        ...(e.AWS_REGION ? [`function region ${e.AWS_REGION}`] : []),
+        ...(e.COMMIT_REF ? [`commit ${e.COMMIT_REF.slice(0, 7)}`] : []),
+        ...(e.DEPLOY_ID ? [`deploy ${e.DEPLOY_ID.slice(0, 10)}`] : []),
+      ];
+      if (/deploy-preview|branch-deploy/.test(context))
+        return warn(`${bits.join(' · ')}. This is a preview, not the live site.`, [
+          `A preview uses the "Deploy Previews" / "Branch deploys" values of each variable in ${NETLIFY_ENV}, which can differ from Production.`,
+          'Netlify applies variable changes only to deploys built AFTER the change: trigger a new deploy to pick them up.',
+        ]);
+      return ok(
+        `${bits.join(' · ')}. Variable changes in Netlify reach this deploy only after a new deploy.`,
+      );
+    },
+  },
+  {
+    id: 'env-hygiene',
+    group: 'Core',
+    label: 'Environment values (quotes, spaces, shape)',
+    async run() {
+      const found = envProblems(process.env);
+      if (!found.length)
+        return ok('No quotes, stray spaces, placeholders or wrong shapes found in the values that are set.');
+      const hard = found.filter((f) =>
+        /quotes|space or line break|line break|placeholder|empty|not valid JSON|misses/.test(f.issue),
+      );
+      const list = found
+        .slice(0, 8)
+        .map((f) => `${f.name} ${f.issue}`)
+        .join('; ');
+      const more = found.length > 8 ? ` (+${found.length - 8} more)` : '';
+      const fix = [...new Set(found.map((f) => `${f.name}: ${f.fix}`))].slice(0, 8);
+      return hard.length
+        ? fail(`${list}${more}`, [...fix, 'Values are never shown here, only what is wrong with them.'])
+        : warn(`${list}${more}`, fix);
+    },
+  },
+  {
+    id: 'modules',
+    group: 'Core',
+    label: 'Server modules load on this host',
+    async run() {
+      const tries: Array<[string, () => Promise<unknown>]> = [
+        ['firebase-admin/app', () => import('firebase-admin/app')],
+        ['firebase-admin/auth', () => import('firebase-admin/auth')],
+        ['firebase-admin/app-check', () => import('firebase-admin/app-check')],
+        ['firebase-admin/messaging', () => import('firebase-admin/messaging')],
+      ];
+      const bad: string[] = [];
+      for (const [name, load] of tries) {
+        try {
+          await load();
+        } catch (e) {
+          bad.push(`${name}: ${describeError(e)}`);
+        }
+      }
+      if (bad.length)
+        return fail(`${bad.length} module(s) cannot load here. ${bad.join(' | ')}`, [
+          'A dependency of Firebase Admin cannot be loaded by this host (for example an ES-module-only package: see DECISIONS.md, 2026-12-10).',
+          'Every route that uses Firebase Admin fails until this is fixed.',
+        ]);
+      return ok(`All ${tries.length} Firebase Admin entry points load`);
+    },
+  },
+  {
+    id: 'db-write',
+    group: 'Core',
+    label: 'Database accepts writes',
+    async run() {
+      try {
+        const t0 = Date.now();
+        const r = await rateLimits.consume('syscheck-probe', 1_000_000, 60);
+        if (!r.ok) return warn('The write test hit its own limit; re-check in a minute.');
+        return ok(`A test write succeeded in ${Date.now() - t0} ms`);
+      } catch (e) {
+        const why = describeError(e);
+        return fail(`The database refused a test write: ${why}`, [
+          /not authorized|Unauthorized|requires authentication/i.test(why)
+            ? 'The database user can read but not write: Atlas → Database Access → give it readWrite on this database.'
+            : /quota|storage|space|over the limit/i.test(why)
+              ? 'The cluster is full (free clusters hold 512 MB): delete old data or upgrade the cluster.'
+              : 'Check the cluster is not paused and not read-only (Atlas → Database).',
+        ]);
+      }
+    },
+  },
+  {
     id: 'domain',
     group: 'Core',
     label: 'Site address',
@@ -202,10 +289,15 @@ const CHECKS: Check[] = [
       let ms: number;
       try {
         ms = await pingMs();
-      } catch {
-        return fail('The database did not answer.', [
-          'Atlas → Database → check the cluster is running (free clusters pause when idle: press Resume).',
-          'Atlas → Network Access → allow 0.0.0.0/0 (Netlify has no fixed IPs).',
+      } catch (e) {
+        const why = describeError(e);
+        const hint = /auth|credential|password|not authorized|Unauthorized/i.test(why)
+          ? 'The user name or password in MONGODB_URI is wrong, or the user has no rights: Atlas → Database Access.'
+          : /ENOTFOUND|querySrv|EAI_AGAIN/i.test(why)
+            ? 'The cluster address in MONGODB_URI cannot be found: copy the connection string again from Atlas → Connect.'
+            : 'Atlas → Network Access → allow 0.0.0.0/0 (Netlify has no fixed IPs); a paused free cluster needs Resume.';
+        return fail(`The database did not answer: ${why}`, [
+          hint,
           `Check MONGODB_URI and MONGODB_DB in ${NETLIFY_ENV} (user with readWrite on that database).`,
         ]);
       }
@@ -242,7 +334,7 @@ const CHECKS: Check[] = [
           ]);
         return ok(`Credentials work · ${admins.length} admin account${admins.length > 1 ? 's' : ''}`);
       } catch (e) {
-        return fail(`The server cannot use Firebase (${(e as { code?: string }).code ?? 'error'}).`, [
+        return fail(`The server cannot use Firebase: ${describeError(e)}`, [
           'Firebase console → Project settings → Service accounts → Generate new private key.',
           `Paste the JSON (or its base64) as FIREBASE_SERVICE_ACCOUNT in ${NETLIFY_ENV}, and FIREBASE_PROJECT_ID.`,
         ]);
@@ -281,12 +373,20 @@ const CHECKS: Check[] = [
     group: 'Storage',
     label: 'File storage (Netlify Blobs)',
     async run() {
-      const s = await objectStore('media');
       const key = `health/probe-${Date.now()}.txt`;
       const data = new TextEncoder().encode('ok');
-      await s.put(key, data, { contentType: 'text/plain' });
-      const back = await s.get(key);
-      await s.delete(key);
+      let back: Awaited<ReturnType<Awaited<ReturnType<typeof objectStore>>['get']>>;
+      try {
+        const s = await objectStore('media');
+        await s.put(key, data, { contentType: 'text/plain' });
+        back = await s.get(key);
+        await s.delete(key);
+      } catch (e) {
+        return fail(`File storage failed: ${describeError(e)}`, [
+          'Netlify → check that Blobs is available for the site (it works only on Netlify, not on other hosts), then redeploy.',
+          `Make sure STORAGE_DRIVER=blobs in ${NETLIFY_ENV}.`,
+        ]);
+      }
       if (!back || new TextDecoder().decode(back.data) !== 'ok')
         return fail('A test file could not be read back.', [
           'Check that Blobs is enabled for the site in Netlify; redeploy.',
@@ -312,6 +412,22 @@ const CHECKS: Check[] = [
         ]);
       return ok(
         `Last backup ${age === 0 ? 'today' : `${age} day${age > 1 ? 's' : ''} ago`} · ${list.length} kept`,
+      );
+    },
+  },
+  {
+    id: 'server-errors',
+    group: 'Operations',
+    label: 'Recent server errors',
+    async run({ admin }) {
+      const r = await serverErrors.since(admin, new Date(Date.now() - 24 * 3600 * 1000));
+      if (!r.kinds) return ok('No server errors were recorded in the last 24 hours.');
+      return warn(
+        `${r.kinds} kind${r.kinds > 1 ? 's' : ''} of server error in the last 24 hours. Latest: ${r.latest?.route ?? '?'}: ${r.latest?.error ?? ''}`,
+        [
+          'Open Diagnostics below for the full list and how often each happened.',
+          'Press Clear there once the cause is fixed, so a new one stands out.',
+        ],
       );
     },
   },
@@ -430,7 +546,12 @@ const CHECKS: Check[] = [
           'Either "Sending access" or "Full access" works; Full access also lets this check confirm the domain is verified.',
         ]);
       }
-      if (!r.ok) return warn(`Resend answered ${r.status}.`, ['Try again later; check status.resend.com.']);
+      if (!r.ok) {
+        const why = await whyRefused(r);
+        return warn(`Resend answered ${r.status}${why ? `: ${why}` : '.'}`, [
+          'Try again later; check status.resend.com.',
+        ]);
+      }
       const j = (await r.json()) as { data?: Array<{ name: string; status: string }> };
       const fromDomain = e.MAIL_FROM.match(/@([^>\s]+)/)?.[1]?.toLowerCase();
       const d = j.data?.find((x) => x.name.toLowerCase() === fromDomain);
@@ -462,18 +583,20 @@ const CHECKS: Check[] = [
         signal: T(6000),
       });
       if (!me.ok)
-        return fail('Telegram rejected the bot token.', [
-          'Check the token with @BotFather (/token) and update TELEGRAM_BOT_TOKEN.',
-        ]);
+        return fail(
+          `Telegram rejected the bot token (${me.status}): ${(await whyRefused(me)) || 'no reason given'}`,
+          ['Check the token with @BotFather (/token) and update TELEGRAM_BOT_TOKEN.'],
+        );
       const bot = ((await me.json()) as { result?: { username?: string } }).result?.username ?? 'bot';
       const chat = await fetch(
         `https://api.telegram.org/bot${e.TELEGRAM_BOT_TOKEN}/getChat?chat_id=${encodeURIComponent(e.TELEGRAM_CHAT_ID)}`,
         { signal: T(6000) },
       );
       if (!chat.ok)
-        return fail(`Token works (@${bot}) but the chat id is wrong or you never messaged the bot.`, [
-          `Open Telegram, send /start to @${bot}, then re-check TELEGRAM_CHAT_ID.`,
-        ]);
+        return fail(
+          `Token works (@${bot}) but the chat id is wrong or you never messaged the bot (${chat.status}): ${(await whyRefused(chat)) || 'no reason given'}`,
+          [`Open Telegram, send /start to @${bot}, then re-check TELEGRAM_CHAT_ID.`],
+        );
       return ok(`@${bot} can message your chat`);
     },
   },
@@ -617,6 +740,7 @@ export async function runSystemCheck(admin: AdminContext, only?: string[]) {
     /* the database check reports this */
   }
   const ctx: Ctx = { admin, content: { draft, published } };
+  const secrets = secretValues();
   const list = only?.length ? CHECKS.filter((c) => only.includes(c.id)) : CHECKS;
   const results = await Promise.all(
     list.map(async (c): Promise<CheckResult> => {
@@ -646,9 +770,12 @@ export async function runSystemCheck(admin: AdminContext, only?: string[]) {
           status: 'fail',
           detail: timeout
             ? 'The check timed out after 20 s.'
-            : 'The check could not run (network or service error).',
+            : `The check crashed: ${describeError(e, secrets)}`,
           fix: [
-            'Run the check again in a minute. If it keeps failing, see the hint for this service in DEPLOYMENT.md.',
+            timeout
+              ? 'Run it again in a minute. A service that never answers is usually blocked by a firewall, paused or down.'
+              : 'This error text comes from the server itself: search for it, or paste it into Copy report and send it to your developer.',
+            'If it keeps failing, see the hint for this service in DEPLOYMENT.md.',
           ],
           ms: Date.now() - t0,
         };
