@@ -133,3 +133,25 @@ test('SEO: uploading the share image fills in its address, shows a preview, and 
   await expect(field).toHaveValue('');
   await expect(page.getByAltText('Share image preview')).toHaveCount(0);
 });
+
+test('SEO › Share: edit the WhatsApp message, see the preview, switch the button off and on', async ({
+  page,
+}) => {
+  await page.goto('/cms#seo');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  const msg = page.getByLabel('Share message');
+  await msg.fill('Hello from a test: {url}');
+  // the preview shows exactly what people receive, with the link filled in
+  await expect(page.getByText('Hello from a test: https://dubbakasathwik.in')).toBeVisible();
+  await msg.fill('No placeholder here');
+  await expect(page.getByText(/No placeholder here\s*https:\/\/dubbakasathwik\.in/)).toBeVisible(); // link added at the end
+  const sw = page.getByRole('button', { name: 'Show the share button' });
+  const before = await sw.getAttribute('aria-pressed');
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-pressed', before === 'true' ? 'false' : 'true');
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-pressed', before ?? 'true');
+  await page.getByRole('button', { name: 'Use the standard message' }).click();
+  await expect(msg).toHaveValue(/Have a look at Dubbaka Sathwik's portfolio/);
+  await expect(page.getByRole('button', { name: 'Ask AI' }).first()).toBeVisible();
+});

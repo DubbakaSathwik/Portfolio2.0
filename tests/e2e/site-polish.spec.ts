@@ -145,3 +145,25 @@ test('the header shows the new D·S logo as a vector badge, not a text box', asy
     expect(r.status(), href).toBe(200);
   }
 });
+
+test('the Share button next to Hire me opens WhatsApp with the message and the link', async ({ page }) => {
+  // capture the window the button opens (the real wa.me page is not needed to check the link)
+  await page.addInitScript(() => {
+    (window as unknown as { __opened: string[] }).__opened = [];
+    window.open = ((u?: string | URL) => {
+      (window as unknown as { __opened: string[] }).__opened.push(String(u));
+      return null;
+    }) as typeof window.open;
+  });
+  await page.goto('/');
+  const btn = page.getByRole('button', { name: 'Share on WhatsApp' });
+  await expect(btn).toBeVisible();
+  await btn.click();
+  const opened = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
+  expect(opened).toHaveLength(1);
+  expect(opened[0]).toMatch(/^https:\/\/wa\.me\/\?text=/);
+  const text = decodeURIComponent(opened[0]!.split('text=')[1]!);
+  expect(text).toContain('Dubbaka Sathwik');
+  expect(text).toContain('https://dubbakasathwik.in'); // the link, filled in for {url}
+  expect(text).not.toContain('{url}');
+});

@@ -163,6 +163,24 @@ describe('System check → AI providers send a real, timed request', () => {
   });
 });
 
+describe('draft read: share settings', () => {
+  it('a draft saved before the Share button existed is returned with the share settings filled in', async () => {
+    const d = await testDb();
+    await d
+      .collection('content')
+      .updateOne(
+        { _id: 'draft' as never },
+        { $unset: { 'data.seo.share': '' } },
+        { bypassDocumentValidation: true },
+      );
+    const r = await call(draft.GET, { headers: H });
+    expect(r.status).toBe(200);
+    const seo = (r.json.data as { seo: { share: { on: boolean; message: string } } }).seo;
+    expect(seo.share.on).toBe(true);
+    expect(seo.share.message).toContain('{url}');
+  });
+});
+
 describe('draft read', () => {
   it('drops fields from older versions so the CMS can always save (e.g. settings.alerts)', async () => {
     const d = await testDb();

@@ -220,6 +220,9 @@ export function MainPage({
             dark={dark}
             setDark={setDark}
             onNav={onNav}
+            share={content.seo.share}
+            shareUrl={content.seo.domain}
+            shareImage={content.seo.ogImage}
           />
           <main id="main">
             {nav.map((n) => (
