@@ -38,7 +38,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@netlify/functions": "6.1.2",
+    "@netlify/functions": "7.0.0",
     "@netlify/plugin-nextjs": "5.16.10",
     "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
