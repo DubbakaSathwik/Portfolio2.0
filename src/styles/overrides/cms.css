@@ -721,6 +721,65 @@
   border-radius: 12px;
   border: 1px dashed var(--line);
 }
+.scr-cms .c-ai-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+.scr-cms .c-ai-hist {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  max-height: 260px;
+  overflow: auto;
+}
+.scr-cms .c-ai-hrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+}
+.scr-cms .c-ai-hrow.cur {
+  border-color: var(--acc, #ff9242);
+}
+.scr-cms .c-ai-hopen {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.scr-cms .c-ai-hopen b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scr-cms .c-ai-bub.fu {
+  outline: 2px solid var(--acc, #ff9242);
+  outline-offset: 2px;
+}
+.scr-cms .c-ai-fulabel {
+  display: block;
+  margin-top: 4px;
+  opacity: 0.7;
+}
+.scr-cms .c-ai-fu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px 0;
+  border-top: 1px solid var(--soft);
+}
 .scr-cms .c-ai-typing {
   display: inline-flex;
   gap: 4px;

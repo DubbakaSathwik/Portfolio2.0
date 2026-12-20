@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_FOLLOWUPS, validFollowUpShape } from '@/lib/ai-chat';
 import { MARKS_RULE } from '@/lib/content/marks';
 import { PAGE_SECTIONS } from '@/lib/content/schema';
 import { siteSections } from '@/lib/site/ai-context';
@@ -17,7 +18,9 @@ const schema = z
         z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(6_000) }).strict(),
       )
       .min(1)
-      .max(20),
+      .max(MAX_FOLLOWUPS * 2 + 1)
+      // 0–3 question/answer pairs the owner chose to follow up on, then the new question
+      .refine(validFollowUpShape, 'Send the new question after at most 3 question/answer pairs.'),
     /** sections to give the AI; empty = the whole site */
     sections: z.array(z.enum(PAGE_SECTIONS)).max(PAGE_SECTIONS.length).default([]),
     tone: z.enum(['Professional', 'Friendly', 'Concise', 'Playful']).default('Professional'),
@@ -25,8 +28,10 @@ const schema = z
   .strict();
 
 /**
- * CMS AI assistant (owner request 2026-12-05): a conversation about the owner's draft content,
- * with the chosen sections as context. Streams the answer as plain text (Groq → NVIDIA → Gemini).
+ * CMS AI assistant (owner request 2026-12-05): a question about the owner's draft content, with the
+ * chosen sections as context. The AI keeps no history: a new question goes alone, plus (since
+ * 2026-12-20) at most 3 earlier question/answer pairs the owner pressed "Follow up" on.
+ * Streams the answer as plain text (Groq → NVIDIA → Gemini).
  */
 export const POST = adminRoute('ai.chat', {}, async (req, admin) => {
   const body = await readJson(req, schema, 128 * 1024);

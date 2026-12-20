@@ -139,7 +139,9 @@ export type WilderConfig = {
   sound?: boolean;
   cfg?: {
     playAfter: number;
-    sleepAfter: number;
+    doodleAfter: number;
+    partyAfter: number;
+    sleepAfterParty: number;
     travelDown: boolean;
     travelUp: boolean;
     recall: boolean;
@@ -158,6 +160,18 @@ export type WilderConfig = {
 };
 
 export function configureWilder(c: WilderConfig): void;
+/** Seconds of idleness at which Wilder starts the doodles, the VR party and sleep (the Bot studio timeline). */
+export function idleTimeline(cfg: { doodleAfter: number; partyAfter: number; sleepAfterParty: number }): {
+  doodle: number;
+  vr: number;
+  sleep: number;
+};
+/** The idle activity that should run after `idle` seconds, or null while he is still free to wander. */
+export function idleTarget(
+  idle: number,
+  cfg: { doodleAfter: number; partyAfter: number; sleepAfterParty: number },
+  on: (act: string) => boolean,
+): 'doodle' | 'vr' | 'sleep' | null;
 
 export class WBot {
   constructor(props?: { demoSpeed?: boolean; autoplay?: boolean });

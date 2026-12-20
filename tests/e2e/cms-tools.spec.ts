@@ -209,3 +209,80 @@ test('Alerts › Reminders: design a notification, pick days and time, save, and
   await save.click();
   await expect(page.getByText('Reminders saved')).toBeVisible();
 });
+
+test('AI assistant: History keeps chats to resume, and "Follow up" attaches at most 3 answers', async ({
+  page,
+}) => {
+  // a chat made before History existed (kept in this browser) is imported once
+  const pairs = ['One', 'Two', 'Three', 'Four'].flatMap((n) => [
+    { role: 'user', content: `Question ${n.toLowerCase()}` },
+    { role: 'assistant', content: `Answer ${n.toLowerCase()}` },
+  ]);
+  // (the CMS switches pages without reloading, so the browser storage is prepared first)
+  await page.evaluate((msgs) => {
+    if (!localStorage.getItem('ds-cms-ai-chat-id'))
+      localStorage.setItem('ds-cms-ai-chat', JSON.stringify({ msgs, secs: ['about'] }));
+  }, pairs);
+  await page.goto('/cms#ai');
+  await expect(page.getByText('Answer four')).toBeVisible();
+
+  // every answer can be followed up; the choice is limited to 3
+  const follow = page.getByRole('button', { name: '↩ Follow up' });
+  await expect(follow).toHaveCount(4);
+  await expect(page.getByText(/Each question is sent on its own/)).toBeVisible();
+  await follow.nth(0).click();
+  await follow.nth(0).click(); // the first one is now "✓ Following up": the list shrinks, so the next is index 0 again
+  await follow.nth(0).click();
+  await expect(page.getByText('Following up on 3 of 3:')).toBeVisible();
+  await expect(page.getByRole('button', { name: '↩ Follow up' })).toHaveCount(1); // the 4th, still unchosen
+  await page.getByRole('button', { name: '↩ Follow up' }).click();
+  await expect(page.getByText(/at most 3 answers at once/)).toBeVisible();
+  await expect(page.getByText('Following up on 3 of 3:')).toBeVisible();
+  // removing one chip frees a place
+  await page.getByRole('group', { name: 'Follow-up context' }).getByRole('button').first().click();
+  await expect(page.getByText('Following up on 2 of 3:')).toBeVisible();
+
+  // History lists the chat and survives a reload (resume)
+  await page.getByRole('button', { name: /^History/ }).click();
+  const hist = page.getByRole('region', { name: 'Chat history' });
+  await expect(hist.getByText('Question one').first()).toBeVisible();
+  await expect(hist.getByText(/4 questions/).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Answer four')).toBeVisible();
+
+  // a new chat starts empty; the old one is still in History and opens again
+  await page.getByRole('button', { name: 'New chat' }).click();
+  await expect(page.getByText('Answer four')).toHaveCount(0);
+  await page.getByRole('button', { name: /^History/ }).click();
+  await page.getByRole('region', { name: 'Chat history' }).getByText('Question one').first().click();
+  await expect(page.getByText('Answer four')).toBeVisible();
+
+  // deleting asks twice, then removes it (and leaves the development database as found)
+  await page.getByRole('button', { name: /^History/ }).click();
+  const del = page
+    .getByRole('region', { name: 'Chat history' })
+    .getByRole('button', { name: 'Delete' })
+    .first();
+  await del.click();
+  await page.getByRole('button', { name: 'Tap again to delete' }).first().click();
+  await expect(page.getByText('Chat deleted')).toBeVisible();
+  await expect(page.getByText('Answer four')).toHaveCount(0);
+});
+
+test('Bot studio: set when Wilder doodles, starts the VR party and falls asleep', async ({ page }) => {
+  await page.goto('/cms#bot');
+  const doodle = page.getByLabel('Plays with the doodles after (seconds idle)');
+  const party = page.getByLabel('VR party starts this many seconds after the doodles start');
+  const sleep = page.getByLabel('Falls asleep this many seconds after the VR party starts');
+  const summary = page.getByTestId('idle-timeline');
+  await expect(summary).toContainText('doodles at 1:00 → VR party at 2:00 → asleep at 4:00'); // the shipped timeline
+  await doodle.fill('20');
+  await party.fill('40');
+  await sleep.fill('90');
+  await expect(summary).toContainText('doodles at 0:20 → VR party at 1:00 → asleep at 2:30');
+  // put the shipped values back, so the development database is left as found
+  await doodle.fill('60');
+  await party.fill('60');
+  await sleep.fill('120');
+  await expect(summary).toContainText('doodles at 1:00 → VR party at 2:00 → asleep at 4:00');
+});

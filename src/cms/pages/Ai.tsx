@@ -2,27 +2,59 @@
 /**
  * AI assistant (REQ-112, redesigned on owner request 2026-12-05): a chat like Wilder's, about the
  * owner's draft. A section picker chooses what the AI is given (several sections, or the whole
- * site); the conversation stays until "New chat"; any answer can be copied or put straight into a
- * field. Answers stream in (Groq → NVIDIA → Gemini, on the server).
+ * site); any answer can be copied or put straight into a field. Answers stream in (Groq → NVIDIA →
+ * Gemini, on the server).
+ *
+ * Owner request 2026-12-20: conversations are saved (History) so they can be resumed, and because the
+ * AI keeps no memory each question is sent on its own. "Follow up" under an answer attaches that
+ * question + answer to the next question (at most 3 at a time); "Different version" and "Shorter"
+ * are one-tap follow-ups.
  */
 import { useEffect, useRef, useState } from 'react';
 import { parseRich } from '@/lib/content/rich';
+import {
+  buildContext,
+  CHAT_MSG_MAX,
+  canFollowUp,
+  chatTitle,
+  MAX_FOLLOWUPS,
+  MAX_SAVED_MESSAGES,
+  type SavedMsg,
+} from '@/lib/ai-chat';
 import { PAGE_SECTIONS, type PageSectionKey } from '@/lib/content/schema';
-import { apiStream, errMsg } from '../api';
+import { api, apiStream, errMsg } from '../api';
 import { Spark } from '../fields';
 import { useNav } from '../nav';
 import { SECTIONS_UI } from '../schema-ui';
 import { useCms } from '../store';
-import { useApi, type Health } from '../types';
+import { fmtWhen, useApi, type Health } from '../types';
 
-type Msg = { role: 'user' | 'assistant'; content: string; error?: boolean };
-const KEY = 'ds-cms-ai-chat';
-const loadChat = (): { msgs: Msg[]; secs: PageSectionKey[] } => {
+type Msg = SavedMsg;
+type ChatState = { id?: string; msgs: Msg[]; secs: PageSectionKey[] };
+type ChatItem = { id: string; title: string; updatedAt: string; count: number };
+/** Where this browser last was: a saved chat's id, or "new" for an empty chat. */
+const PTR = 'ds-cms-ai-chat-id';
+/** The browser-only chat kept before history existed: imported once, then removed. */
+const LEGACY = 'ds-cms-ai-chat';
+const loadLegacy = (): { msgs: Msg[]; secs: PageSectionKey[] } => {
   try {
-    const j = JSON.parse(localStorage.getItem(KEY) ?? '') as { msgs: Msg[]; secs: PageSectionKey[] };
+    const j = JSON.parse(localStorage.getItem(LEGACY) ?? '') as { msgs: Msg[]; secs: PageSectionKey[] };
+    const msgs = (Array.isArray(j.msgs) ? j.msgs : [])
+      .filter(
+        (m) =>
+          m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content,
+      )
+      .map((m) => ({
+        role: m.role,
+        content: m.content.slice(0, CHAT_MSG_MAX),
+        ...(m.error ? { error: true } : {}),
+      }))
+      .slice(-MAX_SAVED_MESSAGES);
     return {
-      msgs: Array.isArray(j.msgs) ? j.msgs.slice(-40) : [],
-      secs: Array.isArray(j.secs) ? j.secs : [],
+      msgs,
+      secs: (Array.isArray(j.secs) ? j.secs : []).filter((k): k is PageSectionKey =>
+        (PAGE_SECTIONS as readonly string[]).includes(k),
+      ),
     };
   } catch {
     return { msgs: [], secs: [] };
@@ -62,26 +94,61 @@ export function AiPage() {
   const N = useNav();
   const D = S.c!;
   const health = useApi<Health>('health');
-  const [chat, setChat] = useState<{ msgs: Msg[]; secs: PageSectionKey[] }>({ msgs: [], secs: [] });
+  const [chat, setChat] = useState<ChatState>({ msgs: [], secs: [] });
   const [q, setQ] = useState(N.aiq ?? '');
   const [busy, setBusy] = useState(false);
   const [useFor, setUseFor] = useState<number | null>(null);
+  const [picked, setPicked] = useState<number[]>([]); // answers to follow up on (indexes into chat.msgs)
+  const [showHist, setShowHist] = useState(false);
+  const [delAsk, setDelAsk] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const hist = useApi<{ items: ChatItem[] }>('ai/chats');
   const list = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
+  const idRef = useRef<string | undefined>(undefined); // the open saved chat, read by async code
 
-  // restore the conversation (kept until "New chat"); read after mount, never during render
+  // resume where the owner left off: the chat this browser had open, else (first visit here) the
+  // old browser-only chat, imported once, else the newest saved chat
   useEffect(() => {
-    const t = setTimeout(() => setChat(loadChat()), 0);
-    return () => clearTimeout(t);
+    let alive = true;
+    (async () => {
+      try {
+        let id = localStorage.getItem(PTR);
+        if (id === 'new') return;
+        if (!id) {
+          const old = loadLegacy();
+          if (old.msgs.length) {
+            const made = await api<{ id: string }>('ai/chats', {
+              method: 'POST',
+              body: { title: chatTitle(old.msgs.find((m) => m.role === 'user')?.content ?? ''), ...old },
+            });
+            id = made.id;
+            localStorage.setItem(PTR, id);
+            localStorage.removeItem(LEGACY);
+            void hist.reload();
+          } else {
+            id = (await api<{ items: ChatItem[] }>('ai/chats')).items[0]?.id ?? null;
+          }
+        }
+        if (!id) return;
+        const c = await api<{ id: string; msgs: Msg[]; secs: PageSectionKey[] }>(`ai/chats/${id}`);
+        if (!alive) return;
+        idRef.current = c.id;
+        setChat({ id: c.id, msgs: c.msgs, secs: c.secs });
+      } catch {
+        localStorage.removeItem(PTR); // the saved chat is gone or unreachable: start fresh
+      } finally {
+        if (alive) setReady(true);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(chat));
-    } catch {
-      /* storage full or blocked: the chat still works */
-    }
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' });
-  }, [chat]);
+  }, [chat.msgs]);
   useEffect(() => () => abort.current?.abort(), []);
 
   const secs = chat.secs;
@@ -91,41 +158,130 @@ export function AiPage() {
     (PAGE_SECTIONS as readonly string[]).includes(k),
   );
 
-  const send = async (text: string, only?: PageSectionKey[]) => {
+  /** Saves the conversation (creating it the first time) so it can be resumed from History. */
+  const persist = async (msgs: Msg[], ctxSecs: PageSectionKey[]) => {
+    const keep = msgs.filter((m) => m.content).slice(-MAX_SAVED_MESSAGES);
+    if (!keep.length) return;
+    const body = {
+      title: chatTitle(keep.find((m) => m.role === 'user')?.content ?? ''),
+      secs: ctxSecs,
+      msgs: keep,
+    };
+    try {
+      if (idRef.current) await api(`ai/chats/${idRef.current}`, { method: 'PUT', body });
+      else {
+        const r = await api<{ id: string }>('ai/chats', { method: 'POST', body });
+        idRef.current = r.id;
+        setChat((c) => ({ ...c, id: r.id }));
+      }
+      localStorage.setItem(PTR, idRef.current!);
+      void hist.reload();
+    } catch (e) {
+      S.toast('This chat could not be saved to History: ' + errMsg(e));
+    }
+  };
+
+  /**
+   * Sends one question on its own, plus the answers picked with "Follow up" (at most 3). `extra` adds
+   * one more answer, for the one-tap "Different version" / "Shorter".
+   */
+  const send = async (text: string, opts: { only?: PageSectionKey[]; extra?: number } = {}) => {
     const question = text.trim();
-    if (!question || busy) return;
-    const ctxSecs = only ?? secs;
-    if (only) setSecs(() => only);
-    const history = [
-      ...chat.msgs.filter((m) => !m.error),
-      { role: 'user' as const, content: question },
-    ].slice(-20);
-    setChat((c) => ({
-      ...c,
-      msgs: [...c.msgs, { role: 'user', content: question }, { role: 'assistant', content: '' }],
-    }));
+    if (!question || busy || !ready) return;
+    const pick = new Set(picked);
+    if (opts.extra !== undefined) pick.add(opts.extra);
+    if (pick.size > MAX_FOLLOWUPS) {
+      S.toast(`You can follow up on at most ${MAX_FOLLOWUPS} answers at once.`);
+      return;
+    }
+    const ctxSecs = opts.only ?? secs;
+    if (opts.only) setSecs(() => opts.only!);
+    const base = chat.msgs;
+    const toSend = buildContext(base, [...pick], question);
+    const fu = (toSend.length - 1) / 2;
+    const ask: Msg = { role: 'user', content: question.slice(0, CHAT_MSG_MAX), ...(fu ? { fu } : {}) };
+    setChat((c) => ({ ...c, msgs: [...c.msgs, ask, { role: 'assistant', content: '' }] }));
+    setPicked([]);
+    setUseFor(null);
     setQ('');
     setBusy(true);
     const put = (fn: (m: Msg) => Msg) =>
       setChat((c) => ({ ...c, msgs: [...c.msgs.slice(0, -1), fn(c.msgs[c.msgs.length - 1]!)] }));
     const ctl = new AbortController();
     abort.current = ctl;
+    let acc = '';
+    let failed = '';
     try {
       await apiStream(
         'ai/chat',
-        {
-          messages: history.map((m) => ({ role: m.role, content: m.content.slice(0, 6000) })),
-          sections: ctxSecs,
-          tone: D.settings.aiTone,
+        { messages: toSend, sections: ctxSecs, tone: D.settings.aiTone },
+        (piece) => {
+          acc += piece;
+          put((m) => ({ ...m, content: m.content + piece }));
         },
-        (piece) => put((m) => ({ ...m, content: m.content + piece })),
         ctl.signal,
       );
     } catch (e) {
-      if (!ctl.signal.aborted) put((m) => ({ ...m, content: errMsg(e), error: true }));
-    } finally {
-      setBusy(false);
-      abort.current = null;
+      if (!ctl.signal.aborted) {
+        failed = errMsg(e);
+        put((m) => ({ ...m, content: failed, error: true }));
+      }
+    }
+    const reply: Msg | null = failed
+      ? { role: 'assistant', content: failed.slice(0, CHAT_MSG_MAX), error: true }
+      : acc
+        ? { role: 'assistant', content: acc.slice(0, CHAT_MSG_MAX) }
+        : null;
+    if (!reply) setChat((c) => ({ ...c, msgs: c.msgs.slice(0, -1) })); // stopped before any answer: no empty bubble
+    await persist([...base, ask, ...(reply ? [reply] : [])], ctxSecs);
+    setBusy(false);
+    abort.current = null;
+  };
+
+  const toggleFollowUp = (i: number) => {
+    if (picked.includes(i)) return setPicked(picked.filter((x) => x !== i));
+    if (picked.length >= MAX_FOLLOWUPS)
+      return S.toast(`You can follow up on at most ${MAX_FOLLOWUPS} answers at once. Remove one first.`);
+    setPicked([...picked, i]);
+  };
+
+  const newChat = () => {
+    idRef.current = undefined;
+    localStorage.setItem(PTR, 'new');
+    setChat((c) => ({ msgs: [], secs: c.secs }));
+    setPicked([]);
+    setUseFor(null);
+    setShowHist(false);
+  };
+  const openChat = async (id: string) => {
+    if (busy) return;
+    try {
+      const c = await api<{ id: string; msgs: Msg[]; secs: PageSectionKey[] }>(`ai/chats/${id}`);
+      idRef.current = c.id;
+      localStorage.setItem(PTR, c.id);
+      setChat({ id: c.id, msgs: c.msgs, secs: c.secs });
+      setPicked([]);
+      setUseFor(null);
+      setShowHist(false);
+    } catch (e) {
+      S.toast(errMsg(e));
+      void hist.reload();
+    }
+  };
+  const deleteChat = async (id: string) => {
+    if (delAsk !== id) {
+      setDelAsk(id);
+      setTimeout(() => setDelAsk((d) => (d === id ? null : d)), 4000);
+      return;
+    }
+    setDelAsk(null);
+    try {
+      await api(`ai/chats/${id}`, { method: 'DELETE' });
+      if (idRef.current === id) newChat();
+      void hist.reload();
+      S.toast('Chat deleted');
+    } catch (e) {
+      S.toast(errMsg(e));
     }
   };
 
@@ -189,6 +345,58 @@ export function AiPage() {
         </div>
       </div>
 
+      <div className="c-ai-top">
+        <button
+          type="button"
+          className="c-btn ghost sm"
+          aria-expanded={showHist}
+          onClick={() => setShowHist((v) => !v)}
+        >
+          History{hist.data ? ` (${hist.data.items.length})` : ''}
+        </button>
+        <button
+          type="button"
+          className="c-btn ghost sm"
+          disabled={busy || !chat.msgs.length}
+          onClick={newChat}
+        >
+          New chat
+        </button>
+        <small className="c-mut">
+          {ready
+            ? 'Chats are saved automatically. Open one from History to carry on.'
+            : 'Loading your last chat…'}
+        </small>
+      </div>
+      {showHist && (
+        <div className="c-card c-ai-hist" role="region" aria-label="Chat history">
+          {!hist.data?.items.length ? (
+            <p className="c-mut">No saved chats yet. Ask something and it is saved here.</p>
+          ) : (
+            hist.data.items.map((it) => (
+              <div key={it.id} className={'c-ai-hrow' + (it.id === chat.id ? ' cur' : '')}>
+                <button
+                  type="button"
+                  className="c-ai-hopen"
+                  disabled={busy}
+                  onClick={() => void openChat(it.id)}
+                >
+                  <b>{it.title}</b>
+                  <small className="c-mut">
+                    {fmtWhen(it.updatedAt)} · {Math.max(1, Math.ceil(it.count / 2))} question
+                    {Math.ceil(it.count / 2) === 1 ? '' : 's'}
+                    {it.id === chat.id ? ' · open now' : ''}
+                  </small>
+                </button>
+                <button type="button" className="c-btn ghost sm" onClick={() => void deleteChat(it.id)}>
+                  {delAsk === it.id ? 'Tap again to delete' : 'Delete'}
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
       <div className="c-ai-chat">
         <div className="c-ai-list" ref={list} aria-live="polite">
           {!chat.msgs.length && (
@@ -208,8 +416,8 @@ export function AiPage() {
                       key={p.t}
                       type="button"
                       className="c-chip"
-                      disabled={busy || off}
-                      onClick={() => void send(p.q, p.secs)}
+                      disabled={busy || off || !ready}
+                      onClick={() => void send(p.q, { only: p.secs })}
                     >
                       {p.t}
                     </button>
@@ -225,7 +433,7 @@ export function AiPage() {
                   <Spark />
                 </span>
               )}
-              <div className="c-ai-bub">
+              <div className={'c-ai-bub' + (picked.includes(i) ? ' fu' : '')}>
                 {m.role === 'assistant' && !m.content && busy && i === chat.msgs.length - 1 ? (
                   <span className="c-ai-typing" aria-label="Thinking">
                     <i />
@@ -241,6 +449,11 @@ export function AiPage() {
                     ))}
                   </p>
                 )}
+                {m.role === 'user' && m.fu ? (
+                  <small className="c-ai-fulabel">
+                    ↩ Followed up on {m.fu} earlier answer{m.fu === 1 ? '' : 's'}
+                  </small>
+                ) : null}
                 {m.role === 'assistant' && m.content && !m.error && !(busy && i === chat.msgs.length - 1) && (
                   <div className="c-ai-acts">
                     <button
@@ -263,6 +476,37 @@ export function AiPage() {
                     >
                       Use this…
                     </button>
+                    {canFollowUp(chat.msgs, i) && (
+                      <>
+                        <button
+                          type="button"
+                          className={'c-btn sm ' + (picked.includes(i) ? 'pri' : 'ghost')}
+                          aria-pressed={picked.includes(i)}
+                          disabled={busy}
+                          onClick={() => toggleFollowUp(i)}
+                        >
+                          {picked.includes(i) ? '✓ Following up' : '↩ Follow up'}
+                        </button>
+                        <button
+                          type="button"
+                          className="c-btn ghost sm"
+                          disabled={busy || off}
+                          onClick={() =>
+                            void send('Give me a different version of that answer.', { extra: i })
+                          }
+                        >
+                          Different version
+                        </button>
+                        <button
+                          type="button"
+                          className="c-btn ghost sm"
+                          disabled={busy || off}
+                          onClick={() => void send('Make that answer shorter.', { extra: i })}
+                        >
+                          Shorter
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
                 {useFor === i && (
@@ -283,6 +527,34 @@ export function AiPage() {
               </div>
             </div>
           ))}
+        </div>
+        <div className="c-ai-fu" role="group" aria-label="Follow-up context">
+          {picked.length ? (
+            <>
+              <small>
+                Following up on {picked.length} of {MAX_FOLLOWUPS}:
+              </small>
+              {[...picked]
+                .sort((a, b) => a - b)
+                .map((i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className="c-chip on"
+                    aria-label={`Stop following up on: ${chat.msgs[i - 1]?.content.slice(0, 40) ?? ''}`}
+                    onClick={() => setPicked(picked.filter((x) => x !== i))}
+                  >
+                    {(chat.msgs[i - 1]?.content ?? '').slice(0, 38)}
+                    {(chat.msgs[i - 1]?.content.length ?? 0) > 38 ? '…' : ''} ✕
+                  </button>
+                ))}
+            </>
+          ) : (
+            <small className="c-mut">
+              Each question is sent on its own. Press “Follow up” under an answer to carry on from it (up to{' '}
+              {MAX_FOLLOWUPS}).
+            </small>
+          )}
         </div>
         <form
           className="c-ai-form"
@@ -316,18 +588,9 @@ export function AiPage() {
                 Stop
               </button>
             ) : (
-              <button type="submit" className="c-btn pri" disabled={!q.trim() || off}>
+              <button type="submit" className="c-btn pri" disabled={!q.trim() || off || !ready}>
                 <Spark />
                 <span>Send</span>
-              </button>
-            )}
-            {chat.msgs.length > 0 && !busy && (
-              <button
-                type="button"
-                className="c-btn ghost sm"
-                onClick={() => setChat((c) => ({ ...c, msgs: [] }))}
-              >
-                New chat
               </button>
             )}
           </div>

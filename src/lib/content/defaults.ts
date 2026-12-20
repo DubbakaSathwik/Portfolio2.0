@@ -24,7 +24,9 @@ export const DEFAULT_BOT: BotSettings = {
   themeAsk: true,
   sound: false,
   playAfter: 8,
-  sleepAfter: 240,
+  doodleAfter: 60,
+  partyAfter: 60,
+  sleepAfterParty: 120,
   sections: PAGE_SECTIONS.map((id) => ({
     id,
     on: true,
