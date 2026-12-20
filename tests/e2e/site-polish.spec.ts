@@ -167,3 +167,38 @@ test('the Share button next to Hire me opens WhatsApp with the message and the l
   expect(text).toContain('https://dubbakasathwik.in'); // the link, filled in for {url}
   expect(text).not.toContain('{url}');
 });
+
+test('project cards keep one size: 3-line summary, one row of tags, the popup has it all', async ({
+  page,
+}) => {
+  await page.goto('/#projects');
+  const cards = page.locator('#projects .cube-face:not([aria-hidden]) .p-card');
+  await expect(cards).toHaveCount(6);
+  await page.locator('#projects').scrollIntoViewIfNeeded();
+  // layout heights (not transformed by the reveal animation): every card is exactly as tall as the others
+  const heights = await cards.evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetHeight));
+  expect(new Set(heights).size).toBe(1);
+  // the summary shows 3 lines at most and the tags one row; nothing pushes the card taller
+  const limits = await cards.evaluateAll((els) =>
+    els.map((e) => {
+      const p = e.querySelector('.p-body > p') as HTMLElement;
+      const tags = e.querySelector('.tags') as HTMLElement;
+      return {
+        clamp: getComputedStyle(p).getPropertyValue('-webkit-line-clamp'),
+        summary: p.offsetHeight,
+        lineHeight: parseFloat(getComputedStyle(p).lineHeight),
+        tags: tags.offsetHeight,
+      };
+    }),
+  );
+  for (const l of limits) {
+    expect(l.clamp).toBe('3');
+    expect(l.summary).toBeLessThanOrEqual(Math.ceil(3 * l.lineHeight) + 1);
+    expect(l.tags).toBeLessThanOrEqual(24);
+  }
+  // the popup still shows the whole summary, not the clamped one
+  await cards.first().click();
+  const dlg = page.getByRole('dialog');
+  await expect(dlg).toBeVisible();
+  expect(((await dlg.innerText()) || '').length).toBeGreaterThan(100);
+});

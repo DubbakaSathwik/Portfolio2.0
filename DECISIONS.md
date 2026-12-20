@@ -224,3 +224,9 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **The AI's answer is untrusted:** `cleanValues` (shared by the server and the CMS) keeps only known keys and values that fit the field: text within its length, links that are real http(s) addresses, a select value that is one of the options, unique short tags, numbers, booleans. Anything else becomes "not found". Images and files (screenshots, PDFs) are never filled by AI.
 - **Accessibility:** the "All sections" row button in the Content page now has an accessible name (its text is hidden when the rail is narrow); found by scanning the item editor.
 - **Tests:** the cleaning rules and request shape (unit); the route, prompts, chat request and refusals (integration); the whole flow with the AI answer stubbed, and an accessibility scan of the panel (browser).
+
+## 2026-12-20: project cards keep one size (owner request)
+- **Why:** a project with a long summary and many tech tags (Pulse Desk) made its card, and the whole row, taller than the others, leaving blank space in the neighbouring cards.
+- **Rule:** on the card the title shows at most 2 lines, the summary at most **3 lines** (ending in "…"), and the tech tags **one row** (a tag that would wrap is hidden whole). Every card also reserves the full space for those lines, so all cards are exactly the same height at every screen width. "View details" (the popup) and the project's own page still show everything.
+- **Not changed:** the content in the CMS; only what the card shows. The same card style is also used for creative pieces and blog posts, so they follow the same rule.
+- **Test:** a browser test checks that every card on a page has the same layout height, the 3-line limit and one row of tags, and that the popup still shows the full text.
