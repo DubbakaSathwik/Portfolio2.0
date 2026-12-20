@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { signIn, skipLoader } from './helpers';
+import { signIn, skipLoader, waitUntilDraftHasNoProject } from './helpers';
 
 /** WCAG 2.1 A/AA rules from axe-core. Decorative doodles and the bot stage are excluded (aria-hidden art). */
 async function scan(page: Page) {
@@ -124,10 +124,7 @@ test('no WCAG A/AA violations on the AI fill panel (found, not found, chat)', as
   // leave the development database as found
   await page.getByRole('button', { name: 'Back to the fields' }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
-  // wait until the deletion is saved on the server: a later test publishes the draft
-  const saved = page.waitForResponse(
-    (r) => r.url().includes('/api/v1/admin/content/draft') && r.request().method() === 'PUT' && r.ok(),
-  );
   await page.getByRole('button', { name: 'Tap again to delete' }).click();
-  await saved;
+  // wait until the deletion is SAVED: a later test publishes the draft
+  await waitUntilDraftHasNoProject('New project');
 });

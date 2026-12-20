@@ -44,6 +44,38 @@ export async function resetRateLimits() {
   }
 }
 
+/**
+ * Waits until the SAVED draft has no project with this title. The CMS autosaves a moment after an
+ * edit, so a test that deletes the project it made must not end before the deletion is stored:
+ * a later test publishes the draft, and a leftover project would reach the live site.
+ * Same database guard as resetRateLimits: refuses production.
+ */
+export async function waitUntilDraftHasNoProject(title: string, timeoutMs = 15_000) {
+  const nextEnv = await import('@next/env');
+  (nextEnv.loadEnvConfig ?? nextEnv.default.loadEnvConfig)(process.cwd());
+  const uri = process.env.MONGODB_URI;
+  const db = process.env.MONGODB_DB ?? '';
+  if (!uri || db.includes('prod')) throw new Error('e2e refuses to touch a production database');
+  const { MongoClient } = await import('mongodb');
+  const c = new MongoClient(uri);
+  const deadline = Date.now() + timeoutMs;
+  try {
+    for (;;) {
+      const d = (await c
+        .db(db)
+        .collection('content')
+        .findOne({ _id: 'draft' as never })) as {
+        data?: { sections?: { projects?: { items?: Array<{ title?: string }> } } };
+      } | null;
+      if (!(d?.data?.sections?.projects?.items ?? []).some((i) => i.title === title)) return;
+      if (Date.now() > deadline) throw new Error(`the saved draft still has a project named "${title}"`);
+      await new Promise((r) => setTimeout(r, 200));
+    }
+  } finally {
+    await c.close();
+  }
+}
+
 export const skipLoader = (page: Page) =>
   page.addInitScript(() => {
     let seen = false;
