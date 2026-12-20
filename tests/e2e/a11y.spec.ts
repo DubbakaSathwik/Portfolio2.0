@@ -124,5 +124,10 @@ test('no WCAG A/AA violations on the AI fill panel (found, not found, chat)', as
   // leave the development database as found
   await page.getByRole('button', { name: 'Back to the fields' }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  // wait until the deletion is saved on the server: a later test publishes the draft
+  const saved = page.waitForResponse(
+    (r) => r.url().includes('/api/v1/admin/content/draft') && r.request().method() === 'PUT' && r.ok(),
+  );
   await page.getByRole('button', { name: 'Tap again to delete' }).click();
+  await saved;
 });

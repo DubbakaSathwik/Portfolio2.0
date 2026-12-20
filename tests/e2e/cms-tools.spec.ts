@@ -367,5 +367,10 @@ test('AI fill: paste a description, see what was found and what was not, chat to
 
   // leave the development database as found: delete the project again
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  // wait until the deletion is saved on the server: a later test publishes the draft
+  const saved = page.waitForResponse(
+    (r) => r.url().includes('/api/v1/admin/content/draft') && r.request().method() === 'PUT' && r.ok(),
+  );
   await page.getByRole('button', { name: 'Tap again to delete' }).click();
+  await saved;
 });
