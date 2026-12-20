@@ -20,9 +20,21 @@ let OFF = {}; SECS.forEach((k, i) => { OFF[k] = i * SECH; });
 let LABELS = {'home': 'Home', 'about': 'About', 'skills': 'Skills', 'projects': 'Projects', 'creative': 'Creative', 'journey': 'Journey', 'events': 'Events', 'certificates': 'Certificates', 'press': 'Press', 'blog': 'Blog', 'resume': 'Resume', 'contact': 'Contact'};
 const SPOT = { x: 60, y: AVY };
 /* ---------- site configuration (supplied from the CMS: Bot studio + content) ---------- */
-let CFG = { playAfter: 8, sleepAfter: 240, travelDown: true, travelUp: false, recall: true, arrival: {}, acts: {}, secActs: {}, weights: {}, off: {}, greet: '', idleLines: [], sleepLine: '', secLines: {}, travelLines: [], themeMenu: true };
+let CFG = { playAfter: 8, doodleAfter: 60, partyAfter: 60, sleepAfterParty: 120, travelDown: true, travelUp: false, recall: true, arrival: {}, acts: {}, secActs: {}, weights: {}, off: {}, greet: '', idleLines: [], sleepLine: '', secLines: {}, travelLines: [], themeMenu: true };
 const VEH = { Lift: 'elev', 'Rope swing': 'swing', 'Fireman pole': 'pole', Bike: 'bike', Parachute: 'para', Skateboard: 'skate', Balloons: 'balloon' };
 /** Applies the site's content to the engine. Call before creating a WBot. */
+/** The idle timeline from the Bot studio, in seconds since the visitor last did something. */
+export function idleTimeline(cfg) {
+  const doodle = cfg.doodleAfter;
+  const vr = doodle + cfg.partyAfter;
+  return { doodle, vr, sleep: vr + cfg.sleepAfterParty };
+}
+/** Which idle activity should be running now ('doodle' → 'vr' → 'sleep'), or null while he is still free to wander. `on(act)` says whether an act is switched on. */
+export function idleTarget(idle, cfg, on) {
+  const t = idleTimeline(cfg);
+  return on('sleep') && idle >= t.sleep ? 'sleep' : on('vr') && idle >= t.vr ? 'vr' : on('tap') && idle >= t.doodle ? 'doodle' : null;
+}
+
 export function configureWilder(c) {
   if (c.secs && c.secs.length) {
     SECS = c.secs.map((s) => s.id);
@@ -291,8 +303,8 @@ export class WBot extends WBotBase {
     if (Math.floor(idle) !== st.idle || eng !== st.engine) this.setState({ idle: Math.floor(idle), engine: eng });
     if (st.mode !== 'free' || st.dizzy || st.home !== 'out' || this.gesture || this.safeMode || st.reduced) return;
     const f = this.f();
-    const S1 = CFG.sleepAfter * f, on = (a) => CFG.acts[a] !== false;
-    const target = on('sleep') && idle >= S1 ? 'sleep' : on('vr') && idle >= S1 / 2 ? 'vr' : on('tap') && idle >= S1 / 4 ? 'doodle' : null;
+    const on = (a) => CFG.acts[a] !== false;
+    const target = idleTarget(idle / f, CFG, on);
     if (target && (IDLE_RANK[target] || 0) > (IDLE_RANK[st.act] || 0)) { this.runAct(target); return; }
     if (!target && !st.act && !st.walk && Date.now() > this.nextFree) {
       // activities allowed in this section (Bot studio), weighted by frequency
@@ -1223,6 +1235,7 @@ export class WBot extends WBotBase {
     const near = SECS.reduce((b, k) => Math.abs(OFF[k] - st.offset) < Math.abs(OFF[b] - st.offset) ? k : b, 'home');
     const s = TOUR[st.step] || {};
     const f = this.f(), idle = st.idle;
+    const TL = idleTimeline(CFG);
     const rule = (label, T, key) => {
       const pct = Math.min(100, Math.round(idle / (T * f) * 100));
       return { label, when: (this.props.demoSpeed === false ? T / 60 + ' min' : T * f + ' s'), pct: mode === 'free' ? pct : 0, cls: 'rule' + (act === key ? ' hit' : '') };
@@ -1289,7 +1302,7 @@ export class WBot extends WBotBase {
       botTyping: st.botTyping,
       qs: QA.map(q => ({ label: q.label, ask: () => this.ask(q) })),
       nowLabel, idleS: mode === 'free' ? idle : 0,
-      rules: [rule('Taps around the page', 60, 'doodle'), rule('Switches to dark mode, VR party', 120, 'vr'), rule('Falls asleep', 240, 'sleep')],
+      rules: [rule('Taps around the page', TL.doodle, 'doodle'), rule('Switches to dark mode, VR party', TL.vr, 'vr'), rule('Falls asleep', TL.sleep, 'sleep')],
       trigs: [trig('💻 Code at desk', 'code'), trig('🎮 Mobile game', 'game'), trig('☕ Coffee', 'coffee'), trig('👀 Peek', 'peek'), trig('🚶 Stroll', 'stroll'), trig('✨ Doodles', 'doodle'), trig('🕶 VR + dark', 'vr'), trig('😴 Sleep', 'sleep'),
         { label: '🗺 Tour', run: () => { if (this.state.home === 'out') this.intro(); } }, { label: '💬 Chat', run: () => { if (this.state.home === 'out') this.openChat(); } },
         { label: '⬇ Next section', run: () => this.travelBy(1) }, { label: '⬆ Previous', run: () => this.travelBy(-1) },

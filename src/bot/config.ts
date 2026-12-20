@@ -135,7 +135,9 @@ export function buildWilderConfig(o: {
     sound: bot.sound,
     cfg: {
       playAfter: bot.playAfter,
-      sleepAfter: bot.sleepAfter,
+      doodleAfter: bot.doodleAfter,
+      partyAfter: bot.partyAfter,
+      sleepAfterParty: bot.sleepAfterParty,
       travelDown: bot.travelDown,
       travelUp: bot.travelUp,
       recall: bot.recall,

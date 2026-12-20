@@ -24,6 +24,7 @@ export const C = {
   pushDevices: 'push_devices',
   usage: 'usage',
   serverErrors: 'server_errors',
+  aiChats: 'ai_chats',
 } as const;
 
 export type ContentDoc = {
@@ -156,6 +157,16 @@ export type VisitDoc = {
   kind: 'human' | 'bot' | 'automated';
   reasons: string[];
   engaged: boolean;
+};
+/** A saved CMS AI assistant conversation (one admin's own). */
+export type AiChatDoc = {
+  _id?: import('mongodb').ObjectId;
+  uid: string;
+  title: string;
+  secs: string[];
+  msgs: Array<{ role: 'user' | 'assistant'; content: string; error?: boolean; fu?: number }>;
+  createdAt: Date;
+  updatedAt: Date;
 };
 export type SettingsDoc = { _id: string; value: unknown; updatedAt: Date; updatedBy: string };
 /** Telegram alerts waiting for the next digest. */

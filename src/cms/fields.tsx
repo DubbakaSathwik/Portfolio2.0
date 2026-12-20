@@ -116,7 +116,8 @@ export function Switch({
       type="button"
       className={'c-switch' + (sm ? ' sm' : '') + (on ? ' on' : '')}
       aria-pressed={on}
-      aria-label={label}
+      // the visible On/Off text must be part of the accessible name (WCAG 2.5.3 label in name)
+      aria-label={label && !sm ? `${label}: ${on ? onTxt : offTxt}` : label}
       onClick={toggle}
     >
       <i></i>

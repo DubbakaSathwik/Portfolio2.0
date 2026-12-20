@@ -69,6 +69,9 @@ const Arrow = ({ d }: { d: string }) => (
   </svg>
 );
 
+/** 75 → "1:15", for the idle timeline summary. */
+const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+
 export function BotStudio() {
   const S = useCms();
   const N = useNav();
@@ -148,7 +151,7 @@ export function BotStudio() {
                 className="c-switch"
                 disabled
                 aria-disabled="true"
-                aria-label="Show on phones (not available)"
+                aria-label="Off: show on phones (not available)"
               >
                 <i></i>
                 <span>Off</span>
@@ -163,7 +166,7 @@ export function BotStudio() {
             {sw('recall', 'Return to his line after each scroll')}
             {sw('themeAsk', 'Let visitors switch the theme from his menu')}
             <div className="c-row">
-              <span className="c-row-l">Start playing after (seconds idle)</span>
+              <span className="c-row-l">A new activity about every (seconds)</span>
               <input
                 className="c-in num sm"
                 type="number"
@@ -173,24 +176,50 @@ export function BotStudio() {
                 onChange={(e) =>
                   setBot('Play after', (b) => void (b.playAfter = Math.round(Number(e.target.value) || 0)))
                 }
-                aria-label="Start playing after seconds"
+                aria-label="A new activity about every seconds"
               />
             </div>
-            <div className="c-row">
-              <span className="c-row-l">Fall asleep after (seconds idle)</span>
-              <input
-                className="c-in num sm"
-                type="number"
-                min={30}
-                max={3600}
-                value={B.sleepAfter}
-                onChange={(e) =>
-                  setBot('Sleep after', (b) => void (b.sleepAfter = Math.round(Number(e.target.value) || 0)))
-                }
-                aria-label="Fall asleep after seconds"
-              />
-            </div>
-            <p className="c-mut sm">Play after: 3–120 s. Sleep after: 30–3600 s.</p>
+            <p className="c-mut sm">
+              Between 3 and 120 seconds. While he is free to wander he picks a new activity (coding, a game, a
+              coffee, a stroll…) about this often.
+            </p>
+          </div>
+          <div className="c-card">
+            <h3 className="c-h3">When nobody is around: his idle timeline</h3>
+            <p className="c-mut sm">
+              Counted from the last time a visitor did something on the page (scrolled, moved the mouse or
+              tapped). Each step is measured from the one before it.
+            </p>
+            {(
+              [
+                ['doodleAfter', 'Plays with the doodles after (seconds idle)', 10, 1800],
+                ['partyAfter', 'VR party starts this many seconds after the doodles start', 10, 1800],
+                ['sleepAfterParty', 'Falls asleep this many seconds after the VR party starts', 10, 3600],
+              ] as const
+            ).map(([k, label, min, max]) => (
+              <div className="c-row" key={k}>
+                <span className="c-row-l">{label}</span>
+                <input
+                  className="c-in num sm"
+                  type="number"
+                  min={min}
+                  max={max}
+                  value={B[k]}
+                  onChange={(e) =>
+                    setBot(label, (b) => void (b[k] = Math.round(Number(e.target.value) || 0)))
+                  }
+                  aria-label={label}
+                />
+              </div>
+            ))}
+            <p className="c-mut sm" role="status" data-testid="idle-timeline">
+              Timeline: doodles at {clock(B.doodleAfter)} → VR party at {clock(B.doodleAfter + B.partyAfter)}{' '}
+              → asleep at {clock(B.doodleAfter + B.partyAfter + B.sleepAfterParty)} of idle time.
+            </p>
+            <p className="c-mut sm">
+              Allowed: doodles 10–1800 s, VR party 10–1800 s, sleep 10–3600 s. A step that is switched off in
+              the Activities tab is skipped, but the following steps keep their time.
+            </p>
           </div>
         </div>
       )}

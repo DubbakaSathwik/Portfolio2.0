@@ -316,7 +316,16 @@ export const botSchema = z
     themeAsk: z.boolean(),
     sound: z.boolean(),
     playAfter: z.number().int().min(3).max(120),
-    sleepAfter: z.number().int().min(30).max(3600),
+    /**
+     * Wilder's idle timeline (owner request 2026-12-20), in seconds since a visitor last did something:
+     * he plays with the doodles at `doodleAfter`, the dark-mode VR party starts `partyAfter` seconds
+     * after the doodles start, and he falls asleep `sleepAfterParty` seconds after the party starts.
+     */
+    doodleAfter: z.number().int().min(10).max(1800).default(60),
+    partyAfter: z.number().int().min(10).max(1800).default(60),
+    sleepAfterParty: z.number().int().min(10).max(3600).default(120),
+    /** retired (it set one total and the rest were fractions of it); read only to upgrade older documents */
+    sleepAfter: z.number().int().min(30).max(3600).optional(),
     sections: z
       .array(
         z
