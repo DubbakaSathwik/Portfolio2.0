@@ -3,7 +3,8 @@
 import { useRef, useState } from 'react';
 import { PAGE_SECTIONS, type PageSectionKey, type SectionKey, type SiteContent } from '@/lib/content/schema';
 import { SECTION_DOM_ID } from '@/lib/site/view';
-import { FieldEditor } from '../fields';
+import { AiFill } from '../AiFill';
+import { FieldEditor, Spark } from '../fields';
 import { Icon } from '../icons';
 import { addItem, deleteItem, duplicateItem, itemsOf, itemTitle, moveItem } from '../items';
 import { useNav } from '../nav';
@@ -170,6 +171,7 @@ export function ContentArea() {
         <button
           type="button"
           className={'c-rn-i ov' + (!isSection ? ' on' : '')}
+          aria-label="All sections Overview & order" // the text is hidden when the rail is narrow
           onClick={() => N.go('content')}
         >
           <span className="c-rn-ic">
@@ -218,6 +220,7 @@ function SectionEditor({ sec, tog }: { sec: SectionKey; tog: () => void }) {
   const idx = N.item ? items.findIndex((x) => x.id === N.item) : -1;
   const item = idx >= 0 ? items[idx] : undefined;
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
+  const [aiOpen, setAiOpen] = useState<string | null>(null); // id of the item whose AI fill panel is open
   const delT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const putField = (k: string, label: string) => (v: unknown) =>
@@ -383,19 +386,48 @@ function SectionEditor({ sec, tog }: { sec: SectionKey; tog: () => void }) {
                 </small>
                 <b>{itemTitle(sec, item) || 'Untitled'}</b>
               </div>
+              <button
+                type="button"
+                className="c-aibtn"
+                style={{ marginLeft: 'auto' }}
+                aria-pressed={aiOpen === item.id}
+                onClick={() => setAiOpen(aiOpen === item.id ? null : item.id)}
+              >
+                <Spark />
+                <span>AI fill</span>
+              </button>
             </div>
             <div className="c-ed-b">
-              {L.fields.map((f) => (
-                <FieldEditor
-                  key={item.id + f.k}
-                  f={f}
-                  value={item[f.k]}
-                  set={putItem(item.id, f.k, f.label)}
-                  title={`${def.name} › ${itemTitle(sec, item)}`}
-                  context={item}
-                  path={`sections.${sec}.items.${idx}.${f.k}`}
+              {aiOpen === item.id && (
+                <AiFill
+                  key={item.id}
+                  list={L}
+                  item={item}
+                  onClose={() => setAiOpen(null)}
+                  onApply={(values, notFound) => {
+                    for (const f of L.fields) if (f.k in values) putItem(item.id, f.k, f.label)(values[f.k]);
+                    setAiOpen(null);
+                    const n = Object.keys(values).length;
+                    S.toast(
+                      `Filled ${n} field${n === 1 ? '' : 's'}.` +
+                        (notFound.length ? ` Left alone: ${notFound.join(', ')}.` : '') +
+                        ' Publish to show it.',
+                    );
+                  }}
                 />
-              ))}
+              )}
+              {aiOpen !== item.id &&
+                L.fields.map((f) => (
+                  <FieldEditor
+                    key={item.id + f.k}
+                    f={f}
+                    value={item[f.k]}
+                    set={putItem(item.id, f.k, f.label)}
+                    title={`${def.name} › ${itemTitle(sec, item)}`}
+                    context={item}
+                    path={`sections.${sec}.items.${idx}.${f.k}`}
+                  />
+                ))}
               {L.shots && (
                 <p className="c-mut sm">
                   {(item.shots as string[]).length} screenshot

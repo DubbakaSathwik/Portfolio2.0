@@ -286,3 +286,86 @@ test('Bot studio: set when Wilder doodles, starts the VR party and falls asleep'
   await sleep.fill('120');
   await expect(summary).toContainText('doodles at 1:00 → VR party at 2:00 → asleep at 4:00');
 });
+
+test('AI fill: paste a description, see what was found and what was not, chat to change it, apply', async ({
+  page,
+}) => {
+  // the e2e server has no AI key, so the "AI is connected" check and the AI answers are stubbed
+  await page.route('**/api/v1/admin/health', async (route) => {
+    const r = await route.fetch();
+    const j = (await r.json()) as { integrations: Record<string, unknown> };
+    j.integrations.ai = true;
+    await route.fulfill({ response: r, json: j });
+  });
+  const bodies: Array<Record<string, unknown>> = [];
+  await page.route('**/api/v1/admin/ai/fill', async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    bodies.push(body);
+    const base = {
+      title: 'Portfolio 2.0',
+      cat: 'Full-Stack',
+      summary: 'A **full-stack** portfolio with its own CMS.',
+      tech: ['Next.js', 'MongoDB'],
+      github: 'https://github.com/DubbakaSathwik/Portfolio2.0',
+    };
+    await route.fulfill({
+      json: body.instruction
+        ? {
+            values: { ...base, summary: 'A short portfolio.', year: '2025' },
+            missing: ['status', 'featured', 'long', 'demo'],
+            notes: 'Shortened the summary and set the year to 2025.',
+          }
+        : {
+            values: base,
+            missing: ['year', 'status', 'featured', 'long', 'demo'],
+            notes: 'Filled five fields; your text has no year, status, overview or demo link.',
+          },
+    });
+  });
+
+  await page.goto('/cms#section/projects');
+  await page.getByRole('button', { name: 'Add project' }).click();
+  await page.getByRole('button', { name: 'AI fill' }).click();
+  const panel = page.getByRole('region', { name: 'AI fill' });
+  await panel
+    .getByLabel('Everything about this project')
+    .fill('Portfolio 2.0 is my full-stack portfolio with its own CMS, built with Next.js and MongoDB.');
+  await panel.getByRole('button', { name: 'Fill the fields' }).click();
+
+  // what was found, and what was left alone
+  await expect(panel.getByRole('status')).toContainText('Found 5 of 10 fields.');
+  await expect(panel.getByRole('status')).toContainText(
+    'Year, Status, Featured on the site, Full overview (popup), Live demo link',
+  );
+  const list = panel.getByRole('list', { name: 'What I found' });
+  await expect(list.getByText('Portfolio 2.0')).toBeVisible();
+  await expect(list.getByText('Next.js, MongoDB')).toBeVisible();
+  await expect(list.getByText(/Not found, left as it is/).first()).toBeVisible();
+  expect(bodies[0]).toMatchObject({ one: 'project' });
+  expect(bodies[0]).not.toHaveProperty('proposal');
+
+  // chat: change the values
+  await panel.getByLabel('Tell the AI what to change').fill('make the summary shorter and the year is 2025');
+  await panel.getByRole('button', { name: 'Change it' }).click();
+  await expect(panel.getByRole('status')).toContainText('Found 6 of 10 fields.');
+  await expect(list.getByText('A short portfolio.')).toBeVisible();
+  await expect(panel.getByRole('log')).toContainText('Shortened the summary and set the year to 2025.');
+  expect(bodies[1]).toMatchObject({ instruction: 'make the summary shorter and the year is 2025' });
+  expect((bodies[1]!.proposal as Record<string, unknown>).summary).toContain('full-stack');
+
+  // untick one found field: it is left alone too
+  await list.getByRole('checkbox', { name: 'Tech stack' }).uncheck();
+  await panel.getByRole('button', { name: /^Apply 5 fields/ }).click();
+  await expect(page.getByText(/Filled 5 fields\. Left alone: .*Year/)).toHaveCount(0); // year was found this time
+  await expect(page.getByText(/Filled 5 fields\./)).toBeVisible();
+
+  // the form now holds the values; the unticked field stayed empty
+  await expect(page.getByLabel('Project name')).toHaveValue('Portfolio 2.0');
+  await expect(page.getByLabel('Year')).toHaveValue('2025');
+  await expect(page.getByLabel('GitHub link')).toHaveValue('https://github.com/DubbakaSathwik/Portfolio2.0');
+  await expect(page.getByLabel('Live demo link')).toHaveValue('');
+
+  // leave the development database as found: delete the project again
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('button', { name: 'Tap again to delete' }).click();
+});

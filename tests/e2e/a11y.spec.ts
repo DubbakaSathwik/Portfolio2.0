@@ -93,3 +93,36 @@ test('no WCAG A/AA violations on the AI assistant (History, follow-ups) and the 
   await expect(page.getByTestId('idle-timeline')).toBeVisible();
   expect(await scan(page)).toEqual([]);
 });
+
+test('no WCAG A/AA violations on the AI fill panel (found, not found, chat)', async ({ page }) => {
+  await page.route('**/api/v1/admin/health', async (route) => {
+    const r = await route.fetch();
+    const j = (await r.json()) as { integrations: Record<string, unknown> };
+    j.integrations.ai = true;
+    await route.fulfill({ response: r, json: j });
+  });
+  await page.route('**/api/v1/admin/ai/fill', (route) =>
+    route.fulfill({
+      json: {
+        values: { title: 'Portfolio 2.0', tech: ['Next.js', 'MongoDB'] },
+        missing: ['year', 'demo'],
+        notes: 'Filled two fields; no year or demo link in your text.',
+      },
+    }),
+  );
+  await signIn(page, 'e2e-owner@example.com');
+  await page.goto('/cms#section/projects');
+  await page.getByRole('button', { name: 'Add project' }).click();
+  await page.getByRole('button', { name: 'AI fill' }).click();
+  const panel = page.getByRole('region', { name: 'AI fill' });
+  await panel
+    .getByLabel('Everything about this project')
+    .fill('Portfolio 2.0 built with Next.js and MongoDB.');
+  await panel.getByRole('button', { name: 'Fill the fields' }).click();
+  await expect(panel.getByRole('status')).toContainText('Found 2 of 10 fields.');
+  expect(await scan(page)).toEqual([]);
+  // leave the development database as found
+  await page.getByRole('button', { name: 'Back to the fields' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('button', { name: 'Tap again to delete' }).click();
+});
