@@ -55,7 +55,6 @@ type Neighbour = {
 
 export function DetailPage({
   d,
-  slug,
   path,
   prev,
   next,
@@ -65,7 +64,6 @@ export function DetailPage({
   defaultDark,
 }: {
   d: Detail;
-  slug: string;
   path: string;
   prev: Neighbour | null;
   next: Neighbour | null;
@@ -239,9 +237,7 @@ export function DetailPage({
               <i />
               <i />
               <i />
-              <span>
-                dubbakasathwik.in/{path.split('/')[1]}/{slug}
-              </span>
+              <span className="pp-bar-t">{d.title}</span>
             </div>
             <div className="pp-vp">
               <div className="pp-track" style={{ transform: `translateX(${-si * 100}%)` }}>

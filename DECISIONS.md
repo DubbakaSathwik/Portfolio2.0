@@ -237,3 +237,7 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Preview window:** the picture was cropped ("cover") and made the window taller than the screen. The window stays 16:9 but never taller than 70% of the screen height, and the picture is shown whole ("contain"), filling the window's full height (or width), with dark bars for the rest.
 - **"Visit portfolio"** button in the page header (to the main page), next to "Hire me"; on phones "All projects" is hidden as before, so the three buttons still fit.
 - **Test:** the button, the whole-picture fit and window size, and that thumbnails and card pictures really load.
+
+## 2026-12-22: the preview bar shows only the name (owner request)
+- The top bar of the picture preview on project pages showed the page address (`dubbakasathwik.in/projects/<long-slug>`), which was long, hard to read and wrapped onto two lines on phones. It now shows only the item's name, on one line (a very long name ends in "…"), slightly larger and brighter. The three circles are unchanged.
+- The unused `slug` prop of the detail page was removed with it.

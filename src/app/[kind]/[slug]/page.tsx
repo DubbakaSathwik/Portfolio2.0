@@ -89,7 +89,6 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       />
       <DetailPage
         d={d}
-        slug={entry.slug}
         path={`/${entry.kind}/${entry.slug}`}
         prev={n > 1 ? nb(list[(i - 1 + n) % n]) : null}
         next={n > 1 ? nb(list[(i + 1) % n]) : null}
