@@ -68,7 +68,14 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const d = list[i]!;
   const nb = (x: Detail | undefined) =>
     x && x.href && x.id !== d.id
-      ? { title: x.title, href: x.href, meta: x.meta, kicker: x.kicker, lead: x.lead }
+      ? {
+          title: x.title,
+          href: x.href,
+          meta: x.meta,
+          kicker: x.kicker,
+          lead: x.lead,
+          image: x.shots[0] ?? '',
+        }
       : null;
   const n = list.length;
   const more = [1, 2, 3]

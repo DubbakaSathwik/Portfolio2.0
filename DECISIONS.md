@@ -230,3 +230,10 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Rule:** on the card the title shows at most 2 lines, the summary at most **3 lines** (ending in "…"), and the tech tags **one row** (a tag that would wrap is hidden whole). Every card also reserves the full space for those lines, so all cards are exactly the same height at every screen width. "View details" (the popup) and the project's own page still show everything.
 - **Not changed:** the content in the CMS; only what the card shows. The same card style is also used for creative pieces and blog posts, so they follow the same rule.
 - **Test:** a browser test checks that every card on a page has the same layout height, the 3-line limit and one row of tags, and that the popup still shows the full text.
+
+## 2026-12-22: project page pictures and a "Visit portfolio" button (owner request)
+- **Thumbnails:** the strip under the preview showed empty dark numbered boxes. It now shows the real pictures (lazy-loaded) with the number as a small badge.
+- **"More projects" cards:** they showed a generic coloured tile with text. They now show the first picture of that project (cover, from the top) with the kind as a small tag; items without a picture keep the tile.
+- **Preview window:** the picture was cropped ("cover") and made the window taller than the screen. The window stays 16:9 but never taller than 70% of the screen height, and the picture is shown whole ("contain"), filling the window's full height (or width), with dark bars for the rest.
+- **"Visit portfolio"** button in the page header (to the main page), next to "Hire me"; on phones "All projects" is hidden as before, so the three buttons still fit.
+- **Test:** the button, the whole-picture fit and window size, and that thumbnails and card pictures really load.

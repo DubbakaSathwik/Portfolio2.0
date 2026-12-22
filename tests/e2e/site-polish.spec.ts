@@ -202,3 +202,56 @@ test('project cards keep one size: 3-line summary, one row of tags, the popup ha
   await expect(dlg).toBeVisible();
   expect(((await dlg.innerText()) || '').length).toBeGreaterThan(100);
 });
+
+test('project page: pictures in the thumbnails and cards, the whole picture in the preview window, Visit portfolio', async ({
+  page,
+}) => {
+  await page.goto('/projects/intelli-query');
+  // a way back to the main portfolio, next to the other header buttons
+  const visit = page.getByRole('link', { name: 'Visit portfolio' });
+  await expect(visit).toBeVisible();
+  await expect(visit).toHaveAttribute('href', '/');
+
+  // the preview window is constant, fits the screen, and shows the whole picture in it (not cropped)
+  const slide = page.locator('.pp-slide').first();
+  const img = slide.locator('.pp-img');
+  await expect(img).toBeVisible();
+  expect(await img.evaluate((e) => getComputedStyle(e).objectFit)).toBe('contain');
+  const box = await slide.evaluate((e) => {
+    const i = e.querySelector('.pp-img') as HTMLElement;
+    return {
+      w: e.clientWidth,
+      h: e.clientHeight,
+      iw: i.offsetWidth,
+      ih: i.offsetHeight,
+      vh: window.innerHeight,
+    };
+  });
+  expect(box.ih).toBe(box.h); // the picture takes the window's full height
+  expect(box.iw).toBe(box.w);
+  expect(box.h).toBeLessThanOrEqual(Math.round(box.vh * 0.7) + 1);
+
+  // the thumbnails are the real pictures (they were empty numbered boxes)
+  await page.locator('.pp-thumbs').scrollIntoViewIfNeeded();
+  const thumbs = page.locator('.pp-th img');
+  expect(await thumbs.count()).toBeGreaterThan(1);
+  await expect
+    .poll(() =>
+      thumbs.evaluateAll((els) =>
+        els.every((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0),
+      ),
+    )
+    .toBe(true);
+
+  // the "More projects" cards show the pictures of those projects
+  await page.locator('.pp-more').scrollIntoViewIfNeeded();
+  const cards = page.locator('.pp-mc-art img');
+  expect(await cards.count()).toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      cards.evaluateAll((els) =>
+        els.every((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0),
+      ),
+    )
+    .toBe(true);
+});

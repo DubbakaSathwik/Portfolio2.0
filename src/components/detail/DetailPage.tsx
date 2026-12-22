@@ -44,7 +44,14 @@ const LABELS: Record<
   jour: { all: 'Journey', section: 'journey', one: 'Journey', side: 'Want to work together?', chips: 'Tags' },
 };
 
-type Neighbour = { title: string; href: string; meta: string; kicker: string; lead: Detail['lead'] };
+type Neighbour = {
+  title: string;
+  href: string;
+  meta: string;
+  kicker: string;
+  lead: Detail['lead'];
+  image: string;
+};
 
 export function DetailPage({
   d,
@@ -151,6 +158,9 @@ export function DetailPage({
                 <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
               </svg>
             </button>
+            <Link className="pp-btn" href="/">
+              Visit portfolio
+            </Link>
             <Link className="pp-btn pri" href="/#contact">
               Hire me
             </Link>
@@ -337,7 +347,11 @@ export function DetailPage({
                   onClick={() => setShot(k)}
                   aria-label={`Screenshot ${k + 1}`}
                 >
-                  {k + 1}
+                  {d.shots[k] && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={d.shots[k]} alt="" loading="lazy" decoding="async" />
+                  )}
+                  <span className="pp-th-n">{k + 1}</span>
                 </button>
               ))}
             </div>
@@ -450,7 +464,15 @@ export function DetailPage({
               <div className="pp-grid">
                 {more.map((m) => (
                   <Link key={m.href} className="pp-mc" href={m.href}>
-                    <span className="pp-mc-art">{m.kicker}</span>
+                    <span className="pp-mc-art">
+                      {m.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={m.image} alt="" loading="lazy" decoding="async" />
+                      ) : (
+                        m.kicker
+                      )}
+                      {m.image && <span className="pp-mc-tag">{m.kicker}</span>}
+                    </span>
                     <span className="pp-mc-b">
                       <small>{m.meta}</small>
                       <b>{m.title}</b>
