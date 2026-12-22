@@ -86,3 +86,17 @@
   font: 600 11px var(--mono);
   letter-spacing: 0.04em;
 }
+
+/* The preview's top bar shows only the name, on one line (a long address wrapped and was hard to read) */
+.scr-pp .pp-bar {
+  flex: none;
+}
+.scr-pp .pp-bar .pp-bar-t {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.82);
+}

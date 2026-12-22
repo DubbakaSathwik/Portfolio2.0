@@ -255,3 +255,36 @@ test('project page: pictures in the thumbnails and cards, the whole picture in t
     )
     .toBe(true);
 });
+
+test('project page: the preview bar shows only the name, on one line, with its three circles', async ({
+  page,
+}) => {
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto('/projects/intelli-query');
+    const bar = page.locator('.pp-bar');
+    await expect(bar.locator('.pp-bar-t')).toHaveText('INTELLI-Query'); // the name, not the address
+    await expect(bar).not.toContainText('dubbakasathwik.in');
+    await expect(bar.locator('i')).toHaveCount(3);
+    // a very long name stays on one line (ellipsis) and does not make the bar taller
+    const m = await bar.evaluate((el) => {
+      const t = el.querySelector('.pp-bar-t') as HTMLElement;
+      const before = el.getBoundingClientRect().height;
+      const label = t.textContent;
+      t.textContent =
+        'A very long project name that goes on and on, far wider than any screen can show. '.repeat(6);
+      const after = el.getBoundingClientRect().height;
+      const css = getComputedStyle(t);
+      const over = t.scrollWidth > t.clientWidth;
+      t.textContent = label;
+      return { before, after, nowrap: css.whiteSpace, ellipsis: css.textOverflow, over };
+    });
+    expect(m.after).toBe(m.before);
+    expect(m.nowrap).toBe('nowrap');
+    expect(m.ellipsis).toBe('ellipsis');
+    expect(m.over).toBe(true);
+  }
+});
