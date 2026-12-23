@@ -22,6 +22,9 @@ export const RESEND_SEC = 45;
 export const MAX_TRIES = 5;
 
 export type OtpMode = 'off' | 'required' | 'unavailable';
+/** What a code is for: signing in, or confirming a website lock-out (maintenance). */
+export type OtpPurpose = 'login' | 'maintenance';
+const keyOf = (uid: string, purpose: OtpPurpose) => (purpose === 'login' ? uid : `${uid}:${purpose}`);
 
 /**
  * Whether sign-in codes apply. `auto` (default): on when Telegram is set up. `on`: always required,
@@ -38,8 +41,8 @@ export function otpMode(): OtpMode {
 }
 
 export const makeCode = () => String(randomInt(0, 1_000_000)).padStart(6, '0');
-const hashCode = (uid: string, code: string) =>
-  createHmac('sha256', env().IP_HASH_SECRET).update(`otp:${uid}:${code}`).digest('hex');
+const hashCode = (key: string, code: string) =>
+  createHmac('sha256', env().IP_HASH_SECRET).update(`otp:${key}:${code}`).digest('hex');
 const sameHash = (a: string, b: string) =>
   a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -96,9 +99,10 @@ const limit = async (key: string, max: number, windowSec: number) => {
 };
 
 /** Sends a new code to Telegram (not again within RESEND_SEC, so reloading the page cannot flood the chat). */
-export async function sendCode(req: Request, admin: AdminContext) {
+export async function sendCode(req: Request, admin: AdminContext, purpose: OtpPurpose = 'login') {
   needMode();
-  const existing = await otpStore.get(admin.uid);
+  const key = keyOf(admin.uid, purpose);
+  const existing = await otpStore.get(key);
   if (existing && existing.expiresAt.getTime() > Date.now()) {
     const wait = RESEND_SEC - Math.floor((Date.now() - existing.sentAt.getTime()) / 1000);
     if (wait > 0)
@@ -108,17 +112,29 @@ export async function sendCode(req: Request, admin: AdminContext) {
         expiresIn: Math.round((existing.expiresAt.getTime() - Date.now()) / 1000),
       };
   }
-  await limit(`otp-send:${admin.uid}`, 5, 900);
+  await limit(`otp-send:${key}`, 5, 900);
   await limit('otp-send-all', 30, 86_400);
   const code = makeCode();
-  await otpStore.put(admin.uid, hashCode(admin.uid, code), CODE_TTL_SEC);
+  await otpStore.put(key, hashCode(key, code), CODE_TTL_SEC);
   const w = where(req);
+  const head =
+    purpose === 'maintenance'
+      ? [
+          '🛠 <b>Website lock-out code</b>',
+          '━━━━━━━━━━━━━━',
+          `<b>Code</b>  <code>${code}</code>`,
+          `Valid for ${CODE_TTL_SEC / 60} minutes, one use.`,
+          'Typing it in the CMS puts the public website on the maintenance page.',
+        ]
+      : [
+          '🔐 <b>CMS sign-in code</b>',
+          '━━━━━━━━━━━━━━',
+          `<b>Code</b>  <code>${code}</code>`,
+          `Valid for ${CODE_TTL_SEC / 60} minutes, one use.`,
+        ];
   const r = await sendTelegramHtml(
     [
-      '🔐 <b>CMS sign-in code</b>',
-      '━━━━━━━━━━━━━━',
-      `<b>Code</b>  <code>${code}</code>`,
-      `Valid for ${CODE_TTL_SEC / 60} minutes, one use.`,
+      ...head,
       '',
       `<b>Account</b>  ${esc(admin.email || 'the owner')}`,
       `<b>From</b>  ${esc([w.place, w.ip].filter(Boolean).join(' · '))}`,
@@ -128,7 +144,7 @@ export async function sendCode(req: Request, admin: AdminContext) {
     ].join('\n'),
   );
   if (r.state !== 'sent') {
-    await otpStore.clear(admin.uid);
+    await otpStore.clear(key);
     throw new ApiError(
       'UPSTREAM_FAILED',
       `The code could not be sent to Telegram (${('reason' in r && r.reason) || r.state}). Check the bot in System check.`,
@@ -137,27 +153,33 @@ export async function sendCode(req: Request, admin: AdminContext) {
   return { sent: true, resendIn: RESEND_SEC, expiresIn: CODE_TTL_SEC };
 }
 
-/** Checks the code (single use, 5 tries) and, if right, opens a session: returns its cookie secret. */
-export async function verifyCode(req: Request, admin: AdminContext, code: string): Promise<string> {
+/** Checks a code (single use, 5 tries, rate limited). Throws if it is wrong, expired or used up. */
+export async function checkCode(
+  req: Request,
+  admin: AdminContext,
+  code: string,
+  purpose: OtpPurpose = 'login',
+) {
   needMode();
-  await limit(`otp-verify:${admin.uid}`, 10, 900);
+  const key = keyOf(admin.uid, purpose);
+  await limit(`otp-verify:${key}`, 10, 900);
   await limit(`otp-verify-ip:${ipKey(req)}`, 20, 900);
-  const rec = await otpStore.get(admin.uid);
+  const rec = await otpStore.get(key);
   if (!rec || rec.expiresAt.getTime() <= Date.now())
     throw new ApiError('BAD_REQUEST', 'That code has expired. Ask for a new one.');
-  const tries = await otpStore.bump(admin.uid);
+  const tries = await otpStore.bump(key);
   if (tries > MAX_TRIES) {
-    await otpStore.clear(admin.uid);
+    await otpStore.clear(key);
     throw new ApiError('BAD_REQUEST', 'Too many wrong tries. Ask for a new code.');
   }
-  if (!sameHash(rec.hash, hashCode(admin.uid, code))) {
+  if (!sameHash(rec.hash, hashCode(key, code))) {
     if (tries >= MAX_TRIES) {
-      await otpStore.clear(admin.uid);
+      await otpStore.clear(key);
       const { securityEvent } = await import('./alerts');
       await securityEvent(
         req,
         'otp-failed',
-        'Wrong CMS sign-in codes',
+        purpose === 'login' ? 'Wrong CMS sign-in codes' : 'Wrong website lock-out codes',
         `${MAX_TRIES} wrong codes were typed for ${admin.email || 'the owner'}; the code was cancelled`,
       );
       throw new ApiError('BAD_REQUEST', 'Too many wrong tries. Ask for a new code.');
@@ -167,7 +189,12 @@ export async function verifyCode(req: Request, admin: AdminContext, code: string
       `That code is not right. ${MAX_TRIES - tries} ${MAX_TRIES - tries === 1 ? 'try' : 'tries'} left.`,
     );
   }
-  await otpStore.clear(admin.uid); // single use
+  await otpStore.clear(key); // single use
+}
+
+/** Checks the sign-in code and, if right, opens a session: returns its cookie secret. */
+export async function verifyCode(req: Request, admin: AdminContext, code: string): Promise<string> {
+  await checkCode(req, admin, code, 'login');
   const w = where(req);
   const token = await adminSessions.create(admin.uid, admin.email, {
     device: w.device,

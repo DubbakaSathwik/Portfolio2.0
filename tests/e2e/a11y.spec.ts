@@ -171,3 +171,16 @@ test('no WCAG A/AA violations on the Telegram code screen and the Security card'
   await expect(page.locator('#security').getByText('Safari 17 on iOS (phone)')).toBeVisible();
   expect(await scan(page)).toEqual([]);
 });
+
+test('no WCAG A/AA violations on the maintenance page and the lock-out card', async ({ page }) => {
+  await page.goto('/maintenance');
+  await expect(page.getByRole('heading', { name: /./, level: 1 })).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await scan(page)).toEqual([]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page, 'e2e-owner@example.com');
+  await page.goto('/cms#settings');
+  await expect(page.locator('#maintenance')).toContainText('Website lock-out');
+  expect(await scan(page)).toEqual([]);
+});

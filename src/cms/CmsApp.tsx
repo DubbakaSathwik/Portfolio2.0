@@ -260,7 +260,7 @@ function Shell() {
               )}
             </div>
             <div className="c-top-r">
-              <button type="button" className="c-btn ai" onClick={() => go('ai')}>
+              <button type="button" className="c-btn ai" aria-label="AI assistant" onClick={() => go('ai')}>
                 <Icon n="spark" s={16} />
                 <span>AI</span>
               </button>

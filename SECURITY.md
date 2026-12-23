@@ -176,3 +176,6 @@ New since the audit:
 - **Lock-out:** CMS → Settings → Security lists the signed-in browsers, signs one out, signs all others out, or locks out everything (this browser too) and revokes the Google refresh tokens. Each action alerts Telegram.
 - **Settings:** `ADMIN_OTP` = `auto` (default: on when Telegram is set up), `on` (mandatory, fails closed) or `off` (emergency). System check reports the state.
 - **Accepted risk / manual action:** if Telegram is unreachable nobody can sign in until `ADMIN_OTP=off` is set in Netlify and the site is redeployed. Whoever controls the Telegram chat receives the codes, so keep that account secured (Telegram two-step verification).
+
+## Website lock-out (2026-12-23)
+- CMS → Settings → *Website lock-out* puts the public website on a maintenance page. Switching it on needs a one-time code sent to the owner's Telegram (separate from the sign-in code); switching off does not. The CMS stays reachable, so the owner can always bring the website back. If sign-in codes are off, a confirmation tap replaces the code.

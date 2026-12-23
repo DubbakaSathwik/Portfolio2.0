@@ -14,6 +14,7 @@ import { appliedMigrations, failedDeliveries, mediaKeys, pingMs } from '../repos
 import { messages, rateLimits } from '../repositories/records';
 import { alertSettings, pushDevices, reminderState } from '../repositories/alerts';
 import { adminSessions } from '../repositories/adminsessions';
+import { maintenanceRepo } from '../repositories/maintenance';
 import { otpMode } from './admin-otp';
 import { serverErrors } from '../repositories/errors';
 import { listServerBackups } from './backup';
@@ -438,6 +439,19 @@ const CHECKS: Check[] = [
       const n = await adminSessions.count().catch(() => 0);
       return ok(
         `On: every CMS sign-in needs a code sent to your Telegram · ${n} signed-in browser${n === 1 ? '' : 's'}. If Telegram is ever unreachable, set ADMIN_OTP=off in ${NETLIFY_ENV} to get in.`,
+      );
+    },
+  },
+  {
+    id: 'maintenance',
+    group: 'Core',
+    label: 'Website lock-out (maintenance page)',
+    async run() {
+      const m = await maintenanceRepo.get();
+      if (!m.on) return ok('The website is open to visitors.');
+      return warn(
+        `The public website is showing the maintenance page${m.since ? ` since ${m.since.slice(0, 16).replace('T', ' ')} UTC` : ''}.`,
+        ['CMS → Settings → Website lock-out → "Bring the website back" when you are done.'],
       );
     },
   },
