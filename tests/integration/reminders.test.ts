@@ -154,6 +154,7 @@ describe('testing a reminder', () => {
   it('sends to the phone when one is registered, with a [Test] title', async () => {
     const emu = process.env.FIREBASE_AUTH_EMULATOR_HOST;
     delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
+    process.env.ADMIN_OTP = 'off'; // these tests are about push, not the Telegram sign-in code
     resetEnvCache();
     try {
       fcm.send.mockResolvedValue({ responses: [{ success: true }] });
@@ -172,6 +173,7 @@ describe('testing a reminder', () => {
       expect(m.data.url).toContain('/cms#publish');
     } finally {
       if (emu) process.env.FIREBASE_AUTH_EMULATOR_HOST = emu;
+      delete process.env.ADMIN_OTP;
       resetEnvCache();
     }
   });

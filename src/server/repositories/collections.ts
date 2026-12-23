@@ -25,6 +25,8 @@ export const C = {
   usage: 'usage',
   serverErrors: 'server_errors',
   aiChats: 'ai_chats',
+  adminOtp: 'admin_otp',
+  adminSessions: 'admin_sessions',
 } as const;
 
 export type ContentDoc = {
@@ -157,6 +159,25 @@ export type VisitDoc = {
   kind: 'human' | 'bot' | 'automated';
   reasons: string[];
   engaged: boolean;
+};
+/** The one pending Telegram sign-in code of an admin (only its keyed hash is stored). */
+export type AdminOtpDoc = {
+  _id: string; // uid
+  hash: string;
+  expiresAt: Date;
+  attempts: number;
+  sentAt: Date;
+};
+/** A signed-in browser: `_id` is the SHA-256 of its secret cookie value (the value itself is never stored). */
+export type AdminSessionDoc = {
+  _id: string;
+  uid: string;
+  email: string;
+  createdAt: Date;
+  lastSeenAt: Date;
+  expiresAt: Date;
+  device: string;
+  place: string;
 };
 /** A saved CMS AI assistant conversation (one admin's own). */
 export type AiChatDoc = {

@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { SITE_AI_PER_HOUR, type SiteAiSettings } from '@/lib/siteai';
 import { api, errMsg } from '../api';
 import { useApi, type Health } from '../types';
+import { SecurityCard } from './Security';
 
 const TONES = ['Professional', 'Friendly', 'Concise', 'Playful'] as const;
 export function SettingsPage() {
@@ -173,6 +174,7 @@ export function SettingsPage() {
           Open Alerts
         </button>
       </div>
+      <SecurityCard />
       <div className="c-card">
         <h3 className="c-h3">Account</h3>
         <div className="c-row">

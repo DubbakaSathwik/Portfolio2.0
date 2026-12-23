@@ -30,7 +30,7 @@ import { siteContentSchema, type SiteContent } from '@/lib/content/schema';
 import { api, CmsApiError, errMsg, setAuthFailHandler } from './api';
 import { cmsAuth, configProblem, usingEmulator } from './firebase';
 
-export type AuthState = 'loading' | 'out' | 'denied' | 'in';
+export type AuthState = 'loading' | 'out' | 'denied' | 'code' | 'in';
 export type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'invalid' | 'error' | 'conflict';
 export type Issue = { path: string; message: string };
 export type ToastAction = { label: string; run: () => void };
@@ -40,6 +40,8 @@ type Changes = { draftVersion: number; publishedVersion: number | null; changed:
 type Ctx = {
   auth: AuthState;
   authMsg: string;
+  /** the Telegram code was typed: opens the CMS */
+  codeDone: () => void;
   user: User | null;
   /** `emulatorEmail`: development only, signs in to the Auth emulator without Google's popup script. */
   signIn: (emulatorEmail?: string) => Promise<void>;
@@ -230,8 +232,11 @@ export function CmsProvider({ children }: { children: ReactNode }) {
   // auth
   useEffect(() => {
     if (configProblem()) return;
-    setAuthFailHandler((status) => {
-      if (status === 401) {
+    setAuthFailHandler((status, code) => {
+      if (status === 401 && code === 'OTP_REQUIRED') {
+        setAuth('code'); // the Telegram code session ended or was locked out: ask for a new code
+        setAuthMsg('');
+      } else if (status === 401) {
         setAuth('out');
         setAuthMsg('Your session ended. Sign in again; unsaved edits on this page are kept.');
       } else setAuth('denied');
@@ -244,6 +249,27 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       }
       const t = await u.getIdTokenResult();
       if (t.claims.admin === true) {
+        // does the server want a Telegram code from this browser?
+        let me: { otp: string; verified: boolean };
+        try {
+          me = await api<{ otp: string; verified: boolean }>('me');
+        } catch (e) {
+          setAuth('denied');
+          setAuthMsg(errMsg(e));
+          return;
+        }
+        if (me.otp === 'unavailable') {
+          setAuth('denied');
+          setAuthMsg(
+            'Sign-in codes are required (ADMIN_OTP=on) but Telegram is not set up on the server. Set up Telegram, or set ADMIN_OTP=off in Netlify.',
+          );
+          return;
+        }
+        if (me.otp === 'required' && !me.verified) {
+          setAuth('code');
+          setAuthMsg('');
+          return;
+        }
         setAuth('in');
         setAuthMsg('');
         if (justSignedIn.current) {
@@ -297,8 +323,16 @@ export function CmsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const codeDone = useCallback(() => {
+    justSignedIn.current = false;
+    setAuth('in');
+    setAuthMsg('');
+    void api('me?signin=1').catch(() => {});
+  }, []);
+
   const lock = useCallback(async () => {
     await flush();
+    await api('sessions/end', { method: 'POST', body: {} }).catch(() => {}); // end this browser's code session too
     await signOut(cmsAuth());
     setAuthMsg('');
   }, [flush]);
@@ -309,6 +343,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       authMsg,
       user,
       signIn,
+      codeDone,
       lock,
       c,
       version,
@@ -335,6 +370,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       authMsg,
       user,
       signIn,
+      codeDone,
       lock,
       c,
       version,

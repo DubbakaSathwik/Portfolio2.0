@@ -28,6 +28,8 @@ const schema = z
     RESEND_API_KEY: opt,
     MAIL_FROM: opt,
     MAIL_TO: opt,
+    /** Telegram sign-in codes for the CMS: auto (on when Telegram is set up), on (required, fail closed) or off */
+    ADMIN_OTP: z.enum(['auto', 'on', 'off']).optional().catch(undefined),
     TELEGRAM_BOT_TOKEN: opt,
     TELEGRAM_CHAT_ID: opt,
     GEMINI_API_KEY: opt,

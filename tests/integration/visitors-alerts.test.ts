@@ -397,6 +397,7 @@ describe('phone push devices', () => {
     // real sending path (outside the emulator) with the FCM client stubbed
     const emu = process.env.FIREBASE_AUTH_EMULATOR_HOST;
     delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
+    process.env.ADMIN_OTP = 'off'; // these tests are about push, not the Telegram sign-in code
     resetEnvCache();
     try {
       fcm.send.mockImplementation(async (m) => ({
@@ -428,6 +429,7 @@ describe('phone push devices', () => {
       expect(await sendPush({ title: 'a', body: 'b', url: 'u' })).toMatchObject({ state: 'failed' });
     } finally {
       process.env.FIREBASE_AUTH_EMULATOR_HOST = emu;
+      delete process.env.ADMIN_OTP;
       resetEnvCache();
     }
 
@@ -443,11 +445,13 @@ describe('phone push devices', () => {
     );
     // nobody registered: skipped with a reason
     delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
+    process.env.ADMIN_OTP = 'off'; // these tests are about push, not the Telegram sign-in code
     resetEnvCache();
     try {
       expect(await sendPush({ title: 'a', body: 'b', url: 'u' })).toMatchObject({ state: 'skipped' });
     } finally {
       process.env.FIREBASE_AUTH_EMULATOR_HOST = emu;
+      delete process.env.ADMIN_OTP;
       resetEnvCache();
     }
   });

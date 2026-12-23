@@ -14,6 +14,7 @@ import {
   type ChangeEvent,
 } from 'react';
 import { parseRich } from '@/lib/content/rich';
+import { CodeGate } from './CodeGate';
 import { SECTION_KEYS, type SectionKey } from '@/lib/content/schema';
 import { THEME_KEY, usePref, writePref } from '@/components/site/prefs';
 import { api, busyNow, busySubscribe, errMsg } from './api';
@@ -102,6 +103,7 @@ function Shell() {
     [nav, go, apply],
   );
 
+  if (S.auth === 'code') return <CodeGate />;
   if (S.auth !== 'in') return <Lock />;
 
   const D = S.c;

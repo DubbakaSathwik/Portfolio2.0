@@ -13,6 +13,8 @@ import * as contentRepo from '../repositories/content';
 import { appliedMigrations, failedDeliveries, mediaKeys, pingMs } from '../repositories/health';
 import { messages, rateLimits } from '../repositories/records';
 import { alertSettings, pushDevices, reminderState } from '../repositories/alerts';
+import { adminSessions } from '../repositories/adminsessions';
+import { otpMode } from './admin-otp';
 import { serverErrors } from '../repositories/errors';
 import { listServerBackups } from './backup';
 import { objectStore } from './storage';
@@ -409,6 +411,33 @@ const CHECKS: Check[] = [
         ]);
       return ok(
         'All four values are set. Also add your domain under Authentication → Settings → Authorized domains.',
+      );
+    },
+  },
+  {
+    id: 'admin-otp',
+    group: 'Sign-in',
+    label: 'Telegram sign-in codes',
+    async run() {
+      const e = env();
+      if (e.ADMIN_OTP === 'off')
+        return warn('Switched off with ADMIN_OTP=off: Google sign-in alone opens the CMS.', [
+          `Remove ADMIN_OTP (or set it to "on") in ${NETLIFY_ENV}, then redeploy, to ask for a Telegram code at every sign-in.`,
+        ]);
+      if (e.FIREBASE_AUTH_EMULATOR_HOST && e.ADMIN_OTP !== 'on')
+        return skip('Not asked in development (Auth emulator).');
+      const mode = otpMode();
+      if (mode === 'unavailable')
+        return fail('ADMIN_OTP=on but Telegram is not set up, so nobody can sign in.', [
+          `Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in ${NETLIFY_ENV} (see the Telegram check), or set ADMIN_OTP=off to switch codes off.`,
+        ]);
+      if (mode === 'off')
+        return warn('Not active: Telegram is not set up, so Google sign-in alone opens the CMS.', [
+          `Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in ${NETLIFY_ENV} (see the Telegram check): every sign-in then asks for a code.`,
+        ]);
+      const n = await adminSessions.count().catch(() => 0);
+      return ok(
+        `On: every CMS sign-in needs a code sent to your Telegram · ${n} signed-in browser${n === 1 ? '' : 's'}. If Telegram is ever unreachable, set ADMIN_OTP=off in ${NETLIFY_ENV} to get in.`,
       );
     },
   },
