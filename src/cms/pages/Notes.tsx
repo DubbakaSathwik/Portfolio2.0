@@ -389,7 +389,12 @@ export function NotesPage() {
                 Copy
               </button>
               {NN.type === 'Prompt' && (
-                <button type="button" className="c-btn ai sm" onClick={() => N.go('ai', { aiq: NN.body })}>
+                <button
+                  type="button"
+                  className="c-btn ai sm"
+                  aria-label="Use in AI"
+                  onClick={() => N.go('ai', { aiq: NN.body })}
+                >
                   <Spark />
                   <span>Use in AI</span>
                 </button>

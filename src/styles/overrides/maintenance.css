@@ -1,0 +1,283 @@
+/*
+ * Maintenance page. The printing-press scene is adapted from a Uiverse.io design by preet_7613
+ * (the .mt-press rules); colours, layout and the page around it are the site's own.
+ */
+.mt {
+  --paper: #e9edf0;
+  --paper-grey: #b8c3cc;
+  --ink: #25343f;
+  --accent: #ff9b51;
+  --roller: #2f3f4c;
+  --roller-deep: #141e25;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: #eef3f5;
+  font-family: var(--font-sans, Inter, system-ui, sans-serif);
+  background:
+    radial-gradient(900px 520px at 85% 15%, rgba(255, 155, 81, 0.16), transparent 65%),
+    radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.3px) 0 0 / 28px 28px,
+    linear-gradient(135deg, #131d25, #1b2832 60%, #22323d);
+}
+.mt-in {
+  flex: 1;
+  width: min(1120px, 100% - 40px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 540px);
+  gap: 48px;
+  align-items: center;
+  padding: 40px 0;
+}
+.mt-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 36px;
+}
+.mt-kick {
+  margin: 0 0 12px;
+  font:
+    600 13px/1 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.mt h1 {
+  margin: 0 0 16px;
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.mt-msg {
+  margin: 0 0 28px;
+  max-width: 34em;
+  font-size: 19px;
+  line-height: 1.6;
+  color: #c4d0d7;
+}
+.mt-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 15px;
+  color: #dbe5ea;
+}
+.mt-live i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: mtPulse 1.4s ease-in-out infinite;
+}
+@keyframes mtPulse {
+  50% {
+    transform: scale(1.5);
+    opacity: 0.5;
+  }
+}
+.mt-foot {
+  text-align: center;
+  padding: 18px;
+  font-size: 13px;
+  color: #8fa0aa;
+}
+.mt-panel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 28px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 30% 20%, rgba(255, 155, 81, 0.18), transparent 70%),
+    linear-gradient(160deg, #22323d, #17232c);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+  font-size: clamp(9.5px, 2.9vw, 17.5px);
+}
+
+/* ---- the press (adapted from Uiverse.io by preet_7613) ---- */
+.mt-press * {
+  border: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.mt-press {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-size: inherit;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.mt-press .sheet {
+  overflow: hidden;
+}
+.mt-press .sheet,
+.mt-press .sheet:before,
+.mt-press .roll {
+  position: absolute;
+}
+.mt-press .sheet,
+.mt-press .roll {
+  top: 43%;
+  left: 50%;
+}
+.mt-press .sheet {
+  width: 4em;
+  height: 6em;
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg);
+}
+.mt-press .sheet:before {
+  animation: mtPrint 0.5s ease-in-out infinite;
+  background:
+    linear-gradient(#0000 5.2em, currentColor 5.2em 5.3em, #0000 5.3em 5.5em) 0.4em 0 / 3.2em 6em,
+    linear-gradient(#0000 5.5em, currentColor 5.5em 5.7em, #0000 5.7em) 0.6em 0 / 2.8em 6em,
+    linear-gradient(
+        90deg,
+        var(--paper) 0.4em,
+        #0000 0.4em 1.9em,
+        var(--paper) 1.9em 2.1em,
+        #0000 2.1em 3.6em,
+        var(--paper) 3.6em
+      )
+      0 0 / 4em 6em,
+    repeating-linear-gradient(var(--paper) 0 0.4em, #0000 0.4em 5em, var(--paper) 5em 6em, #0000 6em) 0 0 /
+      4em 6em,
+    linear-gradient(#0000 3.4em, currentColor 3.4em) 100% 0 / 50% 6em,
+    repeating-linear-gradient(currentColor 0 0.2em, var(--paper) 0.2em 0.4em) 0 0 / 4em 6em;
+  background-repeat: repeat-y;
+  color: var(--ink);
+  content: '';
+  display: block;
+  top: -6em;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 6em);
+}
+.mt-press .sheet:nth-child(1):before,
+.mt-press .sheet:nth-child(5):before {
+  color: var(--paper-grey);
+}
+.mt-press .sheet:nth-child(1):before {
+  background-image:
+    linear-gradient(#0000 5.2em, currentColor 5.2em 5.3em, #0000 5.3em 5.5em),
+    linear-gradient(#0000 5.5em, currentColor 5.5em 5.7em, #0000 5.7em),
+    linear-gradient(
+      90deg,
+      var(--paper) 0.4em,
+      #0000 0.4em 1.9em,
+      var(--paper) 1.9em 2.1em,
+      #0000 2.1em 3.6em,
+      var(--paper) 3.6em
+    ),
+    repeating-linear-gradient(var(--paper) 0 0.4em, #0000 0.4em 5em, var(--paper) 5em 6em, #0000 6em),
+    linear-gradient(#0000 3.4em, currentColor 3.4em),
+    repeating-linear-gradient(currentColor 0 0.2em, var(--paper) 0.2em 0.4em);
+}
+/* one accent: the sheet coming out of the press is printed in the site's orange */
+.mt-press .sheet:nth-child(3):before {
+  color: #e8782a;
+}
+.mt-press .sheet:nth-child(n + 7):nth-child(-n + 9) {
+  height: 0.4em;
+}
+.mt-press .sheet:nth-child(1) {
+  height: 42em;
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(-17.4em, 9.4em) rotateX(-90deg);
+}
+.mt-press .sheet:nth-child(3) {
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(-2.5em, -2.5em);
+}
+.mt-press .sheet:nth-child(5) {
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(-0.5em, -0.7em) rotateX(-75deg);
+}
+.mt-press .sheet:nth-child(7) {
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(1.7em, -1.85em) rotateX(-15deg);
+}
+.mt-press .sheet:nth-child(7):before {
+  background-position-y: 5.2em;
+}
+.mt-press .sheet:nth-child(8) {
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(1.7em, -1.5em) rotateX(15deg);
+}
+.mt-press .sheet:nth-child(8):before {
+  background-position-y: 4.8em;
+}
+.mt-press .sheet:nth-child(9) {
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(1.6em, -1.05em) rotateX(45deg);
+}
+.mt-press .sheet:nth-child(9):before {
+  background-position-y: 4.4em;
+}
+.mt-press .sheet:nth-child(10):before,
+.mt-press .sheet:nth-child(11):before {
+  background-position-y: 4em;
+}
+.mt-press .sheet:nth-child(10) {
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(-0.5em, 1.95em) rotateX(75deg);
+}
+.mt-press .sheet:nth-child(11) {
+  height: 29em;
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(-2.5em, 19.25em);
+}
+.mt-press .roll {
+  background-color: var(--roller);
+  background-image: radial-gradient(1em 2em at 0.5em 50%, var(--accent) 49%, #0000 50%);
+  border-radius: 0.5em;
+  width: 8em;
+  height: 2em;
+}
+.mt-press .roll:nth-child(2) {
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(-3em, -4.5em) skewX(-22.5deg);
+}
+.mt-press .roll:nth-child(4) {
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(-2em, -0.5em) skewX(-22.5deg);
+}
+.mt-press .roll:nth-child(6) {
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(1em, -1em) skewX(-22.5deg);
+}
+.mt-press .roll:nth-child(12) {
+  transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg) translate(-2em, 4.45em) skewX(-22.5deg);
+}
+@keyframes mtPrint {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(6em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-press .sheet:before,
+  .mt-live i {
+    animation: none;
+  }
+}
+@media (max-width: 860px) {
+  .mt-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px 0;
+  }
+  .mt-brand {
+    margin-bottom: 22px;
+  }
+  .mt-panel {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+}

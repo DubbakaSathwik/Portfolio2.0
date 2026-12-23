@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { signIn, skipLoader, waitUntilDraftHasNoProject } from './helpers';
+import { signIn, skipLoader, stubTelegramCode, waitUntilDraftHasNoProject } from './helpers';
 
 /** WCAG 2.1 A/AA rules from axe-core. Decorative doodles and the bot stage are excluded (aria-hidden art). */
 async function scan(page: Page) {
@@ -127,4 +127,60 @@ test('no WCAG A/AA violations on the AI fill panel (found, not found, chat)', as
   await page.getByRole('button', { name: 'Tap again to delete' }).click();
   // wait until the deletion is SAVED: a later test publishes the draft
   await waitUntilDraftHasNoProject('New project');
+});
+
+test('no WCAG A/AA violations on the Telegram code screen and the Security card', async ({ page }) => {
+  await signIn(page, 'e2e-owner@example.com');
+  await stubTelegramCode(page);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Check your Telegram' })).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+  await page.getByLabel('6-digit code from Telegram').fill('000000');
+  await page.getByRole('button', { name: 'Confirm it is me' }).click();
+  await expect(page.locator('p.c-err')).toContainText('tries left');
+  expect(await scan(page)).toEqual([]); // with the error showing
+  await page.getByLabel('6-digit code from Telegram').fill('123456');
+  await page.getByRole('button', { name: 'Confirm it is me' }).click();
+  await expect(page.locator('.c-hello')).toBeVisible();
+  await page.route('**/api/v1/admin/sessions', (route) =>
+    route.fulfill({
+      json: {
+        otp: 'required',
+        items: [
+          {
+            id: 'aaaaaaaaaaaaaaaa',
+            device: 'Chrome 131 on Windows',
+            place: 'Hyderabad, India',
+            createdAt: new Date().toISOString(),
+            lastSeenAt: new Date().toISOString(),
+            current: true,
+          },
+          {
+            id: 'bbbbbbbbbbbbbbbb',
+            device: 'Safari 17 on iOS (phone)',
+            place: 'Mumbai, India',
+            createdAt: new Date().toISOString(),
+            lastSeenAt: new Date().toISOString(),
+            current: false,
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/cms#settings');
+  await expect(page.locator('#security').getByText('Safari 17 on iOS (phone)')).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+});
+
+test('no WCAG A/AA violations on the maintenance page and the lock-out card', async ({ page }) => {
+  await page.goto('/maintenance');
+  await expect(page.getByRole('heading', { name: /./, level: 1 })).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await scan(page)).toEqual([]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page, 'e2e-owner@example.com');
+  await page.goto('/cms#settings');
+  await expect(page.locator('#maintenance')).toContainText('Website lock-out');
+  expect(await scan(page)).toEqual([]);
 });

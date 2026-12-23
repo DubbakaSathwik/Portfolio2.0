@@ -4,6 +4,7 @@ import { assertSameOrigin, ipKey, readJson } from '@/server/http/request';
 import { rateLimits } from '@/server/repositories/records';
 import { siteAiSettings } from '@/server/repositories/siteai';
 import { rateLimit } from '@/server/services/guards';
+import { assertOpen } from '@/server/services/maintenance';
 import { verifyHuman } from '@/server/services/human-check';
 import { answer, siteAiQuestionSchema, siteAiReady } from '@/server/services/site-ai';
 
@@ -16,6 +17,7 @@ export const dynamic = 'force-dynamic';
  */
 export const POST = route('siteai.ask', async (req) => {
   assertSameOrigin(req);
+  await assertOpen();
   const body = await readJson(req, siteAiQuestionSchema, 16 * 1024);
   const s = await siteAiSettings.get();
   if (!s.enabled || !siteAiReady())

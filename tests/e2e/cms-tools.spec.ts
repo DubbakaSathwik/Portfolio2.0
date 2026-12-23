@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { signIn, waitUntilDraftHasNoProject } from './helpers';
+import { signIn, stubTelegramCode, waitUntilDraftHasNoProject } from './helpers';
 
 // a 1×1 PNG
 const PNG = Buffer.from(
@@ -370,4 +370,84 @@ test('AI fill: paste a description, see what was found and what was not, chat to
   await page.getByRole('button', { name: 'Tap again to delete' }).click();
   // wait until the deletion is SAVED: a later test publishes the draft
   await waitUntilDraftHasNoProject('Portfolio 2.0');
+});
+
+test('Telegram code: after Google sign-in the CMS asks for the code, refuses a wrong one and opens with the right one', async ({
+  page,
+}) => {
+  const seen = await stubTelegramCode(page);
+  await page.reload(); // the server now "asks for a code"
+  await expect(page.getByRole('heading', { name: 'Check your Telegram' })).toBeVisible();
+  await expect(page.getByText(/6-digit code was sent to your Telegram/)).toBeVisible();
+  expect(seen.sends).toBe(1); // asked once on arrival, not again
+  const input = page.getByLabel('6-digit code from Telegram');
+  const confirm = page.getByRole('button', { name: 'Confirm it is me' });
+  await expect(confirm).toBeDisabled(); // needs all 6 digits
+  await input.fill('12ab34'); // letters are dropped
+  await expect(input).toHaveValue('1234');
+  await input.fill('000000');
+  await confirm.click();
+  await expect(page.locator('p.c-err')).toContainText('4 tries left');
+  expect(seen.wrong).toBe(1);
+  await expect(page.getByRole('button', { name: 'Send a new code in' })).toBeDisabled(); // 45 s cool-down
+  await input.fill('123456');
+  await confirm.click();
+  await expect(page.locator('.c-hello')).toBeVisible(); // the CMS opens
+});
+
+test('Security: signed-in browsers are listed, one can be signed out, and everything can be locked out', async ({
+  page,
+}) => {
+  let items = [
+    {
+      id: 'aaaaaaaaaaaaaaaa',
+      device: 'Chrome 131 on Windows',
+      place: 'Hyderabad, Telangana, India',
+      createdAt: new Date().toISOString(),
+      lastSeenAt: new Date().toISOString(),
+      current: true,
+    },
+    {
+      id: 'bbbbbbbbbbbbbbbb',
+      device: 'Safari 17 on iOS (phone)',
+      place: 'Mumbai, India',
+      createdAt: new Date().toISOString(),
+      lastSeenAt: new Date().toISOString(),
+      current: false,
+    },
+  ];
+  const posts: Array<{ path: string; body: unknown }> = [];
+  await page.route('**/api/v1/admin/sessions', (route) =>
+    route.fulfill({ json: { otp: 'required', items } }),
+  );
+  await page.route('**/api/v1/admin/sessions/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.split('/').pop()!;
+    const body = route.request().postDataJSON() as { id?: string; scope?: string };
+    posts.push({ path, body });
+    if (path === 'revoke') items = items.filter((i) => i.id !== body.id);
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.goto('/cms#settings');
+  const card = page.locator('#security');
+  await expect(card).toContainText('every time you sign in, a 6-digit code is sent to your Telegram');
+  await expect(card.getByText('Chrome 131 on Windows')).toBeVisible();
+  await expect(card.getByText('this browser')).toBeVisible();
+  await expect(card.getByText('Safari 17 on iOS (phone)')).toBeVisible();
+
+  // sign one browser out: needs a second tap
+  const out = card.getByRole('button', { name: 'Sign it out' }).nth(1);
+  await out.click();
+  await expect(posts).toHaveLength(0);
+  await card.getByRole('button', { name: 'Tap again to sign it out' }).click();
+  await expect(page.getByText('That browser was signed out.')).toBeVisible();
+  expect(posts[0]).toEqual({ path: 'revoke', body: { id: 'bbbbbbbbbbbbbbbb' } });
+  await expect(card.getByText('Safari 17 on iOS (phone)')).toHaveCount(0);
+
+  // lock out everything: needs a second tap, signs this browser out too
+  await card.getByRole('button', { name: 'Lock out all sessions' }).click();
+  expect(posts).toHaveLength(1);
+  await card.getByRole('button', { name: 'Tap again: lock everything' }).click();
+  await expect(page.getByText('Sign in to edit your portfolio')).toBeVisible();
+  expect(posts.find((p) => p.path === 'lock')).toEqual({ path: 'lock', body: { scope: 'all' } });
+  expect(posts.at(-1)?.path).toBe('end'); // and this browser's own session is ended too
 });

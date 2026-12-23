@@ -169,3 +169,13 @@ New since the audit:
 - **Secret scanning in CI** (gitleaks, full history) is a required check; `.gitleaksignore` lists only exact fingerprints of known-fake test data. Tests build fake keys at runtime (`tests/support/fake-secrets.ts`).
 - **Netlify's scanner** stays on; `SECRETS_SCAN_OMIT_KEYS` lists public values only (`DEPLOYMENT.md` §4).
 - A dependency that cannot load on Netlify (ES-module-only `jose` 6 under Firebase Admin) caused a platform 500; `jose` is pinned and a test reproduces the failure.
+
+
+## CMS sign-in codes and lock-out (2026-12-23)
+- **Second factor:** after Google sign-in every CMS browser must type a 6-digit code sent to the owner's Telegram. The server enforces it on every admin API route through an HttpOnly, SameSite=Strict session cookie (only its hash is stored; 12-hour limit, also gone when the browser closes). The code is random, single use, valid 5 minutes, stored as a keyed hash, limited to 5 wrong tries, and requests are rate limited.
+- **Lock-out:** CMS → Settings → Security lists the signed-in browsers, signs one out, signs all others out, or locks out everything (this browser too) and revokes the Google refresh tokens. Each action alerts Telegram.
+- **Settings:** `ADMIN_OTP` = `auto` (default: on when Telegram is set up), `on` (mandatory, fails closed) or `off` (emergency). System check reports the state.
+- **Accepted risk / manual action:** if Telegram is unreachable nobody can sign in until `ADMIN_OTP=off` is set in Netlify and the site is redeployed. Whoever controls the Telegram chat receives the codes, so keep that account secured (Telegram two-step verification).
+
+## Website lock-out (2026-12-23)
+- CMS → Settings → *Website lock-out* puts the public website on a maintenance page. Switching it on needs a one-time code sent to the owner's Telegram (separate from the sign-in code); switching off does not. The CMS stays reachable, so the owner can always bring the website back. If sign-in codes are off, a confirmation tap replaces the code.

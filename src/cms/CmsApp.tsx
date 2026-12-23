@@ -14,6 +14,7 @@ import {
   type ChangeEvent,
 } from 'react';
 import { parseRich } from '@/lib/content/rich';
+import { CodeGate } from './CodeGate';
 import { SECTION_KEYS, type SectionKey } from '@/lib/content/schema';
 import { THEME_KEY, usePref, writePref } from '@/components/site/prefs';
 import { api, busyNow, busySubscribe, errMsg } from './api';
@@ -102,6 +103,7 @@ function Shell() {
     [nav, go, apply],
   );
 
+  if (S.auth === 'code') return <CodeGate />;
   if (S.auth !== 'in') return <Lock />;
 
   const D = S.c;
@@ -258,7 +260,7 @@ function Shell() {
               )}
             </div>
             <div className="c-top-r">
-              <button type="button" className="c-btn ai" onClick={() => go('ai')}>
+              <button type="button" className="c-btn ai" aria-label="AI assistant" onClick={() => go('ai')}>
                 <Icon n="spark" s={16} />
                 <span>AI</span>
               </button>

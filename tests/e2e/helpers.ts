@@ -76,6 +76,38 @@ export async function waitUntilDraftHasNoProject(title: string, timeoutMs = 15_0
   }
 }
 
+/**
+ * Makes the CMS behave as if the server asked for a Telegram code (the e2e server has none): `me`
+ * says a code is needed until `verify` gets "123456"; `send` and `verify` are answered here.
+ * Returns what happened so a test can check it.
+ */
+export async function stubTelegramCode(page: Page) {
+  const seen = { sends: 0, wrong: 0, verified: false };
+  await page.route('**/api/v1/admin/me**', async (route) => {
+    if (seen.verified || route.request().url().includes('signin=1')) return route.continue();
+    await route.fulfill({
+      json: { uid: 'u', email: 'e2e-owner@example.com', admin: true, otp: 'required', verified: false },
+    });
+  });
+  await page.route('**/api/v1/admin/otp/send', async (route) => {
+    seen.sends++;
+    await route.fulfill({ json: { sent: true, resendIn: 45, expiresIn: 300 } });
+  });
+  await page.route('**/api/v1/admin/otp/verify', async (route) => {
+    const { code } = route.request().postDataJSON() as { code: string };
+    if (code === '123456') {
+      seen.verified = true;
+      return route.fulfill({ json: { ok: true } });
+    }
+    seen.wrong++;
+    await route.fulfill({
+      status: 400,
+      json: { error: { code: 'BAD_REQUEST', message: 'That code is not right. 4 tries left.' } },
+    });
+  });
+  return seen;
+}
+
 export const skipLoader = (page: Page) =>
   page.addInitScript(() => {
     let seen = false;

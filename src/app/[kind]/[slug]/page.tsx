@@ -4,6 +4,9 @@ import { DETAIL_KINDS, isDetailKind, slugMap, type DetailKind } from '@/lib/cont
 import { detailEntries, itemJsonLd, ldJson } from '@/lib/seo';
 import { buildView, type Detail } from '@/lib/site/view';
 import { DetailPage } from '@/components/detail/DetailPage';
+import { MaintenancePage } from '@/components/site/MaintenancePage';
+import { maintenanceMetadata } from '@/lib/maintenance';
+import { getMaintenance } from '@/server/services/maintenance';
 import { getPublishedContent } from '@/server/services/content';
 import '@/styles/design/project.css';
 import '@/styles/overrides/project.css';
@@ -41,6 +44,8 @@ export async function generateStaticParams(): Promise<Params[]> {
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const mt = await getMaintenance();
+  if (mt.on) return maintenanceMetadata(mt);
   const r = await resolve(await params);
   if (!r) return { title: 'Page not found', robots: { index: false } };
   const e = r.entry;
@@ -61,6 +66,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 export default async function Page({ params }: { params: Promise<Params> }) {
+  const mt = await getMaintenance();
+  if (mt.on) return <MaintenancePage m={mt} />;
   const p = await params;
   const r = await resolve(p);
   if (!r) notFound();

@@ -16,7 +16,7 @@ export class CmsApiError extends Error {
   }
 }
 
-type Listener = (status: 401 | 403) => void;
+type Listener = (status: 401 | 403, code: string) => void;
 let onAuthFail: Listener = () => {};
 export const setAuthFailHandler = (l: Listener) => {
   onAuthFail = l;
@@ -115,7 +115,16 @@ export async function api<T>(
 }
 
 async function readResponse<T>(r: Response, what: string): Promise<T> {
-  if (r.status === 401 || r.status === 403) onAuthFail(r.status);
+  if (r.status === 401 || r.status === 403) {
+    const code =
+      (
+        (await r
+          .clone()
+          .json()
+          .catch(() => null)) as { error?: { code?: string } } | null
+      )?.error?.code ?? '';
+    onAuthFail(r.status, code);
+  }
   const ct = r.headers.get('content-type') ?? '';
   if (!r.ok) {
     const j = ct.includes('json')
