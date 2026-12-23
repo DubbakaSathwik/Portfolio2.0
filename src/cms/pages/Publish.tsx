@@ -32,7 +32,7 @@ export function PublishPage() {
         throw new Error('Your latest edits could not be saved. Fix the note at the top of the page first.');
       const r = await api<{ version: number; telegram: string }>('content/publish', {
         method: 'POST',
-        body: { version: S.version },
+        body: { version: S.getVersion() },
       });
       await S.refreshChanges();
       S.clearLog();
@@ -52,7 +52,7 @@ export function PublishPage() {
     }
     setConfirm(null);
     try {
-      await api('content/discard', { method: 'POST', body: { version: S.version } });
+      await api('content/discard', { method: 'POST', body: { version: S.getVersion() } });
       await S.reload();
       S.clearLog();
       setMsg('');

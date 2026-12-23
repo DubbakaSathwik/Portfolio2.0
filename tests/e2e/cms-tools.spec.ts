@@ -74,6 +74,52 @@ test('backup: the old site backup is recognised and previewed; nothing changes o
   await expect(page.locator('.c-impbox')).toHaveCount(0);
 });
 
+test('backup: importing right after an edit sends the NEW draft version, not the one from before the save', async ({
+  page,
+}) => {
+  await page.goto('/cms#section/hero');
+  const tagline = page.getByLabel('Tagline', { exact: true });
+  await expect(tagline).toBeVisible();
+  const original = await tagline.inputValue();
+  let sent: { mode?: string; version?: number } | null = null;
+  // the import itself is answered by the test (it must not change the shared draft); the preview passes through
+  await page.route('**/api/v1/admin/import', async (route) => {
+    const body = route.request().postDataJSON() as { mode: string; version?: number };
+    if (body.mode === 'preview') return route.continue();
+    sent = body;
+    await route.fulfill({ json: { ok: true } });
+  });
+  try {
+    // an edit that has not been autosaved yet when Import is pressed: Import saves it first, which raises
+    // the draft's version, and the import must then be sent with that new version (it used to send the
+    // old one and fail with "The content was changed somewhere else")
+    await tagline.fill(`Edited right before import ${Date.now()}`);
+    const saved = page.waitForResponse(
+      (r) => r.url().includes('/api/v1/admin/content/draft') && r.request().method() === 'PUT',
+    );
+    await page.getByText('Backup & import', { exact: true }).first().click();
+    const file = readFileSync('data/legacy/portfolio-backup-2026-11-09.json');
+    await page
+      .locator('.c-drop input[type=file]')
+      .setInputFiles({ name: 'old-site.json', mimeType: 'application/json', buffer: file });
+    await expect(page.locator('.c-impbox')).toContainText('Old portfolio backup (converted)');
+    await page.locator('.c-impbox').getByRole('button', { name: 'Merge' }).click();
+    await page.locator('.c-impbox').getByRole('button', { name: 'Import' }).click();
+    const newVersion = ((await (await saved).json()) as { version: number }).version;
+    await expect.poll(() => sent?.version).toBe(newVersion);
+    await expect(page.getByText('changed somewhere else')).toHaveCount(0);
+  } finally {
+    await page.unroute('**/api/v1/admin/import');
+    await page.goto('/cms#section/hero');
+    const t = page.getByLabel('Tagline', { exact: true });
+    await expect(t).toBeVisible();
+    await t.fill(original);
+    await expect(page.locator('.c-side-card small[aria-live]')).toContainText('Saved at', {
+      timeout: 10_000,
+    });
+  }
+});
+
 test('backup: save a restore point and see it listed', async ({ page }) => {
   await page.goto('/cms#backup');
   await page.getByRole('button', { name: 'Save one now' }).click();
