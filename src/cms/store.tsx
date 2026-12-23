@@ -48,6 +48,8 @@ type Ctx = {
   lock: () => Promise<void>;
   c: SiteContent | null;
   version: number;
+  /** the newest version right now (read it AFTER flush(): saving changes it, `version` is a stale copy) */
+  getVersion: () => number;
   loadErr: string;
   save: SaveState;
   saveMsg: string;
@@ -347,6 +349,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       lock,
       c,
       version,
+      getVersion: () => ref.current.version,
       loadErr,
       save,
       saveMsg,

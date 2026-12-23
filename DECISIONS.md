@@ -258,3 +258,7 @@ The master prompt's Python-specific rules map to TypeScript equivalents. Every s
 - **Trade-off:** the maintenance page is served with status 200 (the pages are statically built, which cannot send 503), so a lock-out that lasts days can make search engines drop pages; the card says so. Keep it short.
 - **Also fixed:** two icon-only AI buttons on phones (top bar "AI", Notes "Use in AI") had no accessible name.
 - **Tests:** integration (switch, text, validation, code needed/wrong/once-only/separate from the sign-in code, closed contact form, System check), unit (rules, metadata), browser (a real lock and reopen as a visitor, the code step with stubbed answers) and accessibility scans of the page (desktop and phone) and the card.
+
+## 2026-12-24: fix: "The content was changed somewhere else" when importing, restoring or publishing
+- **Cause:** Import, Restore, Publish and Discard first save any unsaved edit (`flush()`), which raises the draft's version by one, and then sent the version taken from a copy made BEFORE that save. So the CMS conflicted with its own save: one tab, nothing changed elsewhere. It showed up after a redeploy because the CMS then re-saves the draft once (content upgrade), so there is almost always an unsaved change at that moment.
+- **Fix:** the store exposes `getVersion()`, which reads the newest version at the moment of the call; all four actions use it after the save. Test: edit, press Import straight away, and the import must carry the version returned by that save (it failed with 273 vs 274 before the fix).

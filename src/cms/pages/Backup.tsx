@@ -101,7 +101,7 @@ export function BackupPage() {
     setBusy('import');
     try {
       await S.flush();
-      await api('import', { method: 'POST', body: { mode, version: S.version, data: imp.data } });
+      await api('import', { method: 'POST', body: { mode, version: S.getVersion(), data: imp.data } });
       await S.reload();
       setImp(null);
       void snaps.reload();
@@ -139,7 +139,7 @@ export function BackupPage() {
     setBusy(s.id);
     try {
       await S.flush();
-      await api(`snapshots/${s.id}/restore`, { method: 'POST', body: { version: S.version } });
+      await api(`snapshots/${s.id}/restore`, { method: 'POST', body: { version: S.getVersion() } });
       await S.reload();
       setConfirm(null);
       void snaps.reload();
