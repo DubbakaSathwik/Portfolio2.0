@@ -267,10 +267,11 @@
 @media (max-width: 760px) {
   .scr-main .sc {
     right: 14px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    /* Clears the "Powered by Netlify" badge, which sits in the bottom corner. */
+    bottom: calc(76px + env(safe-area-inset-bottom));
   }
   .scr-main .sc-panel {
-    height: min(70vh, calc(100vh - 120px));
+    height: min(70vh, calc(100vh - 180px));
   }
 }
 @media (prefers-reduced-motion: reduce) {
