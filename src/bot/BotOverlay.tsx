@@ -221,7 +221,8 @@ function Wilder({ bot, nav, dark, setDark, content, resumes }: Props) {
   const w: WilderView = wb.renderVals();
   const wrapCls = 'wbx wbin' + (wb.state.reduced ? ' rm' : '') + (wb.state.doodles ? '' : ' nodz');
   const stageStyle: CSSProperties = { transform: `scale(${Math.min(1, width / 1440).toFixed(4)})` };
-  const pinCls = 'wbpin';
+  // his show/hide button lives in the site header (chrome.tsx)
+  const slot = document.getElementById('wb-slot');
 
   const stage = (
     <div className={wrapCls} id="wb-stage" style={stageStyle} onClick={stop}>
@@ -1436,13 +1437,12 @@ function Wilder({ bot, nav, dark, setDark, content, resumes }: Props) {
   return (
     <>
       {hold && createPortal(stage, hold)}
-      <div className={`wbx ${pinCls}`}>
-        <div className="wbtgl">
+      {slot &&
+        createPortal(
           <button
-            className={w.homeCls}
+            className="wb-btn"
             type="button"
-            aria-pressed={w.homeOn === 'true'}
-            aria-label="Show or hide Wilder"
+            disabled={w.homeCls.includes('busy')}
             onClick={w.toggleHome}
           >
             <svg
@@ -1451,16 +1451,14 @@ function Wilder({ bot, nav, dark, setDark, content, resumes }: Props) {
               stroke="currentColor"
               strokeWidth="1.6"
               strokeLinejoin="round"
+              aria-hidden="true"
             >
               <path d="M2 8l6-5 6 5M4 7v6h8V7M7 13v-3h2v3"></path>
             </svg>
-            Wilder
-            <span className="k">
-              <i></i>
-            </span>
-          </button>
-        </div>
-      </div>
+            {w.homeOn === 'true' ? 'Hide Wilder' : 'Show Wilder'}
+          </button>,
+          slot,
+        )}
     </>
   );
 }
