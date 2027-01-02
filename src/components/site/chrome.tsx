@@ -98,6 +98,7 @@ export function Header({
             </svg>
           </button>
         </div>
+        <span id="wb-slot" className="wb-slot" />
         {share.on && (
           <button
             type="button"
