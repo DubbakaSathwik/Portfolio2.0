@@ -839,7 +839,7 @@ export class WBot extends WBotBase {
 
   /* ================= games ================= */
   gameOK() {
-    if (this.state.home !== 'out') { this.toast('Switch Wilder on first (header switch)'); return false; }
+    if (this.state.home !== 'out') { this.toast('Press Show Wilder at the top first'); return false; }
     return true;
   }
   upd(o) { const s = this.state.game; if (s) this.setState({ game: Object.assign({}, s, o) }); }
@@ -1138,7 +1138,7 @@ export class WBot extends WBotBase {
       { ic: '📄', title: 'Résumé butler', sub: 'Pick the résumé that fits your role.', run: () => this.openXp('resume') },
       { ic: '🧭', title: 'Match me to a role', sub: 'See how his skills fit your opening.', run: () => this.openXp('match') },
       { ic: '✉️', title: 'Contact helper', sub: 'Write to him step by step.', run: () => this.openXp('contact') },
-      { ic: '💬', title: 'Ask Wilder', sub: 'Quick answers about his work.', run: () => { if (this.state.home === 'out') this.openChat(); else this.toast('Switch Wilder on first'); } }];
+      { ic: '💬', title: 'Ask Wilder', sub: 'Quick answers about his work.', run: () => { if (this.state.home === 'out') this.openChat(); else this.toast('Press Show Wilder at the top first'); } }];
     x.toggles = TOG.map(([k, l, sub]) => ({ label: l, sub, cls: 'tog' + (st[k] ? ' on' : '') + (k === 'voice' ? ' dis' : ''), run: () => this.setPref(k) }));
     x.todChips = TODS.map(t => ({ label: t === 'auto' ? 'Auto' : TOD_IC[t] + ' ' + TOD_NAME[t], cls: 'chip' + ((st.todOv || 'auto') === t ? ' on' : ''), run: () => this.setTod(t) }));
     x.showTod = !!st.timeOn;
