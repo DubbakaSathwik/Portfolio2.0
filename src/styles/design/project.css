@@ -90,7 +90,7 @@
 .scr-pp .pp-foot .pp-wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media (max-width:1000px){.scr-pp .pp-body{grid-template-columns:minmax(0,1fr)}.scr-pp .pp-side{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.scr-pp .pp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
-  .scr-pp .pp-wrap{padding:0 18px}.scr-pp .pp-top .pp-wrap{height:58px}.scr-pp .pp-hide{display:none}
+  .scr-pp .pp-wrap{padding:0 18px}.scr-pp .pp-top .pp-wrap{height:58px;gap:8px;padding:0 12px}.scr-pp .pp-top .pp-btn{padding:0 12px}.scr-pp .pp-hide{display:none}
   .scr-pp .pp-show{border-radius:16px;margin:0 -4px}.scr-pp .pp-bar{height:28px}.scr-pp .pp-nav{display:none}.scr-pp .pp-pos{top:38px}
   .scr-pp .pp-acts .pp-btn{flex:1 1 140px}
   .scr-pp .pp-body{padding:32px 0;gap:24px}.scr-pp .pp-side{grid-template-columns:minmax(0,1fr)}
@@ -98,4 +98,5 @@
   .scr-pp .pp-pn,.scr-pp .pp-grid{grid-template-columns:minmax(0,1fr)}
   .scr-pp .pp-th{width:96px}
 }
+@media (max-width:350px){.scr-pp .pp-top .pp-btn{padding:0 8px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.scr-pp .pp *{animation:none!important;transition:none!important}}
