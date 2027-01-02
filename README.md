@@ -1,5 +1,7 @@
 # Dubbaka Sathwik — Portfolio 2.0
 
+[![Home page of dubbakasathwik.in](docs/images/home.jpg)](https://dubbakasathwik.in)
+
 The portfolio site (dubbakasathwik.in) and its private CMS. Built from the final design handoff in `design/handoff/`.
 
 - **Public site:**
